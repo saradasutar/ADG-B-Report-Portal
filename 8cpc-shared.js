@@ -410,6 +410,14 @@ function renderSharedRecordCard(a,record,index,schema,locked){
  });
  return html+'</div></article>';
 }
+const Q_KARNATAKA_COLUMNS=[{name:'Mysuru',no:44,aliases:['Mysore','Mysuru']},{name:'Mangaluru',no:45,aliases:['Mangalore','Mangaluru']},{name:'Kalaburagi',no:46,aliases:['Kalaburgi','Kalaburagi','Gulbarga']},{name:'Hubli-Dharwad',no:47,aliases:['Hubli','Hubballi','Hubli-Dharwad']},{name:'Belagavi',no:48,aliases:['Belgaum','Belagavi']},{name:'Other than these cities',no:49,aliases:['Other','Other than these cities']},{name:'Karnataka total',no:50,aliases:[]}];
+function renderSharedQGrid(rows){
+ const levels=sharedNLevels(),map=new Map();
+ (rows||[]).forEach(r=>{const level=String(r.payLevel||'');const city=String(r.location||'').trim();const col=Q_KARNATAKA_COLUMNS.find(c=>c.aliases.some(a=>a.toLowerCase()===city.toLowerCase()));if(!level||!col||col.no===50)return;const key=level+'|'+col.no;const current=map.get(key);const val=Number(r.employeesDrawingHra);if(Number.isFinite(val))map.set(key,(current||0)+val);});
+ const head='<tr><th>Pay Level</th>'+Q_KARNATAKA_COLUMNS.map(c=>'<th>'+esc(c.name)+' ('+c.no+')</th>').join('')+'</tr>';
+ const body=levels.map(level=>{let total=0,has=false;const cells=Q_KARNATAKA_COLUMNS.map(c=>{if(c.no===50)return '<td class="q-total-cell" data-q-total="'+esc(level)+'">'+(has?esc(total):'')+'</td>';const value=map.get(level+'|'+c.no);if(value!==undefined){total+=value;has=true;}return '<td><input class="q-matrix-input" type="number" min="0" step="1" inputmode="numeric" data-q-level="'+esc(level)+'" data-q-location="'+esc(c.name)+'" aria-label="'+esc(level+' '+c.name)+'" value="'+(value===undefined?'':esc(value))+'" placeholder="—"></td>';}).join('');return '<tr><th>'+esc(level)+'</th>'+cells+'</tr>';}).join('');
+ return '<div class="notice info">Karnataka Annexure Q · Official location columns 44–50. Enter employee counts by Pay Level and location. Karnataka total is calculated automatically; it is not a separate entry field.</div><div class="table-wrap q-matrix-wrap"><table class="official-annexure-table annexure-Q"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+}
 function renderSharedAnnexure(a){
  const w=sharedWorkspace[a]||{rows:[{}],submission:null,error:''},schema=ctx.schemas[a];let rows=w.rows&&w.rows.length?w.rows:[{}];if(a==='N'){const ng=renderSharedNGrid(rows,false);rows=ng.rows;w.rows=rows;}
  const locked=false;
@@ -420,7 +428,7 @@ function renderSharedAnnexure(a){
  if(w.submission?.reviewRemark)html+='<div class="notice '+(status==='RETURNED'?'error':'')+'"><strong>Previous parent-office review · '+esc(w.submission.status||'')+'</strong><div>'+esc(w.submission.reviewRemark)+'</div><small>Reviewed '+esc(date(w.submission.reviewedAt))+' · '+esc(w.submission.reviewedBy||'Parent office')+'</small></div>';
  html+='<div class="shared-status-stack"><div class="notice shared-autosave-status" data-autosave-status><strong>Auto-save</strong><span>Changes are saved automatically after you pause typing.</span></div>';
  html+='<div class="notice shared-quality-status" data-quality-status role="status" aria-live="polite">Checking required fields…</div></div>';
- html+=a==='N'?renderSharedNGrid(rows,locked).html:'<div class="shared-record-list">'+rows.map((r,i)=>renderSharedRecordCard(a,r,i,schema,locked)).join('')+'</div>';
+ html+=a==='N'?renderSharedNGrid(rows,locked).html:(a==='Q'?renderSharedQGrid(rows):'<div class="shared-record-list">'+rows.map((r,i)=>renderSharedRecordCard(a,r,i,schema,locked)).join('')+'</div>');
  html+='<div class="actions no-print shared-annexure-actions"><button type="button" class="btn secondary" data-action="shared-print-annexure" data-annexure="'+a+'">Print this annexure</button><button type="button" class="btn danger" data-action="shared-reset-annexure" data-annexure="'+a+'">Reset form</button>'+(a==='N'?'':'<button type="button" class="btn secondary" data-action="shared-add-record" data-annexure="'+a+'">+ Add Record</button>')+'<span style="flex:1"></span><span class="small muted" data-version-label>'+(w.submission?'Version '+esc(w.submission.version||'1'):'Waiting for first entry')+'</span><button type="button" class="btn secondary" data-action="shared-save" data-annexure="'+a+'">Save now</button><button type="button" class="btn success" data-action="shared-submit" data-annexure="'+a+'" '+(w.submission&&w.submission.status==='VERIFIED'?'disabled':'')+'>Submit for review</button></div></section>';
  return html;
 }
@@ -450,7 +458,7 @@ async function loadOwn(){
 }
 function collectSharedRecords(a){
  const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card)return [];
- if(a==='N'){return [...card.querySelectorAll('tbody [data-paylevel-row]')].map(row=>{const obj={payLevel:row.dataset.paylevel};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});}
+ if(a==='N'){return [...card.querySelectorAll('tbody [data-paylevel-row]')].map(row=>{const obj={payLevel:row.dataset.paylevel};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});}if(a==='Q'){return [...card.querySelectorAll('[data-q-level][data-q-location]')].filter(el=>String(el.value).trim()!=='').map(el=>({payLevel:el.dataset.qLevel,location:el.dataset.qLocation,employeesDrawingHra:el.value}));}
  return [...card.querySelectorAll('[data-record]')].map(row=>{const obj={};row.querySelectorAll('[data-key]').forEach(el=>{if(el.dataset.key!=='locationOther')obj[el.dataset.key]=el.value;});const loc=row.querySelector('[data-key="location"]'),other=row.querySelector('[data-key="locationOther"]');if(loc?.value==='Other (Specify City)')obj.location=String(other?.value||'').trim();return obj;});
 }
 function updateSharedFieldStates(a){
@@ -464,7 +472,7 @@ function updateSharedFieldStates(a){
 }
 function updateSharedQuality(a){
  const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card||!ctx?.schemas?.[a])return;
- const fields=getOfficialSharedFields(ctx.schemas[a].fields||[],a),rows=collectSharedRecords(a),note=card.querySelector('[data-quality-status]');
+ const fields=getOfficialSharedFields(ctx.schemas[a].fields||[],a),rows=collectSharedRecords(a),note=card.querySelector('[data-quality-status]');if(a==='Q'){const inputs=[...card.querySelectorAll('[data-q-level]')],filled=inputs.filter(el=>String(el.value).trim()!==''),bad=filled.filter(el=>!Number.isFinite(Number(el.value))||Number(el.value)<0||!Number.isInteger(Number(el.value))).length;const totals={};filled.forEach(el=>{totals[el.dataset.qLevel]=(totals[el.dataset.qLevel]||0)+Number(el.value);});card.querySelectorAll('[data-q-total]').forEach(el=>{const v=totals[el.dataset.qTotal];el.textContent=v===undefined?'':String(v);});if(note){note.className='notice shared-quality-status'+(bad?' quality-review':' quality-clear');note.innerHTML='<strong>Entry progress: '+filled.length+' / '+inputs.length+' location cells filled</strong> · '+(bad?bad+' invalid count(s); enter whole numbers zero or above.':'Karnataka totals calculate automatically.');}updateSharedFieldStates(a);return;}
  let missing=0,invalidNumbers=0,invalidOptions=0;
  rows.forEach(row=>fields.forEach(f=>{
   const value=row?.[f.key],empty=value===undefined||value===null||String(value).trim()==='';
