@@ -523,9 +523,21 @@ function updateSharedQuality(a){
  note.innerHTML='<strong>Entry progress: '+filledFields+' / '+totalFields+' fields filled</strong> · '+(totalFields-filledFields)+' blank · '+(issues.length?'<span class="quality-warning">'+esc(issues.join(' · '))+'</span>. Drafts can still be auto-saved; review before forwarding.':'No missing required fields or detected format issues. Verify figures against source records before forwarding.');
 }
 
+function validateKarnatakaMatrixForSubmit(a,card){
+ if(!['P','Q'].includes(a))return '';
+ const selector=a==='P'?'[data-p-level][data-p-field]':'[data-q-level][data-q-location]';
+ const inputs=[...card.querySelectorAll(selector)];
+ const blank=inputs.filter(el=>String(el.value).trim()==='');
+ const invalid=inputs.filter(el=>String(el.value).trim()!==''&&(!Number.isFinite(Number(el.value))||Number(el.value)<0||!Number.isInteger(Number(el.value))));
+ if(blank.length)return 'Complete all '+inputs.length+' Karnataka count cells in Annexure '+a+'. Enter 0 where the count is nil. '+blank.length+' cell(s) remain blank.';
+ if(invalid.length)return 'Annexure '+a+' accepts whole-number employee counts only. Correct '+invalid.length+' invalid cell(s).';
+ return '';
+}
 async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
  const sub=$('#subOffice').value;if(!sub)return;
- const w=sharedWorkspace[a]||{rows:[{}]},rows=collectSharedRecords(a);
+ const w=sharedWorkspace[a]||{rows:[{}]},card=document.querySelector('[data-shared-annexure="'+a+'"]');
+ if(submit&&card){const matrixError=validateKarnatakaMatrixForSubmit(a,card);if(matrixError){const note=card.querySelector('[data-autosave-status]');if(note){note.className='notice error';note.textContent=matrixError;}say(matrixError,'error');return;}}
+ const rows=collectSharedRecords(a);
  if(!allowEmpty&&!rows.some(row=>hasOfficialSharedData(row,a))){
   const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
   if(note){note.className='notice';note.textContent='Not saved yet · Enter at least one official field before saving this annexure.';}
