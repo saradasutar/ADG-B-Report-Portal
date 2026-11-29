@@ -149,3 +149,5 @@ assert.match(shared, /<th>Latest review remark<\/th>/, 'Monitoring compilation m
 assert.match(shared, /<th>Version<\/th>/, 'Monitoring compilation must display the submission version.');
 assert.match(shared, /<th>Submitted at<\/th>/, 'Monitoring compilation must display the formal submission timestamp.');
 assert.match(shared, /<th>Latest Review Remark<\/th>/, 'Printed monitoring compilation must include the latest review remark.');
+
+assert.match(shared, /@page\{size:A4 landscape;margin:10mm\}/, 'The six-annexure compilation print view must use compact A4 landscape pages.');
