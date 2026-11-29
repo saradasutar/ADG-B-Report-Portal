@@ -1,0 +1,28 @@
+8th CPC PARENT-OFFICE COMPILATION — DEPLOYMENT NOTE
+
+Frontend commit:
+ff77bbdea42ac8996a24ed8138b13ca182141ee5
+
+Backend file supplied separately:
+Code.gs
+Backend version: 17.16.2-PARENT-COMPILATION-TEMPLATE
+
+What changed:
+- One parent-scoped backend request returns all configured reporting units and all six annexure schemas (L, N, O, P, Q, R).
+- Every office/annexure combination is included even when no submission exists.
+- Empty submissions remain blank proforma rows in the compiled view.
+- Existing saved records populate their matching office and annexure.
+- Submission and record sheets are read in batches rather than issuing one read per office/annexure.
+- The shared-link token is resolved and parent-office scope is enforced server-side.
+
+Deployment:
+1. Open the existing Google Apps Script project used by the ADG(B) Report Portal.
+2. Replace the existing Code.gs with the supplied updated Code.gs file.
+3. Save the project.
+4. Deploy > Manage deployments > Edit the existing web app > New version > Deploy.
+5. Preserve the existing deployment URL and access settings.
+6. Refresh the shared 8th CPC Entry Link with Ctrl+Shift+R.
+7. Select View Compiled Data. Confirm all six annexures and all configured offices appear, including offices with no submissions.
+
+Do not run setupPortal() or setPortalSecurityCodes() during this upgrade.
+No existing sheets, records, security codes, or Drive files should be reset.
