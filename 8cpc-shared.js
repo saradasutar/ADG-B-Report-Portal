@@ -560,7 +560,7 @@ async function viewAuditHistory(id){
   if(!r.ok)throw new Error(r.message||'Could not load audit history.');
   const events=r.events||[];
   const box=document.createElement('section');box.className='panel';box.id='auditHistoryPanel';
-  const items=events.map(ev=>'<div class="audit-event"><div class="toolbar"><strong>'+esc(ev.action||'Event')+'</strong><span class="small muted">'+esc(date(ev.timestamp))+'</span></div><div>'+esc(ev.actorName||ev.actorUsername||'System')+'</div><div class="small muted">'+esc(ev.details||'—')+'</div></div>').join('');
+  const items=events.map(ev=>'<div class="notice"><div class="toolbar"><strong>'+esc(ev.action||'Event')+'</strong><span class="small muted">'+esc(date(ev.timestamp))+'</span></div><div>'+esc(ev.actorName||ev.actorUsername||'System')+'</div><div class="small muted">'+esc(ev.details||'—')+'</div></div>').join('');
   box.innerHTML='<div class="toolbar"><div><h3>Submission audit history</h3><p class="small muted">'+events.length+' event(s) · chronological record of saves, submissions and parent-office decisions</p></div><button class="btn secondary" data-action="close-audit-history">Close</button></div>'+(events.length?items:'<div class="notice">No audit events are available for this submission.</div>');
   document.querySelector('#auditHistoryPanel')?.remove();$('#centralTable').after(box);box.scrollIntoView({behavior:'smooth'});
  }catch(e){say(e.message,'error');}
