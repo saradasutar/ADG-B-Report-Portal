@@ -751,7 +751,7 @@ async function viewAllSixAnnexures(){
    const fragment=printOfficialCpc(d,scope,true);
    if(fragment)parts.push(fragment.pages);
   }
-  if(!parts.length)throw new Error('No annexure form definitions were returned.');
+  if(parts.length!==ids.length)throw new Error('Only '+parts.length+' of '+ids.length+' annexures could be prepared. No partial complete report will be presented as final.');
   w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>8th CPC — All six annexures</title><style>'+cssRef+'</style></head><body><div class="toolbar"><b>8th CPC · Complete compilation · '+esc(scope)+'</b><span><button onclick="window.close()">Close</button><button onclick="window.print()">Print / Save complete PDF</button></span></div>'+parts.join('')+'</body></html>');w.document.close();
  }catch(e){w.document.body.innerHTML='<h3>Unable to prepare all six annexures</h3><p>'+esc(e.message)+'</p><p>Check backend deployment and compilation access, then retry.</p>';showMessage(e.message,'error');}
 }
