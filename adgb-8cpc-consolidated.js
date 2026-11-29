@@ -6,7 +6,7 @@ const ANNEXURES=['L','N','O','P','Q','R'];
 const CPC_OFFICIAL_FIELD_LABELS={
  L:{
  cadreName:'Cadre Name (2)',postName:'Name of the Post (3)',postPertains:'Post pertains to (Ministry/Department, Subordinate/Attached Office, Both) (4)',
- rrName:'Recruitment Rule (RR) name (5)',rrYear:'RR Year (6)',classification:'Classification of the Post (Group A/Group B-Gazetted/Group B-Non Gazetted/Group C) (7)',
+ rrName:'Recruitment Rule(RR) name (5)',rrYear:'RR Year (6)',classification:'Classification of the Post (Group A/Group B-Gazetted/Group B-Non Gazetted/Group C) (7)',
  payLevel:'Pay Level (8)',sanctionedStrength:'Sanctioned Strength (9)',inPosition:'Number in Position as on 01.01.2026 (10)',
  vacantOver5Years:'Number of Post lying vacant for more than 5 year (11)',education:'Educational Qualification as per RR (12)',
  experience:'Mandatory Experience as per RR (13)',directRecruitment:'Direct Recruitment (%) (14)',
@@ -15,9 +15,9 @@ const CPC_OFFICIAL_FIELD_LABELS={
  feederResidency:'Mandatory Residency Period in Feeder Post (in years) (21)',feederSanctioned:'Sanctioned Strength (22)',
  promotionalPost:'Promotional Post Name (23)',promotionalPayLevel:'Promotional Pay Level (24)',
  presentResidency:'Mandatory Residency Period in present Post (in years) (25)',presentSanctioned:'Sanctioned Strength (26)',
- latestCadreReview:'Year of Latest Cadre Review (27)',review2020_25:'During 2020-25 (Yes/No) (28)',
+ latestCadreReview:'Year of Latest Cadre Review (27)',review2020_25:'During 2020-25 (Yes/ No) (28)',
  review2015_20:'During 2015-20 (Yes/No) (29)',review2010_15:'During 2010-15 (Yes/No) (30)',
- review2005_10:'During 2005-10 (Yes/No) (31)',
+ review2005_10:'During 2005-10 (Yes/ No) (31)',
  previousReviewYear:'If no, Indicate the last Cadre review year immediately preceding the Latest Cadre Review Year (32)'
  },
  N:{"r1h1_2324":"Number of Employee-Months for Which R1H1 Allowance Was Paid - FY 2023-24 (1)","r1h1_2425":"Number of Employee-Months for Which R1H1 Allowance Was Paid - FY 2024-25 (10)","r1h2_2324":"Number of Employee-Months for Which R1H2 Allowance Was Paid - FY 2023-24 (2)","r1h2_2425":"Number of Employee-Months for Which R1H2 Allowance Was Paid - FY 2024-25 (11)","r1h3_2324":"Number of Employee-Months for Which R1H3 Allowance Was Paid - FY 2023-24 (3)","r1h3_2425":"Number of Employee-Months for Which R1H3 Allowance Was Paid - FY 2024-25 (12)","r2h1_2324":"Number of Employee-Months for Which R2H1 Allowance Was Paid - FY 2023-24 (4)","r2h1_2425":"Number of Employee-Months for Which R2H1 Allowance Was Paid - FY 2024-25 (13)","r2h2_2324":"Number of Employee-Months for Which R2H2 Allowance Was Paid - FY 2023-24 (5)","r2h2_2425":"Number of Employee-Months for Which R2H2 Allowance Was Paid - FY 2024-25 (14)","r2h3_2324":"Number of Employee-Months for Which R2H3 Allowance Was Paid - FY 2023-24 (6)","r2h3_2425":"Number of Employee-Months for Which R2H3 Allowance Was Paid - FY 2024-25 (15)","r3h1_2324":"Number of Employee-Months for Which R3H1 Allowance Was Paid - FY 2023-24 (7)","r3h1_2425":"Number of Employee-Months for Which R3H1 Allowance Was Paid - FY 2024-25 (16)","r3h2_2324":"Number of Employee-Months for Which R3H2 Allowance Was Paid - FY 2023-24 (8)","r3h2_2425":"Number of Employee-Months for Which R3H2 Allowance Was Paid - FY 2024-25 (17)","r3h3_2324":"Number of Employee-Months for Which R3H3 Allowance Was Paid - FY 2023-24 (9)","r3h3_2425":"Number of Employee-Months for Which R3H3 Allowance Was Paid - FY 2024-25 (18)"},
@@ -33,18 +33,18 @@ const CPC_OFFICIAL_FIELD_LABELS={
  city7_position:'Person in Position in Chennai (15)',city7_hra:'No. of Person drawing HRA in Chennai (16)'
  },
  R:{
- personsInPosition:'Person-in-Position (1)',
- under10:'No. of Employee <10 Years\' Qualifying Service (2)',
- under10RegularPromotion:'No. of Employee <10 Years\' Service with at least 1 Regular Promotion (3)',
- '10to20':'No. of Employee 10-<20 Years\' Qualifying Service (4)',
- '10to20Macp1':'No. of Employee 10-<20 Years\' Service Who Have Received 1st MACP (5)',
- '10to20Macp2':'No. of Employee 10-<20 Years\' Service Who Have Received 2nd MACP (6)',
- '10to20Macp3':'No. of Employee 10-<20 Years\' Service Who Have Received 3rd MACP (7)',
- '20to30':'No. of Employee 20-<30 Years\' Qualifying Service (8)',
- '20to30Macp1':'No. of Employee 20-<30 Years\' Service Who Have Received 1st MACP (9)',
- '20to30Macp2':'No. of Employee 20-<30 Years\' Service Who Have Received 2nd MACP (10)',
- over30:'No. of Employee ≥30 Years\' Qualifying Service (11)',
- over30Macp3:'No. of Employee ≥30 Years\' Service Who Have Received 3rd MACP (12)'
+ "personsInPosition":"Person-In-Position (1)",
+ "under10":"No. of Employees <10 Years' Qualifying Service (2)",
+ "under10RegularPromotion":"No. of Employees <10 Years' service with at Least 1 Regular Promotion (3)",
+ "10to20":"No. of Employees 10–<20 Years' Qualifying Service (4)",
+ "10to20Macp1":"No. of Employees 10–<20 Years' service Who Have Received 1st MACP (5)",
+ "10to20Macp2":"No. of Employees 10–<20 Years' service Who Have Received 2nd MACP (6)",
+ "10to20Macp3":"No. of Employees 10–<20 Years' service Who Have Received 3rd MACP (7)",
+ "20to30":"No. of Employees 20–<30 Years' Qualifying Service (8)",
+ "20to30Macp2":"No. of Employees 20–<30 Years' Service Who Have Received 2nd MACP (9)",
+ "20to30Macp3":"No. of Employees 20–<30 Years' Service Who Have Received 3rd MACP (10)",
+ "over30":"No. of Employees ≥30 Years' Qualifying Service (11)",
+ "over30Macp3":"No. of Employees ≥30 Years' Service Who Have Received 3rd MACP (12)"
  }
 };
 
@@ -58,7 +58,13 @@ function pdfQTable(rows,cls='matrix'){const fields=pdfQFields();return '<table c
 function pdfQUnmapped(rows){return (rows||[]).filter(r=>String(r.location||'').trim()&&!pdfQKey(r.location)&&String(r.employeesDrawingHra??'').trim()!=='');}
 function pdfScopedQRows(rows){const groups=new Map();for(const r of rows||[]){const k=JSON.stringify([r.parentOffice||'',r.subOffice||'']);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}return [...groups.entries()].flatMap(([k,items])=>{const [parentOffice,subOffice]=JSON.parse(k);return pdfQRows(items).filter(r=>r.qTotal!=='').map(r=>({...r,parentOffice,subOffice}));});}
 
-function pdfNormalizeResult(r){const a=r.annexure;const fields=a==='Q'?pdfQFields():(r.fields||[]).filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key)&&(a!=='P'||['payLevel','city5_position','city5_hra'].includes(f.key))).map(f=>({...f,label:CPC_OFFICIAL_FIELD_LABELS[a]?.[f.key]||f.label})).sort((x,y)=>Number((x.label.match(/\((\d+)\)$/)||[])[1]||0)-Number((y.label.match(/\((\d+)\)$/)||[])[1]||0));return {...r,fields,records:a==='Q'?pdfScopedQRows(r.records):r.records};}
+function pdfRFields(fields){
+ const cleaned=(fields||[]).filter(f=>f.key!=='20to30Macp1');
+ if(!cleaned.some(f=>f.key==='20to30Macp3')){const at=cleaned.findIndex(f=>f.key==='20to30Macp2');const field={key:'20to30Macp3',label:"No. of Employees 20–<30 Years' Service Who Have Received 3rd MACP (10)",type:'number',group:'20–30 years',required:true};cleaned.splice(at<0?cleaned.length:at+1,0,field);}
+ return cleaned;
+}
+function pdfRLegacyCount(rows){return (rows||[]).filter(r=>String(r['20to30Macp1']??'').trim()!=='').length;}
+function pdfNormalizeResult(r){if(r.annexure==='R')r={...r,fields:pdfRFields(r.fields)};const a=r.annexure;const fields=a==='Q'?pdfQFields():(r.fields||[]).filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key)&&(a!=='P'||['payLevel','city5_position','city5_hra'].includes(f.key))).map(f=>({...f,label:CPC_OFFICIAL_FIELD_LABELS[a]?.[f.key]||f.label})).sort((x,y)=>Number((x.label.match(/\((\d+)\)$/)||[])[1]||0)-Number((y.label.match(/\((\d+)\)$/)||[])[1]||0));return {...r,fields,records:a==='Q'?pdfScopedQRows(r.records):r.records};}
 let resultsCache=null,filterText='';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

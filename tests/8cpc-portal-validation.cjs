@@ -16,7 +16,7 @@ assert(html.indexOf('id="adgb8cpcConsolidated"') < html.indexOf('<section id="ad
 for (const id of ['adgb8cpcLoad', 'adgb8cpcExport', 'adgb8cpcFieldGuide', 'adgb8cpcPrint', 'adgb8cpcResult', 'adgb8cpcQuality', 'adgb8cpcStatus']) {
   assert.equal(count(html, new RegExp('id="' + id + '"', 'g')), 1, 'Expected exactly one ' + id + ' control.');
 }
-assert.match(html, /adgb-8cpc-consolidated\.js\?v=1\.5\.0/, 'Main page must load the current consolidated script.');
+assert.match(html, /adgb-8cpc-consolidated\.js\?v=1\.5\.1/, 'Main page must load the current consolidated script.');
 assert.match(app, /const ANNEXURES=\['L','N','O','P','Q','R'\]/, 'All six annexures must load in the prescribed order.');
 assert.match(app, /cpcSharedCentralCompilation/, 'Compilation must use the existing authenticated central backend action.');
 assert.match(app, /adgbPortalSessionTokenV1512/, 'Compilation must use the portal session key.');
@@ -56,7 +56,6 @@ const adminScript = [...admin.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
 assert(adminScript.length > 0, 'Administrator form script must be present.');
 for (const source of adminScript) new Function(source);
 assert.match(admin, /const chunks=\[fs\.slice\(0,10\),fs\.slice\(10,18\)\]/, 'Annexure N must print official 10 + 8 data-column pages.');
-assert.match(admin, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Annexure R must include the inclusive 30-years-or-more threshold.');
 assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
 assert.match(admin, /if\(a==='P'\)[\s\S]*\['city5_position','city5_hra'\]/, 'Annexure P must show only Karnataka HRA-X Bengaluru fields while retaining original saved-data keys.');
 assert.match(admin, /Person in Position in Bengaluru \(11\)/, 'Annexure P must preserve official Bengaluru column 11.');
@@ -64,7 +63,6 @@ assert.match(admin, /No\. of Person drawing HRA in Bengaluru \(12\)/, 'Annexure 
 assert.match(admin, /Karnataka-only view: Bengaluru is the Karnataka HRA-X city/, 'Annexure P must explain why non-Karnataka HRA-X cities are excluded.');
 assert.doesNotMatch(admin, /<th>No\. of '\+escv\(f\.label\)/, 'Annexure O must not duplicate the No. of prefix.');
 assert.match(shared, /const chunks=\[cols\.slice\(0,10\),cols\.slice\(10,18\)\]/, 'Shared Annexure N must follow the official 10 + 8 data-column pages.');
-assert.match(shared, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Shared Annexure R must use the official inclusive 30-years-or-more threshold.');
 
 
 assert.match(admin, /function xlsxZipStore\(files\)/, 'The Excel export must package a genuine Open XML ZIP workbook.');
@@ -181,7 +179,6 @@ assert.match(shared, /Enter a whole number zero or greater\./, 'Matrix validatio
 
 
 
-assert.match(shared, /const reportBody=specialMatrix\?/, 'Central six-annexure print must render the special Karnataka matrices instead of the legacy national city list.');
 
 assert.match(shared, /let total=0,hasValue=false;const cells=Q_KARNATAKA_COLUMNS\.map/, 'Annexure Q print must leave column 50 blank when no city counts are entered, rather than displaying misleading zero totals.');
 assert.match(shared, /hasValue\?total:''/, 'Annexure Q print total must appear only when at least one source city cell has a value.');
@@ -198,3 +195,14 @@ assert.equal(qRows.length,25);assert.equal(qRows[0].qTotal,8);assert.equal(qRows
 assert.match(qRuntime.pdfQTable([]),/Karnataka \(Sum of Column \(44\) to \(49\)\) \(50\)/);
 assert.doesNotMatch(qRuntime.pdfQTable([]),/Andhra Pradesh|Bengaluru/);
 console.log('Official PDF Karnataka matrix runtime checks passed.');
+
+for(const source of [admin,shared,app]){
+ assert(source.includes('"20to30Macp2":"No. of Employees 20–<30 Years\' Service Who Have Received 2nd MACP (9)"'));
+ assert(source.includes('"20to30Macp3":"No. of Employees 20–<30 Years\' Service Who Have Received 3rd MACP (10)"'));
+ assert(source.includes("No. of Employees ≥30 Years' Qualifying Service (11)"));
+ assert.doesNotMatch(source,/"20to30Macp1":"No\. of Employees .*3rd MACP/);
+}
+assert.match(shared,/const reportBody=renderOfficialAnnexureTable\(r\.annexure,rows,fields\)/);
+assert.match(shared,/rPdfSchemaVersion:1/);
+assert.match(admin,/rPdfSchemaVersion:1/);
+console.log('R columns 9 and 10, backend guard, and six-form official print routing passed.');

@@ -29,7 +29,7 @@ let adminParentCompilation=null;
 const CPC_OFFICIAL_FIELD_LABELS={
  L:{
  cadreName:'Cadre Name (2)',postName:'Name of the Post (3)',postPertains:'Post pertains to (Ministry/Department, Subordinate/Attached Office, Both) (4)',
- rrName:'Recruitment Rule (RR) name (5)',rrYear:'RR Year (6)',classification:'Classification of the Post (Group A/Group B-Gazetted/Group B-Non Gazetted/Group C) (7)',
+ rrName:'Recruitment Rule(RR) name (5)',rrYear:'RR Year (6)',classification:'Classification of the Post (Group A/Group B-Gazetted/Group B-Non Gazetted/Group C) (7)',
  payLevel:'Pay Level (8)',sanctionedStrength:'Sanctioned Strength (9)',inPosition:'Number in Position as on 01.01.2026 (10)',
  vacantOver5Years:'Number of Post lying vacant for more than 5 year (11)',education:'Educational Qualification as per RR (12)',
  experience:'Mandatory Experience as per RR (13)',directRecruitment:'Direct Recruitment (%) (14)',
@@ -38,9 +38,9 @@ const CPC_OFFICIAL_FIELD_LABELS={
  feederResidency:'Mandatory Residency Period in Feeder Post (in years) (21)',feederSanctioned:'Sanctioned Strength (22)',
  promotionalPost:'Promotional Post Name (23)',promotionalPayLevel:'Promotional Pay Level (24)',
  presentResidency:'Mandatory Residency Period in present Post (in years) (25)',presentSanctioned:'Sanctioned Strength (26)',
- latestCadreReview:'Year of Latest Cadre Review (27)',review2020_25:'During 2020-25 (Yes/No) (28)',
+ latestCadreReview:'Year of Latest Cadre Review (27)',review2020_25:'During 2020-25 (Yes/ No) (28)',
  review2015_20:'During 2015-20 (Yes/No) (29)',review2010_15:'During 2010-15 (Yes/No) (30)',
- review2005_10:'During 2005-10 (Yes/No) (31)',
+ review2005_10:'During 2005-10 (Yes/ No) (31)',
  previousReviewYear:'If no, Indicate the last Cadre review year immediately preceding the Latest Cadre Review Year (32)'
  },
  N:{"r1h1_2324":"Number of Employee-Months for Which R1H1 Allowance Was Paid - FY 2023-24 (1)","r1h1_2425":"Number of Employee-Months for Which R1H1 Allowance Was Paid - FY 2024-25 (10)","r1h2_2324":"Number of Employee-Months for Which R1H2 Allowance Was Paid - FY 2023-24 (2)","r1h2_2425":"Number of Employee-Months for Which R1H2 Allowance Was Paid - FY 2024-25 (11)","r1h3_2324":"Number of Employee-Months for Which R1H3 Allowance Was Paid - FY 2023-24 (3)","r1h3_2425":"Number of Employee-Months for Which R1H3 Allowance Was Paid - FY 2024-25 (12)","r2h1_2324":"Number of Employee-Months for Which R2H1 Allowance Was Paid - FY 2023-24 (4)","r2h1_2425":"Number of Employee-Months for Which R2H1 Allowance Was Paid - FY 2024-25 (13)","r2h2_2324":"Number of Employee-Months for Which R2H2 Allowance Was Paid - FY 2023-24 (5)","r2h2_2425":"Number of Employee-Months for Which R2H2 Allowance Was Paid - FY 2024-25 (14)","r2h3_2324":"Number of Employee-Months for Which R2H3 Allowance Was Paid - FY 2023-24 (6)","r2h3_2425":"Number of Employee-Months for Which R2H3 Allowance Was Paid - FY 2024-25 (15)","r3h1_2324":"Number of Employee-Months for Which R3H1 Allowance Was Paid - FY 2023-24 (7)","r3h1_2425":"Number of Employee-Months for Which R3H1 Allowance Was Paid - FY 2024-25 (16)","r3h2_2324":"Number of Employee-Months for Which R3H2 Allowance Was Paid - FY 2023-24 (8)","r3h2_2425":"Number of Employee-Months for Which R3H2 Allowance Was Paid - FY 2024-25 (17)","r3h3_2324":"Number of Employee-Months for Which R3H3 Allowance Was Paid - FY 2023-24 (9)","r3h3_2425":"Number of Employee-Months for Which R3H3 Allowance Was Paid - FY 2024-25 (18)"},
@@ -56,18 +56,18 @@ const CPC_OFFICIAL_FIELD_LABELS={
  city7_position:'Person in Position in Chennai (15)',city7_hra:'No. of Person drawing HRA in Chennai (16)'
  },
  R:{
- personsInPosition:'Person-in-Position (1)',
- under10:'No. of Employee <10 Years\' Qualifying Service (2)',
- under10RegularPromotion:'No. of Employee <10 Years\' Service with at least 1 Regular Promotion (3)',
- '10to20':'No. of Employee 10-<20 Years\' Qualifying Service (4)',
- '10to20Macp1':'No. of Employee 10-<20 Years\' Service Who Have Received 1st MACP (5)',
- '10to20Macp2':'No. of Employee 10-<20 Years\' Service Who Have Received 2nd MACP (6)',
- '10to20Macp3':'No. of Employee 10-<20 Years\' Service Who Have Received 3rd MACP (7)',
- '20to30':'No. of Employee 20-<30 Years\' Qualifying Service (8)',
- '20to30Macp1':'No. of Employee 20-<30 Years\' Service Who Have Received 1st MACP (9)',
- '20to30Macp2':'No. of Employee 20-<30 Years\' Service Who Have Received 2nd MACP (10)',
- over30:'No. of Employee ≥30 Years\' Qualifying Service (11)',
- over30Macp3:'No. of Employee ≥30 Years\' Service Who Have Received 3rd MACP (12)'
+ "personsInPosition":"Person-In-Position (1)",
+ "under10":"No. of Employees <10 Years' Qualifying Service (2)",
+ "under10RegularPromotion":"No. of Employees <10 Years' service with at Least 1 Regular Promotion (3)",
+ "10to20":"No. of Employees 10–<20 Years' Qualifying Service (4)",
+ "10to20Macp1":"No. of Employees 10–<20 Years' service Who Have Received 1st MACP (5)",
+ "10to20Macp2":"No. of Employees 10–<20 Years' service Who Have Received 2nd MACP (6)",
+ "10to20Macp3":"No. of Employees 10–<20 Years' service Who Have Received 3rd MACP (7)",
+ "20to30":"No. of Employees 20–<30 Years' Qualifying Service (8)",
+ "20to30Macp2":"No. of Employees 20–<30 Years' Service Who Have Received 2nd MACP (9)",
+ "20to30Macp3":"No. of Employees 20–<30 Years' Service Who Have Received 3rd MACP (10)",
+ "over30":"No. of Employees ≥30 Years' Qualifying Service (11)",
+ "over30Macp3":"No. of Employees ≥30 Years' Service Who Have Received 3rd MACP (12)"
  }
 };
 function cpcOfficialLabel(a,f){return (CPC_OFFICIAL_FIELD_LABELS[a]||{})[f.key]||f.label;}
@@ -148,12 +148,12 @@ function printAllAnnexures(central){
   const head=(central?'<th>Parent Office</th>':'')+'<th>Sub-office / Unit</th>'+(verifiedOnly?'':'<th>Submission Status</th><th>Version</th><th>Submitted At</th><th>Latest Review Remark</th>')+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
   const body=rows.map(row=>'<tr>'+(central?'<td>'+esc(row.parentOffice||'')+'</td>':'')+'<td>'+esc(row.subOffice||'')+'</td>'+(verifiedOnly?'':'<td>'+esc(row.submissionStatus||'LIVE')+'</td><td>'+esc(row.submissionVersion||'1')+'</td><td>'+esc(date(row.submittedAt))+'</td><td>'+esc(row.reviewRemark||'—')+'</td>')+fields.map(f=>'<td>'+esc(row[f.key]??'')+'</td>').join('')+'</tr>').join('');
   const specialMatrix=r.annexure==='Q'?renderSharedQPrintTable(rows):r.annexure==='P'?renderSharedPPrintTable(rows):'';
-  const reportBody=specialMatrix?'<p>Karnataka-specific official matrix · '+rows.length+' source record(s) · '+(verifiedOnly?'Verified only':'All statuses; see compilation status summary')+'</p>'+specialMatrix:(rows.length?'<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>':'<table><thead><tr>'+head+'</tr></thead><tbody></tbody></table><p class="empty">No '+(verifiedOnly?'verified':'saved')+' records for this annexure.</p>');
-  return '<section class="annexure '+(index?'page-break':'')+'"><h2>Annexure '+esc(r.annexure)+' — '+esc(r.title||'')+'</h2><p>'+rows.length+' record(s) · '+(verifiedOnly?'Verified only':'All statuses')+'</p>'+reportBody+'</section>';
+  const reportBody=renderOfficialAnnexureTable(r.annexure,rows,fields); const legacyReportBody=specialMatrix?'<p>Karnataka-specific official matrix · '+rows.length+' source record(s) · '+(verifiedOnly?'Verified only':'All statuses; see compilation status summary')+'</p>'+specialMatrix:(rows.length?'<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>':'<table><thead><tr>'+head+'</tr></thead><tbody></tbody></table><p class="empty">No '+(verifiedOnly?'verified':'saved')+' records for this annexure.</p>');
+  return '<section class="annexure '+(index?'page-break':'')+'"><h2>Annexure '+esc(r.annexure)+' — '+esc(r.title||'')+'</h2><p>'+rows.length+' record(s) · '+(verifiedOnly?'Verified only':'All statuses')+'</p>'+reportBody+'<div class="signature-block" style="width:260px;margin:18px 0 0 auto;border-top:1px solid #333;text-align:center;break-inside:avoid"><b>Signature</b><p>Name: __________________</p><p>Designation: <span class="designation-blank"></span></p><p>Office: '+esc(office)+'</p></div></section>';
  }).join('');
  const w=window.open('','_blank');
  if(!w){say('Allow pop-ups to open the complete report print view.','error');return;}
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>ADG(B) 8th CPC '+mode+'</title><style>@page{size:A4 landscape;margin:10mm}body{font:10px Arial,sans-serif;color:#111;margin:0}h1{font-size:19px;margin:0 0 5px}h2{font-size:15px;margin:0 0 6px}p{font-size:10px;margin:4px 0 12px}.meta{margin-bottom:18px;color:#444}.annexure{margin-top:18px}.page-break{break-before:page;page-break-before:always}table{border-collapse:collapse;width:100%;table-layout:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:1px solid #888;padding:4px;text-align:left;vertical-align:top;font-size:8px;overflow-wrap:anywhere}th{background:#e9eef2}.official-annexure-table{width:100%;table-layout:fixed;border-collapse:collapse}.official-annexure-table th,.official-annexure-table td{border:1px solid #7e8d9b;padding:5px 3px;text-align:center;vertical-align:middle;font-size:7px;overflow-wrap:anywhere;word-break:break-word}.official-annexure-table thead th{background:#eaf1f6;font-weight:700}.official-annexure-table tbody th{background:#f4f7fa;text-align:left;white-space:nowrap}.official-annexure-table.annexure-Q{font-size:6.5px}.official-annexure-table.annexure-Q th:first-child,.official-annexure-table.annexure-Q td:first-child{width:16%;text-align:left}.official-annexure-table.annexure-Q th:not(:first-child),.official-annexure-table.annexure-Q td:not(:first-child){width:12%}.official-annexure-table.annexure-P th:first-child,.official-annexure-table.annexure-P td:first-child{width:38%;text-align:left}.official-annexure-table.annexure-P th:not(:first-child),.official-annexure-table.annexure-P td:not(:first-child){width:31%}.q-total-cell{font-weight:800;background:#f1f7fb}.empty{padding:10px;border:1px solid #bbb}.sign{margin-top:40px;display:flex;justify-content:space-between;gap:20px}.sign div{width:30%;border-top:1px solid #333;padding-top:6px;text-align:center}@media print{.page-break{break-before:page;page-break-before:always}}</style></head><body><h1>ADG(B) CPWD — 8th Central Pay Commission</h1><p class="meta">'+esc(mode)+' · '+esc(office)+' · '+(verifiedOnly?'Verified records only':'All submission statuses')+' · Six annexures · '+total+' total record(s) · Generated '+esc(new Date().toLocaleString('en-IN'))+'</p>'+sections+'<div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div><p style="margin-top:24px">This report is compiled from the records available at the time of generation. The concerned offices should verify the figures, obtain signatures on the official copy and forward the signed copy by email.</p><script>window.onload=()=>window.print();<\\/script></body></html>');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>ADG(B) 8th CPC '+mode+'</title><style>@page{size:A4 landscape;margin:10mm}body{font:10px Arial,sans-serif;color:#111;margin:0}h1{font-size:19px;margin:0 0 5px}h2{font-size:15px;margin:0 0 6px}p{font-size:10px;margin:4px 0 12px}.meta{margin-bottom:18px;color:#444}.annexure{margin-top:18px}.page-break{break-before:page;page-break-before:always}table{border-collapse:collapse;width:100%;table-layout:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:1px solid #888;padding:4px;text-align:left;vertical-align:top;font-size:8px;overflow-wrap:anywhere}th{background:#e9eef2}.official-annexure-table{width:100%;table-layout:fixed;border-collapse:collapse}.official-annexure-table th,.official-annexure-table td{border:1px solid #7e8d9b;padding:5px 3px;text-align:center;vertical-align:middle;font-size:7px;overflow-wrap:anywhere;word-break:break-word}.official-annexure-table thead th{background:#eaf1f6;font-weight:700}.official-annexure-table tbody th{background:#f4f7fa;text-align:left;white-space:nowrap}.official-annexure-table.annexure-Q{font-size:6.5px}.official-annexure-table.annexure-Q th:first-child,.official-annexure-table.annexure-Q td:first-child{width:16%;text-align:left}.official-annexure-table.annexure-Q th:not(:first-child),.official-annexure-table.annexure-Q td:not(:first-child){width:12%}.official-annexure-table.annexure-P th:first-child,.official-annexure-table.annexure-P td:first-child{width:38%;text-align:left}.official-annexure-table.annexure-P th:not(:first-child),.official-annexure-table.annexure-P td:not(:first-child){width:31%}.q-total-cell{font-weight:800;background:#f1f7fb}.designation-blank{display:inline-block;min-width:150px;border-bottom:1px solid #777}.official-page-break{break-before:page;page-break-before:always}.empty{padding:10px;border:1px solid #bbb}.sign{margin-top:40px;display:flex;justify-content:space-between;gap:20px}.sign div{width:30%;border-top:1px solid #333;padding-top:6px;text-align:center}@media print{.page-break{break-before:page;page-break-before:always}}</style></head><body><h1>ADG(B) CPWD — 8th Central Pay Commission</h1><p class="meta">'+esc(mode)+' · '+esc(office)+' · '+(verifiedOnly?'Verified records only':'All submission statuses')+' · Six annexures · '+total+' total record(s) · Generated '+esc(new Date().toLocaleString('en-IN'))+'</p>'+sections+'<div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div><p style="margin-top:24px">This report is compiled from the records available at the time of generation. The concerned offices should verify the figures, obtain signatures on the official copy and forward the signed copy by email.</p><script>window.onload=()=>window.print();<\\/script></body></html>');
  w.document.close();
  say((verifiedOnly?'Official verified':'Monitoring')+' six-annexure report opened for printing / Save as PDF ('+total+' records).','success');
 }
@@ -219,14 +219,14 @@ function renderOfficialAnnexureTable(a,rows,fields){
  }else{
   body=rows.map((row,index)=>'<tr><th>'+String(index+1)+'</th>'+cols.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'')+'</td>').join('')+'</tr>').join('');
  }
- return '<div class="table-wrap"><table class="official-annexure-table annexure-'+a+'"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+ return '<div class="table-wrap"><table class="official-annexure-table annexure-'+a+'"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'+(a==='R'&&pdfRLegacyCount(rows)?'<p>Legacy 20–&lt;30 years / 1st MACP records omitted from the prescribed columns: '+pdfRLegacyCount(rows)+'. Verify before forwarding.</p>':'');
 }
 function renderSharedQPrintTable(rows){
  const levels=sharedNLevels(),map=new Map();
  (rows||[]).forEach(r=>{const level=String(r.payLevel||'');const city=String(r.location||'').trim();const col=Q_KARNATAKA_COLUMNS.find(c=>c.short===pdfQKey(city));if(!level||!col||col.no===50)return;const raw=String(r.employeesDrawingHra??'').trim();if(raw===''||!Number.isFinite(Number(raw))||!Number.isInteger(Number(raw))||Number(raw)<0)return;const key=level+'|'+col.no;map.set(key,(map.get(key)||0)+Number(raw));});
  const head='<colgroup><col class="q-col-level"><col class="q-col-city"><col class="q-col-city"><col class="q-col-city"><col class="q-col-city"><col class="q-col-city"><col class="q-col-city"><col class="q-col-total"></colgroup><tr><th rowspan="2">Pay Level</th><th colspan="7">Karnataka</th></tr><tr>'+Q_KARNATAKA_COLUMNS.map(c=>'<th>'+esc(c.name)+'</th>').join('')+'</tr>';
  const body=levels.map(level=>{let total=0,hasValue=false;const cells=Q_KARNATAKA_COLUMNS.map(c=>{if(c.no===50)return '<td class="q-total-cell">'+esc(hasValue?total:'')+'</td>';const key=level+'|'+c.no,value=map.get(key);if(value!==undefined){total+=value;hasValue=true;}return '<td>'+esc(value===undefined?'':value)+'</td>';}).join('');return '<tr><th>'+esc(level)+'</th>'+cells+'</tr>';}).join('');
- return '<div class="table-wrap"><table class="official-annexure-table annexure-Q"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+ return '<div class="table-wrap"><table class="official-annexure-table annexure-Q"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'+(pdfQUnmapped(rows).length?'<p>Legacy location records outside columns 44–49: '+pdfQUnmapped(rows).length+'. Review before forwarding.</p>':'');
 }
 function renderSharedPPrintTable(rows){
  const levels=sharedNLevels();
@@ -295,7 +295,13 @@ function renderCompiledReadOnlyRecord(annexure,record,index,fields){
  });
  return html+'</div></article>';
 }
-function getOfficialSharedFields(fields,annexureId){
+function pdfRFields(fields){
+ const cleaned=(fields||[]).filter(f=>f.key!=='20to30Macp1');
+ if(!cleaned.some(f=>f.key==='20to30Macp3')){const at=cleaned.findIndex(f=>f.key==='20to30Macp2');const field={key:'20to30Macp3',label:"No. of Employees 20–<30 Years' Service Who Have Received 3rd MACP (10)",type:'number',group:'20–30 years',required:true};cleaned.splice(at<0?cleaned.length:at+1,0,field);}
+ return cleaned;
+}
+function pdfRLegacyCount(rows){return (rows||[]).filter(r=>String(r['20to30Macp1']??'').trim()!=='').length;}
+function getOfficialSharedFields(fields,annexureId){if(annexureId==='R')fields=pdfRFields(fields);
  const visible=(fields||[]).filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(String(f.key||'')));
  /* Annexure P is HRA-X: Bengaluru alone is Karnataka's HRA-X city.
     Keep the original city5 keys so existing Bengaluru entries remain readable and editable. */
@@ -422,7 +428,7 @@ function officialQLocationOptions(field){
  return options;
 }
 function renderSharedRecordCard(a,record,index,schema,locked){
- const groups={};schema.fields.filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key)).forEach(f=>(groups[f.group||'Details']??=[]).push(f));
+ const groups={};(a==='R'?pdfRFields(schema.fields):schema.fields).filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key)).forEach(f=>(groups[f.group||'Details']??=[]).push(f));
  let html='<article class="record-card" data-record="'+index+'" data-annexure="'+a+'"><div class="record-title"><strong>Record '+(index+1)+'</strong>'+(locked?'':'<button type="button" class="btn danger" data-action="shared-remove-record" data-annexure="'+a+'" data-index="'+index+'">Remove</button>')+'</div>'+(a==='L'?'<div class="shared-record-serial"><label>S. No. (1)</label><strong>'+(index+1)+'</strong></div>':'')+'<div class="groups">';
  Object.entries(groups).forEach(([group,fields])=>{
   html+='<details open><summary>'+esc(group)+'</summary><div class="fields">';
@@ -463,6 +469,7 @@ function renderSharedAnnexure(a){
  const heading=schema.title||('Annexure '+a),officialFieldCount=getOfficialSharedFields(schema.fields||[],a).length+(a==='L'?1:0);
  let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+officialFieldCount+' official fields · '+rows.length+' record(s) · Status: '+esc(status)+(w.submission?.submittedAt?' · Submitted '+esc(date(w.submission.submittedAt)):'')+'</p></div><span class="workspace-secure-pill">'+'Automatic saving'+'</span></div>';
  if(w.error)html+='<div class="notice error">'+esc(w.error)+'</div>';
+ if(a==='R'&&(!schema.fields.some(f=>f.key==='20to30Macp3')||pdfRLegacyCount(rows)))html+='<div class="notice error">'+(!schema.fields.some(f=>f.key==='20to30Macp3')?'Corrected backend required before saving Annexure R. ':'')+(pdfRLegacyCount(rows)?pdfRLegacyCount(rows)+' old 1st-MACP value(s) are outside the prescribed 20–<30 years columns. They remain in storage; enter the actual 3rd-MACP count.':'')+'</div>';
  if(w.submission?.reviewRemark)html+='<div class="notice '+(status==='RETURNED'?'error':'')+'"><strong>Previous parent-office review · '+esc(w.submission.status||'')+'</strong><div>'+esc(w.submission.reviewRemark)+'</div><small>Reviewed '+esc(date(w.submission.reviewedAt))+' · '+esc(w.submission.reviewedBy||'Parent office')+'</small></div>';
  html+='<div class="shared-status-stack"><div class="notice shared-autosave-status" data-autosave-status><strong>Auto-save</strong><span>Changes are saved automatically after you pause typing.</span></div>';
  html+='<div class="notice shared-quality-status" data-quality-status role="status" aria-live="polite">Checking required fields…</div></div>';
@@ -546,6 +553,7 @@ function validateSharedMatrixForSubmit(a){
 }
 
 async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
+ if(a==='R'&&!ctx?.schemas?.R?.fields?.some(f=>f.key==='20to30Macp3')){const note=document.querySelector('[data-shared-annexure="R"] [data-autosave-status]');if(note){note.className='notice error';note.textContent='Annexure R was not saved. Corrected backend required for official MACP columns 9 and 10.';}if(!silent)say('Corrected backend required before saving Annexure R.','error');return;}
  const sub=$('#subOffice').value;if(!sub)return;
  if(submit&&!validateSharedMatrixForSubmit(a))return;
  const w=sharedWorkspace[a]||{rows:[{}]},rows=collectSharedRecords(a);
@@ -561,7 +569,7 @@ async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
  const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
  if(note){note.className='notice';note.textContent='Saving Annexure '+a+' securely…';}
  try{
-  const r=await post({action:submit?'cpcSharedSubmit':'cpcSharedSaveDraft',token,subOffice:sub,annexure:a,rows});
+  const r=await post({action:submit?'cpcSharedSubmit':'cpcSharedSaveDraft',token,subOffice:sub,annexure:a,rows,...(a==='R'?{rPdfSchemaVersion:1}:{})});
   if(!r.ok)throw new Error(r.message||'Annexure '+a+' could not be saved.');
   w.rows=rows;w.submission={...(w.submission||{}),submissionId:r.submissionId,status:r.status||(submit?'SUBMITTED':'LIVE'),version:r.version,updatedAt:new Date().toISOString(),submittedAt:submit?new Date().toISOString():(w.submission?.submittedAt||'')};sharedWorkspace[a]=w;
   if(note){note.className='notice'+(submit?' success':'');note.textContent=submit?'✓ Submitted for parent-office review · Version '+r.version+'.':'✓ Saved automatically · Version '+r.version+' · Parent office and ADG(B) compilation updated.';}
