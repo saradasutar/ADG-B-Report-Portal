@@ -483,7 +483,8 @@ async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
   if(!silent)say('No official data entered in Annexure '+a+'. Nothing was saved.','error');
   return;
  }
- if(submit&&sharedSaveTimers[a]){clearTimeout(sharedSaveTimers[a]);delete sharedSaveTimers[a];}\n if(sharedSaving[a]){sharedSaveAgain[a]={silent:silent,submit:submit,allowEmpty:allowEmpty};return;}
+ if(submit&&sharedSaveTimers[a]){clearTimeout(sharedSaveTimers[a]);delete sharedSaveTimers[a];}
+ if(sharedSaving[a]){sharedSaveAgain[a]={silent:silent,submit:submit,allowEmpty:allowEmpty};return;}
  sharedSaving[a]=true;
  const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
  if(note){note.className='notice';note.textContent='Saving Annexure '+a+' securely…';}
