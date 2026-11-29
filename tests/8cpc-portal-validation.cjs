@@ -52,6 +52,10 @@ assert.match(admin, /Annexure Q \(cont\.\)/, 'Annexure Q final continuation shee
 assert.match(admin, /allLocs\.indexOf\(l\)\+1/, 'Annexure Q must preserve original PDF location column numbers.');
 assert.match(admin, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Annexure R must include the inclusive 30-years-or-more threshold.');
 assert.match(admin, /HRA-X cities/, 'Annexure P must retain the official first-column heading.');
+assert.match(admin, /if\(a==='P'\)[\s\S]*\['city5_position','city5_hra'\]/, 'Annexure P must show only Karnataka HRA-X Bengaluru fields while retaining original saved-data keys.');
+assert.match(admin, /Person in Position in Bengaluru \(11\)/, 'Annexure P must preserve official Bengaluru column 11.');
+assert.match(admin, /No\. of Person drawing HRA in Bengaluru \(12\)/, 'Annexure P must preserve official Bengaluru column 12.');
+assert.match(admin, /Karnataka-only view: Bengaluru is the Karnataka HRA-X city/, 'Annexure P must explain why non-Karnataka HRA-X cities are excluded.');
 assert.doesNotMatch(admin, /<th>No\. of '\+escv\(f\.label\)/, 'Annexure O must not duplicate the No. of prefix.');
 assert.match(shared, /const chunks=\[cols\.slice\(0,9\),cols\.slice\(9,18\)\]/, 'Shared Annexure N must follow the official 9 + 9 data-column pages.');
 assert.match(shared, /allLocations\.indexOf\(loc\)\+1/, 'Shared Annexure Q must preserve original PDF location column numbers.');
