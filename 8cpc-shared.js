@@ -366,7 +366,7 @@ function renderSharedNGrid(rows,locked){
 }
 function isAdgbBengaluruWorkspace(){
  const parent=String(ctx?.parentOffice?.name||ctx?.parentOffice?.label||'');
- return /ADG\s*\(?B\)?|ADG\s*Bangalore|ADG\s*Bengaluru/i.test(parent);
+ return /ADG\s*\(?B\)?|ADG\s*Bangalore|ADG\s*Bengaluru|CE\s*\(?B\)?|CE\s*\(?HAL\)?|SE\s*&?\s*PD|SE\s*\(?Mysore\)?|SE\s*\(?Hubli\)?/i.test(parent);
 }
 function isAdgbQLocation(value){
  const v=String(value||'');
