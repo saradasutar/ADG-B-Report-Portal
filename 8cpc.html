@@ -352,7 +352,7 @@ const annexureFeedback={};
 const OFFICIAL_COLUMN_NUMBERS={"L":{"cadreName":2,"postName":3,"postPertains":4,"rrName":5,"rrYear":6,"classification":7,"payLevel":8,"sanctionedStrength":9,"inPosition":10,"vacantOver5Years":11,"education":12,"experience":13,"directRecruitment":14,"seniorityPromotion":15,"departmentalExam":16,"deputation":17,"othersRecruitment":18,"feederPost":19,"feederPayLevel":20,"feederResidency":21,"feederSanctioned":22,"promotionalPost":23,"promotionalPayLevel":24,"presentResidency":25,"presentSanctioned":26,"latestCadreReview":27,"review2020_25":28,"review2015_20":29,"review2010_15":30,"review2005_10":31,"previousReviewYear":32},"N":{"r1h1_2324":1,"r1h2_2324":2,"r1h3_2324":3,"r2h1_2324":4,"r2h2_2324":5,"r2h3_2324":6,"r3h1_2324":7,"r3h2_2324":8,"r3h3_2324":9,"r1h1_2425":10,"r1h2_2425":11,"r1h3_2425":12,"r2h1_2425":13,"r2h2_2425":14,"r2h3_2425":15,"r3h1_2425":16,"r3h2_2425":17,"r3h3_2425":18},"O":{"y2026":1,"y2027":2,"y2028":3,"y2029":4,"y2030":5,"y2031":6,"y2032":7,"y2033":8,"y2034":9,"y2035":10,"y2036":11},"P":{"city0_position":1,"city0_hra":2,"city1_position":3,"city1_hra":4,"city2_position":5,"city2_hra":6,"city3_position":7,"city3_hra":8,"city4_position":9,"city4_hra":10,"city5_position":11,"city5_hra":12,"city6_position":13,"city6_hra":14,"city7_position":15,"city7_hra":16},"R":{"personsInPosition":1,"under10":2,"under10RegularPromotion":3,"10to20":4,"10to20Macp1":5,"10to20Macp2":6,"10to20Macp3":7,"20to30":8,"20to30Macp1":9,"20to30Macp2":10,"over30":11,"over30Macp3":12}};
 const ANNEXURE_SOURCE_NOTES={
  Q:"The official Annexure Q is a 12-page location-wise matrix. Enter one row for each Pay Level and each location/city shown in the official proforma; use the official city/location spelling and enter the employee count for that location.",
- R:"This grid follows the 12 numbered columns in the official Annexure R table (PDF page 22). The 20–30 year group has 1st and 2nd MACP columns; the >30 year group has the qualifying-service count and 3rd MACP count."
+ R:"This grid follows the 12 numbered columns in the official Annexure R table (PDF page 22). The 20–30 year group has 1st and 2nd MACP columns; the ≥30 year group has the qualifying-service count and 3rd MACP count."
 };;
 function applyOfficialColumnNumbers(){if(!state.boot?.schemas)return;Object.keys(state.boot.schemas).forEach(a=>{state.boot.schemas[a].fields=state.boot.schemas[a].fields.filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key));state.boot.schemas[a].fields.forEach(f=>{const official=(OFFICIAL_FIELD_LABELS[a]||{})[f.key];if(official)f.label=official;else{const n=(OFFICIAL_COLUMN_NUMBERS[a]||{})[f.key];const base=String(f.label||'').replace(/\\s*\\(\\d+\\)\\s*$/,'').trim();if(n)f.label=base+' ('+n+')';}f.displayLabel=f.label;});});}
 function displayLabel(f){return f.displayLabel||f.label;}
@@ -404,7 +404,7 @@ function initEntry(){
 function fillEntrySubs(){const p=$('entryParent').value;const subs=activeEntryAccess().filter(a=>a.parentOfficeId===p).map(a=>({value:a.subOffice,label:a.subOffice}));fillSelect($('entrySub'),subs,subs.length?'Select sub-office':'No assigned sub-office');if(subs.length===1)$('entrySub').value=subs[0].value;}
 function fieldInput(f,value='',locked=false){
  const val=value??'',disabled=locked?'disabled':'';
- if(f.type==='select'){const opts=(f.options||[]).slice();if(val&&!opts.includes(String(val)))opts.unshift(String(val));return '<select data-field="'+esc(f.key)+'" '+disabled+'><option value="">Select…</option>'+opts.map(o=>'<option value="'+esc(o)+'" '+(String(val)===String(o)?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';}
+ if(f.type==='select'){let opts=(f.options||[]).slice();if(f.key==='location'){const parentName=String($('entryParent')?.selectedOptions?.[0]?.textContent||'');if(/ADG\s*\(?B\)?|ADG\s*Bangalore|ADG\s*Bengaluru/i.test(parentName))opts=opts.filter(o=>/bengaluru|bangalore|mysore|mysuru|hubli|hubballi|hubli[\s-]*dharwad|challekere|challakere|kalaburgi|kalaburagi|gulbarga|gomti/i.test(String(o)));}if(val&&!opts.includes(String(val)))opts.unshift(String(val));return '<select data-field="'+esc(f.key)+'" '+disabled+'><option value="">Select…</option>'+opts.map(o=>'<option value="'+esc(o)+'" '+(String(val)===String(o)?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';}
  if(f.type==='number')return '<input data-field="'+esc(f.key)+'" type="number" min="0" step="1" value="'+esc(val)+'" placeholder="Enter 0 if nil" '+disabled+'>';
  if(f.label.toLowerCase().includes('remarks')||f.label.length>65||f.label.toLowerCase().includes('qualification')||f.label.toLowerCase().includes('experience'))return '<textarea data-field="'+esc(f.key)+'" placeholder="'+esc(f.label)+'" '+disabled+'>'+esc(val)+'</textarea>';
  return '<input data-field="'+esc(f.key)+'" type="text" value="'+esc(val)+'" placeholder="'+esc(f.label)+'" '+disabled+'>';
@@ -539,29 +539,42 @@ function printOfficialCpc(data,scopeTitle,fragmentOnly){
  const makePage=(html,label)=>'<section class="page">'+head+(label?'<div class="part">'+label+'</div>':'')+html+'</section>';
  const table=(ths,trs,cls)=>'<table class="'+(cls||'')+'"><thead>'+ths+'</thead><tbody>'+trs+'</tbody></table>';
  if(a==='L'){
-  const officialFields=fields.filter(f=>f.key!=='remarks');const chunks=[officialFields.slice(0,13),officialFields.slice(13,27),officialFields.slice(27,31)];
-   let offset=0;
-   chunks.forEach((fs,part)=>{const includeSerial=part===0;const th='<tr>'+(includeSerial?'<th>S. No. (1)</th>':'')+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(offset+i+2)+')</th>').join('')+'</tr>';const tr=records.map((r,i)=>'<tr>'+(includeSerial?'<td>'+(i+1)+'</td>':'')+fs.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'lmatrix'),'Annexure L ('+(part+1)+'/3)'));offset+=fs.length;});
+   const fs=fields.filter(f=>f.key!=='remarks').slice().sort((x,y)=>Number(OFFICIAL_COLUMN_NUMBERS.L[x.key]||999)-Number(OFFICIAL_COLUMN_NUMBERS.L[y.key]||999));
+   const chunks=[fs.slice(0,13),fs.slice(13,27),fs.slice(27,31)];
+   chunks.forEach((part,idx)=>{
+    const includeSerial=idx===0,first=idx===0?1:idx===1?15:29,last=idx===0?14:idx===1?28:32;
+    const th='<tr>'+(includeSerial?'<th>S. No. (1)</th>':'')+part.map(f=>'<th>'+escv((OFFICIAL_FIELD_LABELS.L||{})[f.key]||f.label)+'</th>').join('')+'</tr>';
+    const tr=records.map((r,i)=>'<tr>'+(includeSerial?'<td>'+(i+1)+'</td>':'')+part.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');
+    pages.push(makePage(table(th,tr,'lmatrix'),'Annexure L ('+(idx+1)+'/3)'));
+   });
   }else if(a==='N'){
-  const fs=fields.filter(f=>f.key!=='payLevel'&&f.key!=='remarks'),rows=sumRows(records,fields);
-  ['FY 2023-24','FY 2024-25'].forEach(fy=>{const cols=fs.filter(f=>f.group===fy);const th='<tr><th>Risk and Hardship Allowance</th>'+cols.map((f,i)=>'<th>Number of Employee-Months for which '+escv(f.label.split(' FY ')[0])+' Allowance was Paid - '+fy+' ('+(i+(fy==='FY 2023-24'?1:10))+')</th>').join('')+'</tr>';const tr=rows.map(r=>'<tr><th>'+escv(r.payLevel)+'</th>'+cols.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'matrix'),'Annexure N ('+(fy==='FY 2023-24'?'1/2':'2/2')+')'));});
- }else if(['O','P','R'].includes(a)){
-  const fs=fields.filter(f=>f.key!=='payLevel'&&f.key!=='remarks'),rows=sumRows(records,fields);
-  let th='';
-  if(a==='P'){th='<tr><th>HRA-X Cities</th>'+fs.map((f,i)=>'<th>'+escv(f.label.replace(' — ',' in ')).replace('Persons in position','No. of Person Position in HRA').replace('Persons drawing HRA','No. of Person drawing HRA')+' ('+(i+1)+')</th>').join('')+'</tr>';}
-  else if(a==='O'){th='<tr><th>Level</th>'+fs.map((f,i)=>'<th>No. of '+escv(f.label)+' ('+(i+1)+')</th>').join('')+'</tr>';}
-  else{th='<tr><th>Pay Level</th>'+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(i+1)+')</th>').join('')+'</tr>';}
-  const tr=rows.map(r=>'<tr><th>'+escv(r.payLevel)+'</th>'+fs.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');
-  pages.push(makePage(table(th,tr,'matrix'),'Annexure '+a));
- }else if(a==='Q'){
-  const matrix={};records.forEach(r=>{const loc=String(r.location||'').trim(),lev=String(r.payLevel||'').trim();if(!loc||!lev)return;if(!matrix[loc])matrix[loc]={};matrix[loc][lev]=(Number(matrix[loc][lev])||0)+(Number(r.employeesDrawingHra)||0);});
-  const locationField=fields.find(f=>f.key==='location');const locs=(locationField&&Array.isArray(locationField.options)&&locationField.options.length?locationField.options:Object.keys(matrix)).map(x=>String(x));locs.forEach(l=>{if(!matrix[l])matrix[l]={};});let offset=0,limit=13;while(offset<locs.length){const part=locs.slice(offset,offset+limit);const th='<tr><th>Location / City (official column number)</th>'+part.map(l=>'<th>'+escv(l)+' ('+(locs.indexOf(l)+1)+')</th>').join('')+'</tr>';const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'qmatrix'),'Annexure Q ('+(pages.length+1)+'/12)'));offset+=limit;limit=14;}
- }else{
-  const th='<tr><th>S. No.</th>'+fields.map((f,i)=>'<th>'+escv(f.label)+' ('+(i+1)+')</th>').join('')+'</tr>';
-  const tr=records.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+fields.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');
-  pages.push(makePage(table(th,tr,'matrix'),'Annexure '+a));
- }
- pages[pages.length-1]=pages[pages.length-1].replace('</section>','<div class="sign"><b>Forwarded by</b><br><br>Name / Designation / Date</div></section>');
+   const fs=fields.filter(f=>f.key!=='payLevel'&&f.key!=='remarks').slice().sort((x,y)=>Number(OFFICIAL_COLUMN_NUMBERS.N[x.key]||999)-Number(OFFICIAL_COLUMN_NUMBERS.N[y.key]||999)),rows=sumRows(records,fields);
+   const chunks=[fs.slice(0,9),fs.slice(9,18)];
+   chunks.forEach((part,idx)=>{
+    const th='<tr>'+(idx===0?'<th>Risk and Hardship Allowance Level</th>':'')+part.map(f=>'<th>'+escv((OFFICIAL_FIELD_LABELS.N||{})[f.key]||f.label)+'</th>').join('')+'</tr>';
+    const tr=rows.map(r=>'<tr>'+(idx===0?'<th>'+escv(r.payLevel)+'</th>':'')+part.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');
+    pages.push(makePage(table(th,tr,'matrix'),'Annexure N ('+(idx+1)+'/2)'));
+   });
+  }else if(['O','P','R'].includes(a)){
+   const fs=fields.filter(f=>f.key!=='payLevel'&&f.key!=='remarks').slice().sort((x,y)=>Number(OFFICIAL_COLUMN_NUMBERS[a]?.[x.key]||999)-Number(OFFICIAL_COLUMN_NUMBERS[a]?.[y.key]||999)),rows=sumRows(records,fields);
+   const firstHead=a==='P'?'HRA-X cities':a==='O'?'Level':'Pay Level';
+   const th='<tr><th>'+firstHead+'</th>'+fs.map(f=>'<th>'+escv((OFFICIAL_FIELD_LABELS[a]||{})[f.key]||f.label)+'</th>').join('')+'</tr>';
+   const tr=rows.map(r=>'<tr><th>'+escv(r.payLevel)+'</th>'+fs.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');
+   pages.push(makePage(table(th,tr,'matrix'),'Annexure '+a));
+  }else if(a==='Q'){
+   const matrix={};records.forEach(r=>{const loc=String(r.location||'').trim(),lev=String(r.payLevel||'').trim();if(!loc||!lev)return;if(!matrix[loc])matrix[loc]={};matrix[loc][lev]=(Number(matrix[loc][lev])||0)+(Number(r.employeesDrawingHra)||0);});
+   const locationField=fields.find(f=>f.key==='location');let locs=(locationField&&Array.isArray(locationField.options)&&locationField.options.length?locationField.options:Object.keys(matrix)).map(x=>String(x));
+   const parentName=String(data.parentOffice||'');
+   if(/ADG\s*\(?B\)?|ADG\s*Bangalore|ADG\s*Bengaluru/i.test(parentName))locs=locs.filter(l=>/bengaluru|bangalore|mysore|mysuru|hubli|hubballi|hubli[\s-]*dharwad|challekere|challakere|kalaburgi|kalaburagi|gulbarga|gomti/i.test(l));
+   locs.forEach(l=>{if(!matrix[l])matrix[l]={};});
+   const chunks=[];if(locs.length){chunks.push(locs.slice(0,13));for(let i=13;i<locs.length;i+=14)chunks.push(locs.slice(i,i+14));}
+   chunks.forEach((part,idx)=>{
+    const first=idx===0?1:14+(idx-1)*14;
+    const th='<tr><th>Location</th>'+part.map(l=>'<th>'+escv(l)+' ('+(locs.indexOf(l)+1)+')</th>').join('')+'</tr>';
+    const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??0)+'</td>').join('')+'</tr>').join('');
+    pages.push(makePage(table(th,tr,'qmatrix'),idx<12?'Annexure Q ('+(idx+1)+'/12)':'Annexure Q (cont.)'));
+   });
+  }else{pages[pages.length-1]=pages[pages.length-1].replace('</section>','<div class="sign"><b>Forwarded by</b><br><br>Name / Designation / Date</div></section>');
  const css='@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{margin:0;font:8px Arial;color:#111}.toolbar{position:sticky;top:0;background:#123968;color:white;padding:10px;display:flex;justify-content:space-between}.toolbar button{padding:8px 14px;margin-left:6px}.page{break-after:page;page-break-after:always;padding:0}.page:last-child{break-after:auto}header{text-align:center;margin-bottom:7px;border-bottom:1px solid #333;padding-bottom:5px}header h1{font-size:12px;margin:3px}header h2{font-size:10px;margin:3px}header p{font-size:8px;margin:4px}.part{font-weight:bold;text-align:right;margin:3px}.matrix,.lmatrix{width:100%;border-collapse:collapse;table-layout:fixed}.matrix{font-size:7px}.lmatrix{font-size:6px}.matrix th,.matrix td,.lmatrix th,.lmatrix td{border:1px solid #333;padding:3px 2px;text-align:center;overflow-wrap:anywhere}.matrix thead th,.lmatrix th{background:#e8edf2}.sign{width:28%;margin:25px 0 0 auto;border-top:1px solid #111;text-align:center;padding-top:5px;font-size:8px}@media screen{body{background:#eaf0f5}.page{background:white;margin:14px auto;padding:10mm;max-width:1600px;box-shadow:0 2px 10px #0002}}@media print{.toolbar{display:none}.page{margin:0;padding:0;box-shadow:none}}';
  if(fragmentOnly)return {annexure:a,pages:pages.join(''),css,title:'Annexure '+a};
  const w=window.open('','_blank');if(!w){showMessage('Allow pop-ups to open the print preview.','error');return;}
@@ -667,18 +680,18 @@ const autoTimers={};document.addEventListener('input',e=>{const card=e.target.cl
  city7_position:'Person in Position in Chennai (15)',city7_hra:'No. of Person drawing HRA in Chennai (16)'
  },
  R:{
- personsInPosition:'Persons-in-position (1)',
- under10:'No. of employees with less than 10 years qualifying service (2)',
- under10RegularPromotion:'No. of employees with less than 10 years service with at least one regular promotion (3)',
- '10to20':'No. of employees with 10–20 years qualifying service (4)',
- '10to20Macp1':'No. of employees with 10–20 years service who have received 1st MACP (5)',
- '10to20Macp2':'No. of employees with 10–20 years service who have received 2nd MACP (6)',
- '10to20Macp3':'No. of employees with 10–20 years service who have received 3rd MACP (7)',
- '20to30':'No. of employees with 20–30 years qualifying service (8)',
- '20to30Macp1':'No. of employees with 20–30 years service who have received 1st MACP (9)',
- '20to30Macp2':'No. of employees with 20–30 years service who have received 2nd MACP (10)',
- over30:'No. of employees with more than 30 years qualifying service (11)',
- over30Macp3:'No. of employees with more than 30 years service who have received 3rd MACP (12)'
+ personsInPosition:'Person-in-Position (1)',
+ under10:'No. of Employee <10 Years\\' Qualifying Service (2)',
+ under10RegularPromotion:'No. of Employee <10 Years\\' Service with at least 1 Regular Promotion (3)',
+ 10to20:'No. of Employee 10-<20 Years\\' Qualifying Service (4)',
+ 10to20Macp1:'No. of Employee 10-<20 Years\\' Service Who Have Received 1st MACP (5)',
+ 10to20Macp2:'No. of Employee 10-<20 Years\\' Service Who Have Received 2nd MACP (6)',
+ 10to20Macp3:'No. of Employee 10-<20 Years\\' Service Who Have Received 3rd MACP (7)',
+ 20to30:'No. of Employee 20-<30 Years\\' Qualifying Service (8)',
+ 20to30Macp1:'No. of Employee 20-<30 Years\\' Service Who Have Received 1st MACP (9)',
+ 20to30Macp2:'No. of Employee 20-<30 Years\\' Service Who Have Received 2nd MACP (10)',
+ over30:'No. of Employee ≥30 Years\\' Qualifying Service (11)',
+ over30Macp3:'No. of Employee ≥30 Years\\' Service Who Have Received 3rd MACP (12)'
  }
 };
 >
