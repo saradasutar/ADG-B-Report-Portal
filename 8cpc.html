@@ -524,7 +524,8 @@ function printOfficialCpc(data,scopeTitle){
   const fs=fields.filter(f=>f.key!=='payLevel'&&f.key!=='remarks'),rows=sumRows(records,fields);
   let th='';
   if(a==='P'){th='<tr><th>HRA-X Cities</th>'+fs.map((f,i)=>'<th>'+escv(f.label.replace(' — ',' in ')).replace('Persons in position','No. of Person Position in HRA').replace('Persons drawing HRA','No. of Person drawing HRA')+' ('+(i+1)+')</th>').join('')+'</tr>';}
-  else{th='<tr><th>Pay Level</th>'+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(i+2)+')</th>').join('')+'</tr>';}
+  else if(a==='O'){th='<tr><th>Level</th>'+fs.map((f,i)=>'<th>No. of '+escv(f.label)+' ('+(i+1)+')</th>').join('')+'</tr>';}
+  else{th='<tr><th>Pay Level</th>'+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(i+1)+')</th>').join('')+'</tr>';}
   const tr=rows.map(r=>'<tr><th>'+escv(r.payLevel)+'</th>'+fs.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');
   pages.push(makePage(table(th,tr,'matrix'),'Annexure '+a));
  }else if(a==='Q'){
