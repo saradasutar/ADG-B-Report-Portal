@@ -153,9 +153,39 @@ function renderCentralTable(){const rows=ctx.centralSubmissions||[];$('#centralT
 async function createLink(type,office){const days=Number(prompt('Link validity in days (1–90):','30')||30);if(!Number.isInteger(days)||days<1||days>90){say('Enter a whole number from 1 to 90.','error');return;}say('Generating secure link…');try{const r=await post({action:'cpcAdminSharedLinkCreate',sessionToken:ctx.sessionToken,parentOfficeId:office,linkType:type,expiresDays:days});if(!r.ok)throw new Error(r.message);const u=new URL('8cpc-shared.html',location.href);u.search='';u.searchParams.set('t',r.token);storeLinkToken(r.linkId,r.token);links=links.filter(x=>!(x.parentOfficeId===office&&x.type===type&&x.status==='ACTIVE'));links.unshift({linkId:r.linkId,type,parentOfficeId:office,parentOffice:r.parentOffice,createdAt:r.createdAt,expiresAt:r.expiresAt,status:'ACTIVE'});renderAdmin();const panel=document.createElement('section');panel.className='panel';panel.innerHTML=`<h3>${esc(r.parentOffice)} · ${type==='ENTRY'?'Entry':'Management'} Link Generated</h3><p class="small muted">This link is saved in this administrator browser. You can copy it again from the office card while it remains active.</p><div class="result-link"><input id="newLinkValue" readonly value="${esc(u.href)}"><button class="btn" id="copyNewLink">Copy Link</button></div><p class="small muted">Expires ${date(r.expiresAt)}. Share only with the intended office personnel.</p>`;app.prepend(panel);$('#copyNewLink').onclick=()=>navigator.clipboard.writeText($('#newLinkValue').value).then(()=>say('Link copied.','success')).catch(()=>$('#newLinkValue').select());say(r.message,'success');}catch(e){say(e.message,'error');}}
 async function revokeLink(id){if(!confirm('Revoke this link now? Anyone using it will lose access immediately.'))return;try{const r=await post({action:'cpcAdminSharedLinkRevoke',sessionToken:ctx.sessionToken,linkId:id});if(!r.ok)throw new Error(r.message);try{localStorage.removeItem('adgb8cpcLink_'+id);}catch(e){}await initAdmin();say(r.message,'success');}catch(e){say(e.message,'error');}}
 function renderOfficialAnnexureTable(a,rows,fields){
- const cols=a==='N'?fields.filter(f=>f.key!=='payLevel'):fields;
- const head='<tr><th>'+(a==='N'?'Pay Level':'Record')+'</th>'+cols.map(f=>'<th>'+esc(cpcOfficialLabel(a,f))+'</th>').join('')+'</tr>';
- const body=rows.map((row,index)=>'<tr><th>'+(a==='N'?esc(row.payLevel||'—'):String(index+1))+'</th>'+cols.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'—')+'</td>').join('')+'</tr>').join('');
+ const levels=sharedNLevels();
+ const levelKey=(fields||[]).find(f=>/pay.?level|level/i.test(String(f.key||'')))?.key||'payLevel';
+ const cols=(fields||[]).filter(f=>f.key!==levelKey);
+ if(a==='Q'){
+  const locField=(fields||[]).find(f=>/location|city/i.test(String(f.key||'')+' '+String(f.label||'')));
+  const valueField=(fields||[]).find(f=>/hra|employee|number|count/i.test(String(f.key||'')+' '+String(f.label||''))&&f.key!==levelKey&&f.key!==locField?.key);
+  const locKey=locField?.key||'location',valueKey=valueField?.key||'employeesDrawingHra';
+  const locations=[...(locField?.options||[]).map(v=>String(v)),...rows.map(r=>String(r?.[locKey]||''))].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
+  const head='<tr><th>Location</th>'+locations.map((loc,i)=>'<th>'+esc(loc)+' ('+(i+1)+')</th>').join('')+'</tr>';
+  const body=levels.map(level=>{
+   const matching=rows.filter(r=>String(r?.[levelKey]||r?.payLevel||'')===level);
+   return '<tr><th>'+esc(level)+'</th>'+locations.map(loc=>{
+    const item=matching.find(r=>String(r?.[locKey]||'')===loc);
+    return '<td>'+esc(item&&item[valueKey]!==undefined&&item[valueKey]!==null&&String(item[valueKey])!==''?item[valueKey]:'—')+'</td>';
+   }).join('')+'</tr>';
+  }).join('');
+  return '<div class="table-wrap"><table class="official-annexure-table annexure-Q"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+ }
+ let firstHead='Level';
+ if(a==='L')firstHead='S. No. (1)';
+ if(a==='N')firstHead='Risk and Hardship Allowance Level';
+ const dataCols=a==='N'?cols.filter(f=>f.key!==levelKey):cols;
+ const head='<tr><th>'+firstHead+'</th>'+dataCols.map(f=>'<th>'+esc(cpcOfficialLabel(a,f))+'</th>').join('')+'</tr>';
+ let body='';
+ if(a==='N'||a==='O'||a==='P'||a==='R'){
+  const byLevel=new Map(rows.map(r=>[String(r?.[levelKey]||r?.payLevel||''),r]));
+  body=levels.map(level=>{
+   const row=byLevel.get(level)||{};
+   return '<tr><th>'+esc(level)+'</th>'+dataCols.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'—')+'</td>').join('')+'</tr>';
+  }).join('');
+ }else{
+  body=rows.map((row,index)=>'<tr><th>'+String(index+1)+'</th>'+dataCols.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'—')+'</td>').join('')+'</tr>').join('');
+ }
  return '<div class="table-wrap"><table class="official-annexure-table annexure-'+a+'"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
 }
 function printSharedEntryReturn(annexureId){
