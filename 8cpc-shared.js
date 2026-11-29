@@ -160,7 +160,8 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const locField=(fields||[]).find(f=>/location|city/i.test(String(f.key||'')+' '+String(f.label||'')));
   const valueField=(fields||[]).find(f=>/hra|employee|number|count/i.test(String(f.key||'')+' '+String(f.label||''))&&f.key!==levelKey&&f.key!==locField?.key);
   const locKey=locField?.key||'location',valueKey=valueField?.key||'employeesDrawingHra';
-  const locations=[...(locField?.options||[]).map(v=>String(v)),...rows.map(r=>String(r?.[locKey]||''))].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
+  const baseLocations=isAdgbBengaluruWorkspace()?officialQLocationOptions(locField):[...(locField?.options||[]).map(v=>String(v))];
+  const locations=[...baseLocations,...rows.map(r=>String(r?.[locKey]||''))].filter((v,i,arr)=>v&&(!isAdgbBengaluruWorkspace()||isAdgbQLocation(v))&&arr.indexOf(v)===i);
   const head='<tr><th>Location</th>'+locations.map((loc,i)=>'<th>'+esc(loc)+' ('+(i+1)+')</th>').join('')+'</tr>';
   const body=levels.map(level=>{
    const matching=rows.filter(r=>String(r?.[levelKey]||r?.payLevel||'')===level);
@@ -334,6 +335,18 @@ function renderSharedNGrid(rows,locked){
  html+='</tbody></table></div>';
  return {html,rows:ordered};
 }
+function isAdgbBengaluruWorkspace(){
+ const parent=String(ctx?.parentOffice?.name||ctx?.parentOffice?.label||'');
+ return /ADG\s*\(?B\)?|ADG\s*Bangalore|ADG\s*Bengaluru/i.test(parent);
+}
+function isAdgbQLocation(value){
+ const v=String(value||'');
+ return /bengaluru|bangalore|mysore|mysuru|hubli|hubballi|hubli[\s-]*dharwad|challekere|challakere/i.test(v);
+}
+function officialQLocationOptions(field){
+ const options=(field?.options||[]).map(v=>String(v));
+ return isAdgbBengaluruWorkspace()?options.filter(isAdgbQLocation):options;
+}
 function renderSharedRecordCard(a,record,index,schema,locked){
  const groups={};schema.fields.filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key)).forEach(f=>(groups[f.group||'Details']??=[]).push(f));
  let html='<article class="record-card" data-record="'+index+'" data-annexure="'+a+'"><div class="record-title"><strong>Record '+(index+1)+'</strong>'+(locked?'':'<button type="button" class="btn danger" data-action="shared-remove-record" data-annexure="'+a+'" data-index="'+index+'">Remove</button>')+'</div><div class="groups">';
@@ -342,7 +355,7 @@ function renderSharedRecordCard(a,record,index,schema,locked){
   fields.forEach(f=>{
    const val=record[f.key]??'',type=f.type==='number'?'number':(f.type==='select'?'select':'text'),requiredAttr=f.required?'aria-required="true"':'';
    let control='';
-   if(type==='select'){const opts=(f.options||[]).slice();if(val&&!opts.includes(String(val)))opts.unshift(String(val));control='<select data-key="'+esc(f.key)+'" '+requiredAttr+' '+(locked?'disabled':'')+'><option value="">Select</option>'+opts.map(v=>'<option value="'+esc(v)+'" '+(String(val)===String(v)?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';}
+   if(type==='select'){const opts=(a==='Q'&&/location|city/i.test(String(f.key||'')+' '+String(f.label||''))?officialQLocationOptions(f):(f.options||[]).map(String));if(val&&!opts.includes(String(val)))opts.unshift(String(val));control='<select data-key="'+esc(f.key)+'" '+requiredAttr+' '+(locked?'disabled':'')+'><option value="">Select</option>'+opts.map(v=>'<option value="'+esc(v)+'" '+(String(val)===String(v)?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';}
    else control='<input data-key="'+esc(f.key)+'" '+requiredAttr+' type="'+type+'" '+(type==='number'?'min="0" step="any"':'')+' '+(locked?'disabled':'')+' value="'+esc(val)+'" placeholder="'+(type==='number'?'Enter 0 if nil':'Enter '+esc(cpcOfficialLabel(a,f)))+'">';
    html+='<div class="field shared-input-field '+(f.required?'is-required':'is-optional')+'"><label>'+esc(cpcOfficialLabel(a,f))+(f.required?' *':'')+'</label>'+control+'</div>';
   });
