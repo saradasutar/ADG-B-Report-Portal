@@ -5820,7 +5820,58 @@ body.adgb-important-links-active .adgb-side-nav [data-adgb-nav="importantLinks"]
 .adgb8cpc-empty{padding:18px;border:1px dashed #cbdbe6;border-radius:9px;color:#6b8192;text-align:center}
 @media(max-width:760px){.adgb8cpc-groups,.adgb8cpc-fields{grid-template-columns:1fr}.adgb-8cpc-head{align-items:flex-start}}
 @media print{.adgb-8cpc-panel{box-shadow:none;border:0}.adgb-8cpc-actions{display:none}.adgb8cpc-annexure{break-inside:auto}.adgb8cpc-record,.adgb8cpc-group{break-inside:avoid}}
-</style>
+
+/* ADG(B) 8th CPC master return — mirrors the shared-link compiled form */
+.adgb-8cpc-panel{grid-column:1/-1;margin:18px 0;padding:18px;background:#fff;border:1px solid #d5e2eb;border-radius:16px;box-shadow:0 8px 26px rgba(25,58,83,.07);min-width:0}
+.adgb-8cpc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.adgb-8cpc-head h2{margin:4px 0 6px;color:#173f5b;font-size:21px}
+.adgb-8cpc-head p{margin:0;color:#617b8e;font-size:12px}
+.adgb-8cpc-actions{display:flex;gap:8px;flex-wrap:wrap}
+.adgb-8cpc-actions button{border:1px solid #cbdce7;border-radius:9px;padding:10px 13px;background:#eaf2f8;color:#174b70;font-weight:800;font-size:12px;cursor:pointer}
+.adgb-8cpc-actions button:first-child{background:#087f83;color:#fff;border-color:#087f83}
+.adgb-8cpc-actions button:disabled{opacity:.55;cursor:not-allowed}
+.adgb-8cpc-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px;padding:11px 13px;background:#f5f9fc;border:1px solid #dce7ee;border-radius:11px}
+.adgb-8cpc-toolbar label{font-size:11px;font-weight:800;color:#345872}
+.adgb-8cpc-toolbar input{flex:1;min-width:220px;max-width:520px;border:1px solid #cbdbe6;border-radius:8px;padding:9px 11px;font:inherit;background:#fff}
+.adgb-8cpc-toolbar span{font-size:11px;color:#607b90;margin-left:auto}
+#adgb8cpcStatus{padding:11px 13px;margin:10px 0;border-radius:9px;background:#eef6fb;border:1px solid #d6e7f1;color:#34576e;font-size:12px}
+#adgb8cpcStatus[data-state="success"]{background:#effaf3;border-color:#cdebd8;color:#176443}
+#adgb8cpcStatus[data-state="error"]{background:#fff1f1;border-color:#f0caca;color:#a42632}
+.adgb-8cpc-quality{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:9px;margin:12px 0}
+.adgb-8cpc-quality-card{padding:11px;border:1px solid #d9e5ed;border-radius:10px;background:#f8fbfd}
+.adgb-8cpc-quality-card strong{display:block;font-size:19px;color:#173f5b}
+.adgb-8cpc-quality-card span{display:block;margin-top:3px;font-size:10px;color:#5c7487}
+.adgb-8cpc-quality-note{grid-column:1/-1;font-size:11px;color:#5c7487;margin:0}
+.adgb-8cpc-panel .compiled-all-result{margin-top:10px}
+.adgb-8cpc-panel .compiled-annexure{margin:12px 0;border:1px solid #d8e2ea;border-radius:12px;background:#fff;overflow:hidden}
+.adgb-8cpc-panel .compiled-annexure>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#f5f8fb;cursor:pointer;list-style-position:inside}
+.adgb-8cpc-panel .compiled-annexure>summary strong{color:#17364b}
+.adgb-8cpc-panel .compiled-annexure>summary span{font-size:12px;color:#52697a;white-space:normal;text-align:right}
+.adgb-8cpc-panel .compiled-annexure[open]>summary{border-bottom:1px solid #d8e2ea}
+.adgb-8cpc-panel .compiled-annexure-body{padding:12px}
+.adgb-8cpc-panel .compiled-master-office{border:1px solid #cbdbe6;border-radius:14px;background:#fff;margin:0;overflow:hidden}
+.adgb-8cpc-panel .compiled-master-office-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#eaf3f8;border-bottom:1px solid #d8e5ed;color:#173f5b}
+.adgb-8cpc-panel .compiled-master-office-heading span{font-size:12px;color:#526f83}
+.adgb-8cpc-panel .compiled-master-office .shared-record-list{padding:12px}
+.adgb-8cpc-panel .compiled-readonly-record{margin:0 0 12px;padding:14px;box-shadow:none;border:1px solid #d4e1ea;border-radius:14px;background:#fff}
+.adgb-8cpc-panel .compiled-readonly-record:last-child{margin-bottom:0}
+.adgb-8cpc-panel .compiled-readonly-record .record-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid #e4ebf0}
+.adgb-8cpc-panel .compiled-readonly-record .record-title strong{font-size:13px;color:#173f5b}
+.adgb-8cpc-panel .compiled-readonly-record .record-title span{font-size:11px;color:#607b90}
+.adgb-8cpc-panel .compiled-readonly-record .groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.adgb-8cpc-panel .compiled-readonly-record .groups details{border:1px solid #e2eaf0;border-radius:10px;padding:10px;background:#fbfdfe}
+.adgb-8cpc-panel .compiled-readonly-record .groups summary{font-size:12px;font-weight:900;color:#24516d;cursor:pointer}
+.adgb-8cpc-panel .compiled-readonly-record .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px;align-items:start}
+.adgb-8cpc-panel .compiled-readonly-record .field{min-width:0}
+.adgb-8cpc-panel .compiled-readonly-record .field label{display:block;font-size:11px;font-weight:700;color:#45627a;margin-bottom:5px}
+.adgb-8cpc-panel .compiled-value{min-height:40px;padding:10px;border:1px solid #cad8e2;border-radius:9px;background:#fbfdfe;color:#29485f;overflow-wrap:anywhere;white-space:pre-wrap;font-size:12px}
+.adgb-8cpc-panel .compiled-missing{background:#fff8e8;border-color:#efd69d;color:#855b13}
+.adgb-8cpc-panel .adgb8cpc-empty{padding:18px;border:1px dashed #cbdbe6;border-radius:10px;color:#6b8192;text-align:center}
+.adgb-8cpc-panel .adgb8cpc-hidden-record{display:none!important}
+.adgb-8cpc-footnote{display:block;margin-top:12px;color:#607b90;font-size:10px}
+@media(max-width:760px){.adgb-8cpc-panel{padding:12px}.adgb-8cpc-quality{grid-template-columns:repeat(2,minmax(0,1fr))}.adgb-8cpc-panel .compiled-readonly-record .groups,.adgb-8cpc-panel .compiled-readonly-record .fields{grid-template-columns:1fr}.adgb-8cpc-panel .compiled-annexure>summary{align-items:flex-start;flex-direction:column}.adgb-8cpc-toolbar input{max-width:none;width:100%}}
+@media print{body *{visibility:hidden!important}.adgb-8cpc-panel,.adgb-8cpc-panel *{visibility:visible!important}.adgb-8cpc-panel{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;border:0;box-shadow:none}.adgb-8cpc-actions,.adgb-8cpc-toolbar,.adgb-8cpc-footnote{display:none!important}.adgb-8cpc-panel .compiled-annexure{break-inside:auto}.adgb-8cpc-panel .compiled-readonly-record,.adgb-8cpc-panel .compiled-readonly-record .groups details{break-inside:avoid}}
+\n</style>
 
 
 
@@ -6250,7 +6301,29 @@ body.adgb-important-links-active .adgb-side-nav [data-adgb-nav="importantLinks"]
 
       </div>
 
-<!-- PG/RTI monitoring removed from portal UI intentionally; backend registers, Drive PDFs and existing data are unchanged. -->
+
+    <section id="adgb8cpcConsolidated" class="adgb-8cpc-panel" aria-labelledby="adgb8cpcTitle">
+      <div class="adgb-8cpc-head">
+        <div><span class="panel-kicker">SPECIAL REPORT · INTEGRATED MASTER RETURN</span>
+          <h2 id="adgb8cpcTitle">8th Central Pay Commission — ADG(B) Consolidated Return</h2>
+          <p>One continuous form-style report · All reporting groups combined · Annexures L, N, O, P, Q and R</p>
+        </div>
+        <div class="adgb-8cpc-actions">
+          <button type="button" id="adgb8cpcLoad">↻ Refresh live data</button>
+          <button type="button" id="adgb8cpcPrint" disabled>Print / Save complete PDF</button>
+        </div>
+      </div>
+      <div class="adgb-8cpc-toolbar">
+        <label for="adgb8cpcSearch">Find information in the consolidated return</label>
+        <input id="adgb8cpcSearch" type="search" placeholder="Search a field value, post, cadre, pay level…">
+        <span id="adgb8cpcUpdated" aria-live="polite">Not loaded</span>
+      </div>
+      <p id="adgb8cpcStatus" role="status" aria-live="polite">Load the latest saved 8th CPC submissions. All six annexures will be displayed together.</p>
+      <div id="adgb8cpcQuality" class="adgb-8cpc-quality" hidden></div>
+      <div id="adgb8cpcResult"></div>
+      <small class="adgb-8cpc-footnote">Read-only consolidated view. Individual office sections are intentionally not repeated. Source submissions remain unchanged; data-quality flags identify items for review and never alter submitted values.</small>
+    </section>
+\n\n    <!-- PG/RTI monitoring removed from portal UI intentionally; backend registers, Drive PDFs and existing data are unchanged. -->
 
     <section class="adgb-office-overview" aria-label="Sub-office submission status after report submission matrix">
 
@@ -6400,19 +6473,7 @@ body.adgb-important-links-active .adgb-side-nav [data-adgb-nav="importantLinks"]
 
       </section>
 
-      <section id="adgb8cpcConsolidated" class="adgb-8cpc-panel" aria-labelledby="adgb8cpcTitle">
-        <div class="adgb-8cpc-head">
-          <div><span class="panel-kicker">INTEGRATED OFFICE RETURN</span><h3 id="adgb8cpcTitle">8th Central Pay Commission — Consolidated Data</h3>
-          <p>All reporting offices · Six annexures · One ADG(B) master return</p></div>
-          <div class="adgb-8cpc-actions">
-            <button type="button" id="adgb8cpcLoad">↻ Load consolidated data</button>
-            <button type="button" id="adgb8cpcPrint" disabled>Print / Save complete PDF</button>
-          </div>
-        </div>
-        <p id="adgb8cpcStatus" role="status" aria-live="polite">Load the latest saved 8th CPC submissions from all reporting offices.</p>
-        <div id="adgb8cpcResult"></div>
-        <small>Read-only integration. Source office names are not displayed as separate office sections. Original annexure fields and groups are retained.</small>
-      </section>
+      
 
       <details class="adgb-control-intro adgb-control-security-note">
 
