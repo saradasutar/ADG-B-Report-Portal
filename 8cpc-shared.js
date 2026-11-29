@@ -112,11 +112,24 @@ function renderEntry(){
  $('#entryViewCompiledBtn').onclick=loadEntryCombinedCompilation;
 }
 
+function renderCompiledReadOnlyRecord(annexure,record,index,fields){
+ const groups={};fields.forEach(f=>(groups[f.group||'Details']??=[]).push(f));
+ let html='<article class="record-card compiled-readonly-record"><div class="record-title"><strong>Record '+(index+1)+'</strong><span class="small muted">Read-only compiled data</span></div><div class="groups">';
+ Object.entries(groups).forEach(([group,items])=>{
+  html+='<details open><summary>'+esc(group)+'</summary><div class="fields">';
+  items.forEach(f=>{
+   const value=record&&record[f.key]!==undefined&&record[f.key]!==null&&record[f.key]!==''?String(record[f.key]):'—';
+   html+='<div class="field compiled-value-field"><label>'+esc(f.label)+(f.required?' *':'')+'</label><div class="compiled-value">'+esc(value)+'</div></div>';
+  });
+  html+='</div></details>';
+ });
+ return html+'</div></article>';
+}
 async function loadEntryCombinedCompilation(){
  const host=$('#entryCompiledResult'),button=$('#entryViewCompiledBtn');
  if(!host||!button)return;
  button.disabled=true;button.textContent='Loading…';
- host.innerHTML='<div class="notice">Loading one consolidated main-office report with all offices and all six annexures…</div>';
+ host.innerHTML='<div class="notice">Loading all offices in the original form-style layout…</div>';
  try{
   const r=await post({action:'cpcSharedParentWorkspaceCompilation',token});
   if(!r?.ok)throw new Error(r?.message||'Could not load the parent-office compilation.');
@@ -124,25 +137,20 @@ async function loadEntryCombinedCompilation(){
   if(!offices.length)throw new Error('No reporting units are configured for this parent office.');
   const total=workspaces.reduce((n,x)=>n+(x.rows||[]).length,0);
   const pending=workspaces.filter(x=>!x.hasSubmission).length;
-  const buildRows=(annexureId)=>{
-   const blocks=workspaces.filter(x=>x.annexure===annexureId);
-   const out=[];
-   blocks.forEach(x=>{
-    let rows=x.rows&&x.rows.length?x.rows:[{}];
-    if(annexureId==='N'&&(!x.rows||!x.rows.length))rows=sharedNLevels().map(payLevel=>({payLevel}));
-    rows.forEach(row=>out.push({office:x.officeDisplayName||x.office,status:x.hasSubmission?('Saved · '+(x.status||'LIVE')):'Pending',row}));
-   });
-   return out;
-  };
   const sections=annexures.map(a=>{
-   const fields=a.fields||[],rows=buildRows(a.id);
-   const head='<th class="compiled-office-col">Main office / Sub-office</th><th class="compiled-status-col">Status</th>'+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
-   const body=rows.map(x=>'<tr><td class="compiled-office-col">'+esc(x.office)+'</td><td class="compiled-status-col">'+esc(x.status)+'</td>'+fields.map(f=>'<td>'+esc(x.row[f.key]??'')+'</td>').join('')+'</tr>').join('');
+   const fields=a.fields||[];
+   const officeSections=workspaces.filter(x=>x.annexure===a.id).map(x=>{
+    let rows=x.rows&&x.rows.length?x.rows:[{}];
+    if(a.id==='N'&&(!x.rows||!x.rows.length))rows=sharedNLevels().map(payLevel=>({payLevel}));
+    const officeName=x.officeDisplayName||x.office;
+    const records=rows.map((row,index)=>renderCompiledReadOnlyRecord(a.id,row,index,fields)).join('');
+    return '<section class="compiled-office-form"><div class="compiled-office-form-heading"><div><strong>'+esc(officeName)+'</strong><span class="compiled-office-status '+(x.hasSubmission?'is-saved':'is-pending')+'">'+(x.hasSubmission?'Saved':'Pending submission')+'</span></div><small>'+((x.rows||[]).length)+' saved record(s)</small></div><div class="shared-record-list">'+records+'</div></section>';
+   }).join('');
    const submitted=workspaces.filter(x=>x.annexure===a.id&&x.hasSubmission).length;
-   return '<details class="compiled-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+submitted+'/'+offices.length+' offices submitted · '+rows.length+' compiled rows</span></summary><div class="table-wrap compiled-master-table"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div></details>';
+   return '<details class="compiled-annexure compiled-form-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+submitted+'/'+offices.length+' offices submitted</span></summary><div class="compiled-annexure-body">'+officeSections+'</div></details>';
   }).join('');
   const generated=new Date().toLocaleString('en-IN');
-  host.innerHTML='<div class="notice success">Consolidated main-office compilation · '+offices.length+' reporting units · '+annexures.length+' annexures · '+total+' saved record(s) · '+pending+' pending office/annexure sections. Each annexure is shown once, with all offices combined into one table. Refreshed '+esc(generated)+'.</div><div class="compiled-all-actions"><button type="button" class="btn secondary" id="entryPrintCompiledBtn">Print / Save complete report as PDF</button></div>'+sections;
+  host.innerHTML='<div class="notice success">Form-style consolidated compilation · '+offices.length+' offices · '+annexures.length+' annexures · '+total+' saved record(s) · '+pending+' pending office/annexure sections. Each office is shown using the same field groups and labels as its data-entry form. Blank fields are shown as dashes.</div><div class="compiled-all-actions"><button type="button" class="btn secondary" id="entryPrintCompiledBtn">Print / Save complete report as PDF</button></div>'+sections;
   $('#entryPrintCompiledBtn').onclick=()=>printEntryCombinedCompilation(r,generated);
  }catch(e){
   host.innerHTML='<div class="notice error">Compilation could not be completed. '+esc(e.message)+'</div>';
@@ -153,19 +161,22 @@ async function loadEntryCombinedCompilation(){
 function printEntryCombinedCompilation(compilation,generated){
  const annexures=compilation.annexures||[],workspaces=compilation.workspaces||[],offices=compilation.offices||[];
  const sections=annexures.map((a,index)=>{
-  const fields=a.fields||[],blocks=workspaces.filter(x=>x.annexure===a.id),rows=[];
-  blocks.forEach(x=>{
-   let source=x.rows&&x.rows.length?x.rows:[{}];
-   if(a.id==='N'&&(!x.rows||!x.rows.length))source=sharedNLevels().map(payLevel=>({payLevel}));
-   source.forEach(row=>rows.push({office:x.officeDisplayName||x.office,status:x.hasSubmission?('Saved · '+(x.status||'LIVE')):'Pending',row}));
-  });
-  const head='<th>Main office / Sub-office</th><th>Status</th>'+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
-  const body=rows.map(x=>'<tr><td>'+esc(x.office)+'</td><td>'+esc(x.status)+'</td>'+fields.map(f=>'<td>'+esc(x.row[f.key]??'')+'</td>').join('')+'</tr>').join('');
-  return '<section class="annexure '+(index?'page-break':'')+'"><h2>'+esc(a.title||('Annexure '+a.id))+'</h2><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></section>';
+  const fields=a.fields||[];
+  const officeSections=workspaces.filter(x=>x.annexure===a.id).map(x=>{
+   let rows=x.rows&&x.rows.length?x.rows:[{}];
+   if(a.id==='N'&&(!x.rows||!x.rows.length))rows=sharedNLevels().map(payLevel=>({payLevel}));
+   const groups={};fields.forEach(f=>(groups[f.group||'Details']??=[]).push(f));
+   const records=rows.map((row,ri)=>{
+    const groupHtml=Object.entries(groups).map(([group,items])=>'<div class="group"><h4>'+esc(group)+'</h4><div class="fields">'+items.map(f=>'<div class="field"><label>'+esc(f.label)+(f.required?' *':'')+'</label><div class="value">'+esc(row[f.key]===undefined||row[f.key]===null||row[f.key]===''?'—':row[f.key])+'</div></div>').join('')+'</div></div>').join('');
+    return '<div class="record"><h4>Record '+(ri+1)+'</h4>'+groupHtml+'</div>';
+   }).join('');
+   return '<section class="office"><div class="office-heading"><strong>'+esc(x.officeDisplayName||x.office)+'</strong><span>'+(x.hasSubmission?'Saved':'Pending submission')+' · '+(x.rows||[]).length+' saved record(s)</span></div>'+records+'</section>';
+  }).join('');
+  return '<section class="annexure '+(index?'page-break':'')+'"><h2>'+esc(a.title||('Annexure '+a.id))+'</h2>'+officeSections+'</section>';
  }).join('');
  const w=window.open('','_blank');
  if(!w){say('Allow pop-ups to open the complete report print view.','error');return;}
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>8th CPC Consolidated Main-office Compilation</title><style>body{font:10px Arial;color:#111;margin:12mm}h1{font-size:19px}h2{font-size:14px;border-bottom:2px solid #234;padding-bottom:5px}.meta{margin-bottom:18px}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0 16px}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:1px solid #888;padding:4px;text-align:left;vertical-align:top;font-size:7px;overflow-wrap:anywhere;word-break:break-word}th{background:#e9eef2}.page-break{break-before:page;page-break-before:always}.sign{margin-top:40px;display:flex;justify-content:space-between}.sign div{width:30%;border-top:1px solid #333;padding-top:6px;text-align:center}@page{size:A4 landscape;margin:10mm}</style></head><body><h1>8th Central Pay Commission — Consolidated Main-office Report</h1><p class="meta">'+offices.length+' reporting units · '+annexures.length+' annexures · Generated '+esc(generated)+' · Pending offices are included as blank rows.</p>'+sections+'<div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div><p>All office data is consolidated into one table per annexure. Blank cells indicate information not yet submitted.</p><script>window.onload=()=>window.print();<\\/script></body></html>');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>8th CPC Form-style Consolidated Compilation</title><style>body{font:10px Arial;color:#18364d;margin:12mm}h1{font-size:19px}h2{font-size:15px;border-bottom:2px solid #234;padding-bottom:6px}.meta{margin-bottom:18px}.office{border:1px solid #cbd9e4;border-radius:8px;margin:12px 0;break-inside:avoid}.office-heading{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;background:#eef4f8}.office-heading span{font-size:9px;color:#536b7d}.record{padding:10px;border-top:1px solid #dce5ec}.record>h4{margin:0 0 8px}.group{border:1px solid #d5e1e9;border-radius:6px;margin:8px 0;break-inside:avoid}.group>h4{margin:0;padding:7px;background:#f0f5f8}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}.field label{display:block;font-weight:bold;font-size:8px;margin-bottom:4px}.value{min-height:18px;padding:5px;border:1px solid #d3dfe8;border-radius:4px;overflow-wrap:anywhere}.page-break{break-before:page;page-break-before:always}.sign{margin-top:35px;display:flex;justify-content:space-between}.sign div{width:30%;border-top:1px solid #333;padding-top:6px;text-align:center}@page{size:A4 portrait;margin:10mm}</style></head><body><h1>8th Central Pay Commission — Consolidated Main-office Report</h1><p class="meta">'+offices.length+' reporting units · '+annexures.length+' annexures · Generated '+esc(generated)+' · All offices shown in the original form-style layout.</p>'+sections+'<div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div></body></html>');
  w.document.close();
 }
 function sharedNLevels(){return ['Level 1','Level 2','Level 3','Level 4','Level 5','Level 5A','Level 6','Level 7','Level 8','Level 9','Level 10','Level 10A','Level 10B','Level 11','Level 12','Level 12A','Level 12B','Level 13','Level 13A','Level 13B','Level 14','Level 15','Level 16','Level 17','Level 18'];}
