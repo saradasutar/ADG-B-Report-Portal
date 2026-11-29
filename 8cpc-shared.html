@@ -494,6 +494,48 @@ main{margin:12px auto;padding:0 16px 26px}
  .workspace-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .workspace-status-inline{grid-column:1/-1}
 }
+
+/* Typography refinement: stronger hierarchy and easier scanning without restoring excess vertical space */
+@media screen{
+ .top h1{font-size:17px!important;font-weight:850!important;letter-spacing:-.02em!important}
+ .top-subtitle{font-size:10px!important;font-weight:600!important}
+ .version{font-size:10px!important;font-weight:850!important;letter-spacing:.015em}
+ .workspace-hero-kicker{font-size:9px!important;font-weight:900!important;letter-spacing:.11em!important}
+ .workspace-hero h2{font-size:19px!important;font-weight:900!important;letter-spacing:-.025em!important}
+ .workspace-hero-help{font-size:10px!important;font-weight:650!important}
+ .entry-main-tab{font-size:12px!important;font-weight:850!important}
+ .workspace-controls>.field label{font-size:11px!important;font-weight:850!important;color:#294c66!important;letter-spacing:.01em}
+ .workspace-controls>.field:first-child input{font-size:16px!important;font-weight:900!important;color:#124f79!important}
+ .workspace-controls>.field:nth-child(2) select{font-size:13px!important;font-weight:800!important;color:#21415b!important}
+ .workspace-controls>.field:nth-child(3) .workspace-info b{font-size:11px!important;font-weight:900!important}
+ .workspace-controls>.field:nth-child(3) .workspace-info small{font-size:9px!important;font-weight:650!important}
+ .workspace-status-inline{font-size:10px!important;font-weight:750!important;color:#1d527b!important}
+ .shared-annexure-card .workspace-section-label{font-size:10px!important;font-weight:950!important;letter-spacing:.16em!important}
+ .shared-annexure-card .workspace-entry-heading h3{font-size:18px!important;font-weight:900!important;letter-spacing:-.02em!important;color:#173e5d!important}
+ .shared-annexure-card .workspace-entry-heading p{font-size:11px!important;font-weight:650!important;color:#536f84!important}
+ .shared-annexure-card .workspace-secure-pill{font-size:10px!important;font-weight:900!important}
+ .shared-annexure-card .record-title strong{font-size:12px!important;font-weight:900!important;color:#214d6b!important}
+ .shared-annexure-card .groups summary{font-size:11px!important;font-weight:900!important;letter-spacing:.005em}
+ .shared-annexure-card .shared-input-field label,.shared-annexure-card .field label{font-size:11px!important;font-weight:850!important;line-height:1.25!important;color:#294b63!important}
+ .shared-annexure-card .shared-input-field.field-empty label{color:#80571d!important}
+ .shared-annexure-card .shared-input-field.field-filled label{color:#246448!important}
+ .shared-annexure-card .field input,.shared-annexure-card .field select,
+ .shared-annexure-card .shared-input-field input,.shared-annexure-card .shared-input-field select{font-size:13px!important;font-weight:650!important;color:#183c56!important}
+ .shared-annexure-card .field input::placeholder{font-size:12px!important;font-weight:500!important;color:#8195a5!important}
+ .shared-annexure-card .notice,.shared-annexure-card .shared-quality-status{font-size:10px!important;font-weight:650!important}
+ .shared-annexure-card .shared-input-field label:after{font-size:9px!important;font-weight:900!important}
+ .shared-annexure-card .record-title .btn,.shared-annexure-card .entry-actions .btn{font-weight:850!important}
+}
+@media(max-width:760px){
+ .workspace-hero h2{font-size:17px!important}
+ .workspace-controls>.field label{font-size:11px!important}
+ .workspace-controls>.field:first-child input{font-size:15px!important}
+ .workspace-controls>.field:nth-child(2) select{font-size:13px!important}
+ .shared-annexure-card .workspace-entry-heading h3{font-size:17px!important}
+ .shared-annexure-card .shared-input-field label,.shared-annexure-card .field label{font-size:11px!important}
+ .shared-annexure-card .field input,.shared-annexure-card .field select,
+ .shared-annexure-card .shared-input-field input,.shared-annexure-card .shared-input-field select{font-size:13px!important}
+}
 </style>
 </head>
 <body>
