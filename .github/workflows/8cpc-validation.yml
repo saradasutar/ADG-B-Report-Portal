@@ -16,6 +16,7 @@ on:
     paths:
       - 'index.html'
       - 'adgb-8cpc-consolidated.js'
+      - '8cpc.html'
       - '8cpc-shared.html'
       - '8cpc-shared.js'
       - 'tests/**'
@@ -40,13 +41,16 @@ jobs:
         run: |
           node --check adgb-8cpc-consolidated.js
           node --check 8cpc-shared.js
-
       - name: Check administrator inline JavaScript syntax
         run: |
           node - <<'NODE'
           const fs=require('node:fs');
           const html=fs.readFileSync('8cpc.html','utf8');
-          for(const m of html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)){if(m[1].trim())new Function(m[1]);}
+          let checked=0;
+          for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){
+            if(m[1].trim()){new Function(m[1]);checked++;}
+          }
+          if(!checked)throw new Error('No inline administrator script was checked.');
           console.log('Administrator inline scripts: syntax OK');
           NODE
       - name: Validate portal integration
