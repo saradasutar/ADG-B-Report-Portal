@@ -155,7 +155,7 @@ async function revokeLink(id){if(!confirm('Revoke this link now? Anyone using it
 function renderOfficialAnnexureTable(a,rows,fields){
  const levels=sharedNLevels();
  const levelKey=(fields||[]).find(f=>/pay.?level|level/i.test(String(f.key||'')))?.key||'payLevel';
- const cols=(fields||[]).filter(f=>f.key!==levelKey);
+ const cols=a==='L'?(fields||[]):(fields||[]).filter(f=>f.key!==levelKey);
  if(a==='Q'){
   const locField=(fields||[]).find(f=>/location|city/i.test(String(f.key||'')+' '+String(f.label||'')));
   const valueField=(fields||[]).find(f=>/hra|employee|number|count/i.test(String(f.key||'')+' '+String(f.label||''))&&f.key!==levelKey&&f.key!==locField?.key);
