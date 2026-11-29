@@ -539,8 +539,25 @@ function updateSharedQuality(a){
  note.innerHTML='<strong>Entry progress: '+filledFields+' / '+totalFields+' fields filled</strong> · '+(totalFields-filledFields)+' blank · '+(issues.length?'<span class="quality-warning">'+esc(issues.join(' · '))+'</span>. Drafts can still be auto-saved; review before forwarding.':'No missing required fields or detected format issues. Verify figures against source records before forwarding.');
 }
 
+function validateSharedMatrixForSubmit(a){
+ if(a!=='P'&&a!=='Q')return true;
+ const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card)return true;
+ const selector=a==='P'?'[data-p-level][data-p-field]':'[data-q-level][data-q-location]';
+ const inputs=[...card.querySelectorAll(selector)];
+ const invalid=inputs.filter(el=>String(el.value).trim()!==''&&(!Number.isFinite(Number(el.value))||Number(el.value)<0||!Number.isInteger(Number(el.value))));
+ inputs.forEach(el=>{el.setCustomValidity('');el.removeAttribute('aria-invalid');});
+ if(!invalid.length)return true;
+ invalid.forEach(el=>{el.setCustomValidity('Enter a whole number zero or greater.');el.setAttribute('aria-invalid','true');});
+ const first=invalid[0];first.focus();first.reportValidity();
+ const note=card.querySelector('[data-quality-status]');
+ if(note){note.className='notice shared-quality-status quality-review';note.textContent='Submission blocked · '+invalid.length+' invalid count(s). Enter whole numbers zero or greater in the highlighted cells.';}
+ say('Annexure '+a+' was not submitted. Correct the highlighted numeric entries first.','error');
+ return false;
+}
+
 async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
  const sub=$('#subOffice').value;if(!sub)return;
+ if(submit&&!validateSharedMatrixForSubmit(a))return;
  const w=sharedWorkspace[a]||{rows:[{}]},rows=collectSharedRecords(a);
  if(!allowEmpty&&!rows.some(row=>hasOfficialSharedData(row,a))){
   const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
