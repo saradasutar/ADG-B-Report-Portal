@@ -316,7 +316,7 @@ async function loadOwn(){
 }
 function collectSharedRecords(a){
  const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card)return [];
- if(a==='N'){const rows=[...card.querySelectorAll('tbody [data-paylevel-row]')].map(row=>{const obj={payLevel:row.dataset.paylevel};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});const remarks=card.querySelector('.n-grid-remarks [data-key="remarks"]'),officer=card.querySelector('[data-n-officer]'),contact=card.querySelector('[data-n-contact]');if(rows[0]&&remarks)rows[0].remarks=remarks.value;rows.forEach(r=>{r.reportingOfficer=officer?.value||'';r.contactEmail=contact?.value||'';});return rows;}
+ if(a==='N'){return [...card.querySelectorAll('tbody [data-paylevel-row]')].map(row=>{const obj={payLevel:row.dataset.paylevel};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});}
  return [...card.querySelectorAll('[data-record]')].map(row=>{const obj={};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});
 }
 function updateSharedFieldStates(a){
