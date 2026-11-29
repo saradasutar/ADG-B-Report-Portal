@@ -193,8 +193,14 @@ function renderCompiledReadOnlyRecord(annexure,record,index,fields){
  });
  return html+'</div></article>';
 }
+function getOfficialSharedFields(fields){
+ return (fields||[]).filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(String(f.key||'')));
+}
+function hasOfficialSharedData(row,annexureId){
+ return Object.keys(row||{}).some(k=>!['payLevel','reportingOfficer','contactEmail','remarks'].includes(k)&&row[k]!==undefined&&row[k]!==null&&String(row[k]).trim()!=='');
+}
 function getMergedAnnexureRecords(workspaces,annexureId){
- return workspaces.filter(x=>x.annexure===annexureId).flatMap(x=>(x.rows||[]).map(row=>row));
+ return workspaces.filter(x=>x.annexure===annexureId).flatMap(x=>(x.rows||[]).filter(row=>hasOfficialSharedData(row,annexureId)));
 }
 function renderEntryCompilationResult(compilation,generated,selectedOffice='__ALL__'){
  const host=$('#entryCompiledResult'),allWorkspaces=compilation.workspaces||[];
