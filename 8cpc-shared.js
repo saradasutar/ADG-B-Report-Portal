@@ -155,7 +155,7 @@ async function loadEntryCombinedCompilation(){
   const sections=annexures.map(a=>{
    const fields=a.fields||[];
    let rows=getMergedAnnexureRecords(workspaces,a.id);
-   if(!rows.length)rows=a.id==='N'?sharedNLevels().map(payLevel=>({payLevel})):[{}];
+   if(!rows.length)rows=selectedOffice==='__ALL__'?(a.id==='N'?sharedNLevels().map(payLevel=>({payLevel})):[{}]):[];
    const records=rows.map((row,index)=>renderCompiledReadOnlyRecord(a.id,row,index,fields)).join('');
    const submitted=workspaces.filter(x=>x.annexure===a.id&&x.hasSubmission).length;
    return '<details class="compiled-annexure compiled-form-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+rows.length+' consolidated record(s) · '+submitted+'/'+offices.length+' offices contributed</span></summary><div class="compiled-annexure-body"><section class="compiled-master-office"><div class="compiled-master-office-heading"><strong>CE(B) — Consolidated Main Office Return</strong><span>'+rows.length+' combined record(s)</span></div><div class="shared-record-list">'+records+'</div></section></div></details>';
