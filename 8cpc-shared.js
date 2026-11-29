@@ -149,33 +149,37 @@ function renderCompiledReadOnlyRecord(annexure,record,index,fields){
 function getMergedAnnexureRecords(workspaces,annexureId){
  return workspaces.filter(x=>x.annexure===annexureId).flatMap(x=>(x.rows||[]).map(row=>row));
 }
+function renderEntryCompilationResult(compilation,generated,selectedOffice='__ALL__'){
+ const host=$('#entryCompiledResult'),allWorkspaces=compilation.workspaces||[];
+ const workspaces=selectedOffice==='__ALL__'?allWorkspaces:allWorkspaces.filter(x=>String(x.subOffice||'')===selectedOffice);
+ const offices=compilation.offices||[],annexures=compilation.annexures||[];
+ const total=workspaces.reduce((n,x)=>n+(x.rows||[]).length,0);
+ const officeLabel=selectedOffice==='__ALL__'?'All CE(B) offices':selectedOffice;
+ const contributed=[...new Set(workspaces.filter(x=>(x.rows||[]).length).map(x=>String(x.subOffice||'')))].filter(Boolean).length;
+ const sections=annexures.map(a=>{
+  const fields=a.fields||[],rows=getMergedAnnexureRecords(workspaces,a.id);
+  const records=rows.map((row,index)=>renderCompiledReadOnlyRecord(a.id,row,index,fields)).join('');
+  const submitted=workspaces.filter(x=>x.annexure===a.id&&(x.hasSubmission||(x.rows||[]).length)).length;
+  const empty=selectedOffice==='__ALL__'?'No saved records have been received for this annexure yet.':'No saved records from '+esc(officeLabel)+' have been received for this annexure yet.';
+  return '<details class="compiled-annexure compiled-form-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+rows.length+' record(s) · '+submitted+'/'+(selectedOffice==='__ALL__'?offices.length:1)+' reporting unit(s) contributed</span></summary><div class="compiled-annexure-body"><section class="compiled-master-office"><div class="compiled-master-office-heading"><strong>'+esc(officeLabel)+' — '+(selectedOffice==='__ALL__'?'Consolidated Main Office Return':'Reporting Unit Return')+'</strong><span>'+rows.length+' record(s)</span></div><div class="shared-record-list">'+(records||'<div class="empty">'+empty+'</div>')+'</div></section></div></details>';
+ }).join('');
+ const select='<div class="field" style="min-width:240px;flex:1"><label for="entryPrintOfficeSelect">View / print reporting unit</label><select id="entryPrintOfficeSelect"><option value="__ALL__">All CE(B) offices — complete consolidated return</option>'+offices.map(o=>'<option value="'+esc(o.name)+'" '+(o.name===selectedOffice?'selected':'')+'>'+esc(o.name)+'</option>').join('')+'</select></div>';
+ host.innerHTML='<div class="notice '+(total?'success':'')+'">'+esc(officeLabel)+' compilation · '+(selectedOffice==='__ALL__'?offices.length+' reporting units configured':'Selected reporting unit')+' · '+annexures.length+' annexures · '+total+' saved record(s)'+(selectedOffice==='__ALL__'?' · '+contributed+' reporting units contributed.':' · '+(total?'Saved data for this reporting unit.':'No data has been submitted by this reporting unit yet.'))+'</div><div class="compiled-all-actions" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">'+select+'<button type="button" class="btn secondary" id="entryPrintCompiledBtn" '+(!total?'disabled':'')+'>Print selected office / Save PDF</button></div>'+sections;
+ $('#entryPrintOfficeSelect').onchange=()=>renderEntryCompilationResult(compilation,generated,$('#entryPrintOfficeSelect').value);
+ $('#entryPrintCompiledBtn').onclick=()=>printEntryCombinedCompilation(compilation,generated,selectedOffice);
+}
 async function loadEntryCombinedCompilation(){
  const host=$('#entryCompiledResult'),button=$('#entryRefreshCompilationBtn');
  if(!host)return;
  if(button){button.disabled=true;button.textContent='Loading…';}
- host.innerHTML='<div class="notice">Combining all office submissions into one CE(B) consolidated form…</div>';
+ host.innerHTML='<div class="notice">Loading latest saved office-wide compilation…</div>';
  try{
   const r=await post({action:'cpcSharedParentWorkspaceCompilation',token});
   if(!r?.ok)throw new Error(r?.message||'Could not load the parent-office compilation.');
-  const offices=r.offices||[],annexures=r.annexures||[],workspaces=r.workspaces||[];
-  if(!offices.length)throw new Error('No reporting units are configured for this parent office.');
-  const total=workspaces.reduce((n,x)=>n+(x.rows||[]).length,0);
-  const sections=annexures.map(a=>{
-   const fields=a.fields||[];
-   let rows=getMergedAnnexureRecords(workspaces,a.id);
-   if(!rows.length)rows=[];
-   const records=rows.map((row,index)=>renderCompiledReadOnlyRecord(a.id,row,index,fields)).join('');
-   const submitted=workspaces.filter(x=>x.annexure===a.id&&x.hasSubmission).length;
-   return '<details class="compiled-annexure compiled-form-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+rows.length+' consolidated record(s) · '+submitted+'/'+offices.length+' offices contributed</span></summary><div class="compiled-annexure-body"><section class="compiled-master-office"><div class="compiled-master-office-heading"><strong>CE(B) — Consolidated Main Office Return</strong><span>'+rows.length+' combined record(s)</span></div><div class="shared-record-list">'+records+'</div></section></div></details>';
-  }).join('');
-  const generated=new Date().toLocaleString('en-IN');
-  host.innerHTML='<div class="notice success">CE(B) consolidated compilation · '+offices.length+' source offices combined · '+annexures.length+' annexures · '+total+' saved record(s). Office-wise sections have been merged into one main-office return. Source office names are not repeated in the compiled form.</div><div class="compiled-all-actions" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div class="field" style="min-width:240px;flex:1"><label for="entryPrintOfficeSelect">Print data for</label><select id="entryPrintOfficeSelect"><option value="__ALL__">All CE(B) offices — complete consolidated return</option>'+offices.map(o=>'<option value="'+esc(o.name)+'">'+esc(o.name)+'</option>').join('')+'</select></div><button type="button" class="btn secondary" id="entryPrintCompiledBtn">Print selected office / Save PDF</button></div>'+sections;
-  $('#entryPrintCompiledBtn').onclick=()=>printEntryCombinedCompilation(r,generated,$('#entryPrintOfficeSelect').value);
- }catch(e){
-  host.innerHTML='<div class="notice error">Compilation could not be completed. '+esc(e.message)+'</div>';
- }finally{
-  if(button){button.disabled=false;button.textContent='↻ Refresh';}
- }
+  if(!(r.offices||[]).length)throw new Error('No reporting units are configured for this parent office.');
+  renderEntryCompilationResult(r,new Date().toLocaleString('en-IN'),'__ALL__');
+ }catch(e){host.innerHTML='<div class="notice error">Compilation could not be completed. '+esc(e.message)+'</div>';}
+ finally{if(button){button.disabled=false;button.textContent='↻ Refresh';}}
 }
 function printEntryCombinedCompilation(compilation,generated,selectedOffice='__ALL__'){
  const annexures=compilation.annexures||[],allWorkspaces=compilation.workspaces||[];
