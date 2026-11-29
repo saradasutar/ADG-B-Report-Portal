@@ -130,3 +130,6 @@ assert.match(shared, /verifiedOnly\}/, 'Compilation requests must pass the expli
 assert.match(shared, /submissionStatus\|\|'LIVE'/, 'Monitoring compilation must expose each submission status.');
 assert.match(shared, /OFFICIAL VERIFIED COMPILATION/, 'Verified-only reports must be explicitly labelled as official verified compilation.');
 assert.match(shared, /No \'\+\(verifiedOnly\?\'verified\':\'saved\'\)\+\' records/, 'Empty annexures must retain printable headings in verified-only mode.');
+
+assert.match(shared, /statusTag\(r\.status\|\|'LIVE'\)/, 'Central submissions dashboard must display the actual backend workflow status, not a hard-coded LIVE label.');
+assert.match(shared, /<th>Submitted At<\/th>/, 'Central submissions dashboard must show the formal submission timestamp.');
