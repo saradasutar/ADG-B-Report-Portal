@@ -32,6 +32,18 @@ function renderEntry(){
  setApp('<section class="workspace-hero"><div><div class="eyebrow">OFFICIAL DATA COLLECTION WORKSPACE · 8TH CENTRAL PAY COMMISSION</div><h2>'+esc(ctx.parentOffice.name)+' — Regional Return</h2><p>All six annexures are displayed together, as in the main portal. Complete them in one visit and save or submit each annexure independently.</p></div><div class="workspace-mark"><b>CPWD</b><strong>8th CPC</strong><small>Regional return</small></div></section><div class="workspace-steps"><div class="workspace-step active"><span>01</span><div><b>Identify office</b><small>Select reporting unit</small></div></div><div class="workspace-step"><span>02</span><div><b>Enter information</b><small>All six annexures below</small></div></div><div class="workspace-step"><span>03</span><div><b>Save &amp; submit</b><small>Submit each annexure</small></div></div></div><section class="panel workspace-setup"><div class="workspace-section-label">REPORTING UNIT</div><div class="workspace-controls"><div class="field"><label>Parent office</label><input value="'+esc(ctx.parentOffice.name)+'" readonly></div><div class="field"><label>Sub-office / Unit <b class="required">*</b></label><select id="subOffice"><option value="">Select your office</option>'+offices.map(o=>'<option value="'+esc(o.name)+'">'+esc(o.name)+'</option>').join('')+'</select></div><div class="field"><label>Workspace configuration</label><div class="workspace-info"><b>Six annexures in one workspace</b><small>L, N, O, P, Q and R are loaded together.</small></div></div></div><div class="workspace-status" id="currentStatus">Select your sub-office to load all six annexures.</div></section><div id="allAnnexures"><div class="notice">Select your sub-office to open all six annexure forms.</div></div><p class="footer-note">Each annexure is saved and submitted separately. Submitted or verified annexures are locked; a returned annexure can be corrected and resubmitted.</p>');
  $('#subOffice').onchange=loadOwn;
 }
+function sharedNLevels(){return ['Level 1','Level 2','Level 3','Level 4','Level 5','Level 5A','Level 6','Level 7','Level 8','Level 9','Level 10','Level 10A','Level 10B','Level 11','Level 12','Level 12A','Level 12B','Level 13','Level 13A','Level 13B','Level 14','Level 15','Level 16','Level 17','Level 18'];}
+function renderSharedNGrid(rows,locked){
+ const levels=sharedNLevels(),map=new Map((rows||[]).map(r=>[String(r.payLevel||''),r]));
+ const ordered=levels.map(level=>map.get(level)||{payLevel:level});
+ (rows||[]).filter(r=>r.payLevel&&!levels.includes(r.payLevel)).forEach(r=>ordered.push(r));
+ const codes=['r1h1','r1h2','r1h3','r2h1','r2h2','r2h3','r3h1','r3h2','r3h3'];
+ const fields=ctx.schemas.N.fields,cols=['2324','2425'].flatMap((fy,yi)=>codes.map((code,ki)=>({key:code+'_'+fy,zone:code.slice(0,2).toUpperCase(),half:code.slice(2).toUpperCase(),year:yi?'2024-25':'2023-24',number:yi*9+ki+1})));
+ let html='<div class="n-grid-intro"><div><strong>Pay Level-wise hardship allowance employee-months</strong><small>Enter employee-months for each region and half-year. Column descriptions follow the official PDF.</small></div><span>Official Pay Level schedule</span></div><div class="n-grid-scroll"><table class="n-grid"><thead><tr><th class="n-level-head" rowspan="2">Pay Level</th><th colspan="9">FY 2023-24</th><th colspan="9">FY 2024-25</th></tr><tr>'+cols.map(c=>'<th title="'+esc('Number of Employee-Months for Which '+c.zone+c.half+' Allowance Was Paid - FY '+c.year+' ('+c.number+')')+'"><span>Number of Employee-Months for Which '+c.zone+c.half+' Allowance Was Paid - FY '+c.year+' ('+c.number+')</span></th>').join('')+'</tr></thead><tbody>';
+ ordered.forEach((r,i)=>{html+='<tr data-paylevel-row="'+i+'" data-paylevel="'+esc(r.payLevel)+'"><th class="n-level">'+esc(r.payLevel)+'</th>'+cols.map(c=>'<td><input data-key="'+c.key+'" type="number" min="0" step="1" '+(locked?'disabled':'')+' value="'+esc(r[c.key]??'')+'" placeholder="0 if nil"></td>').join('')+'</tr>';});
+ html+='</tbody></table></div><div class="n-grid-remarks" data-paylevel-row="0"><label>Remarks</label><input data-key="remarks" type="text" '+(locked?'disabled':'')+' value="'+esc(ordered[0]?.remarks||'')+'" placeholder="Enter remarks, if any"></div>';
+ return {html,rows:ordered};
+}
 function renderSharedRecordCard(a,record,index,schema,locked){
  const groups={};schema.fields.forEach(f=>(groups[f.group||'Details']??=[]).push(f));
  let html='<article class="record-card" data-record="'+index+'" data-annexure="'+a+'"><div class="record-title"><strong>Record '+(index+1)+'</strong>'+(locked?'':'<button type="button" class="btn danger" data-action="shared-remove-record" data-annexure="'+a+'" data-index="'+index+'">Remove</button>')+'</div><div class="groups">';
@@ -49,14 +61,14 @@ function renderSharedRecordCard(a,record,index,schema,locked){
  return html+'</div></article>';
 }
 function renderSharedAnnexure(a){
- const w=sharedWorkspace[a]||{rows:[{}],submission:null,error:''},schema=ctx.schemas[a],rows=w.rows&&w.rows.length?w.rows:[{}];
+ const w=sharedWorkspace[a]||{rows:[{}],submission:null,error:''},schema=ctx.schemas[a];let rows=w.rows&&w.rows.length?w.rows:[{}];if(a==='N'){const ng=renderSharedNGrid(rows,false);rows=ng.rows;w.rows=rows;}
  const locked=!!(w.submission&&['SUBMITTED','VERIFIED'].includes(w.submission.status));
  const status=w.submission?w.submission.status:'NOT SAVED';
  const heading=schema.title||('Annexure '+a);
  let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+schema.fields.length+' official fields · '+rows.length+' record(s) · Status: '+esc(status)+'</p></div><span class="workspace-secure-pill">'+(locked?'Locked':'Secure Entry Link')+'</span></div>';
  if(w.error)html+='<div class="notice error">'+esc(w.error)+'</div>';
  if(locked)html+='<div class="notice">This annexure has been submitted and is locked. Contact the parent office if correction is required.</div>';
- html+='<div class="shared-record-list">'+rows.map((r,i)=>renderSharedRecordCard(a,r,i,schema,locked)).join('')+'</div>';
+ html+=a==='N'?renderSharedNGrid(rows,locked).html:'<div class="shared-record-list">'+rows.map((r,i)=>renderSharedRecordCard(a,r,i,schema,locked)).join('')+'</div>';
  html+='<div class="actions no-print shared-annexure-actions">'+(locked?'':'<button type="button" class="btn secondary" data-action="shared-add-record" data-annexure="'+a+'">+ Add Record</button>')+'<span style="flex:1"></span><span class="small muted">'+(w.submission?'Version '+esc(w.submission.version||'1'):'Not saved yet')+'</span><button type="button" class="btn secondary" data-action="shared-save" data-annexure="'+a+'" '+(locked?'disabled':'')+'>Save Draft</button><button type="button" class="btn teal" data-action="shared-submit" data-annexure="'+a+'" '+(locked?'disabled':'')+'>Submit Annexure '+a+'</button></div></section>';
  return html;
 }
@@ -84,11 +96,9 @@ async function loadOwn(){
  $('#currentStatus').textContent=errors.length?'Loaded with '+errors.length+' annexure error(s). Check the affected annexure card.':'All six annexures loaded. Save or submit each annexure independently.';
 }
 function collectSharedRecords(a){
- const card=document.querySelector('[data-shared-annexure="'+a+'"]');
- if(!card)return [];
- return [...card.querySelectorAll('[data-record]')].map(row=>{
-  const obj={};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;
- });
+ const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card)return [];
+ if(a==='N'){const rows=[...card.querySelectorAll('[data-paylevel-row]')].map(row=>{const obj={payLevel:row.dataset.paylevel};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});return rows;}
+ return [...card.querySelectorAll('[data-record]')].map(row=>{const obj={};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});
 }
 async function saveSharedAnnexure(a,submit){
  const sub=$('#subOffice').value;
