@@ -398,6 +398,27 @@ main{margin:12px auto;padding:0 16px 26px}
  .shared-autosave-status strong{font-size:9px}
  .shared-annexure-card .shared-quality-status{font-size:10px!important}
 }
+
+/* Keep navigation and the three workflow steps on one horizontal line */
+.entry-main-tabs{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:7px!important;margin:8px 0 7px!important;padding:0 0 6px!important;white-space:nowrap}
+.entry-main-tab{flex:0 0 auto!important;min-height:34px!important;padding:6px 13px!important;font-size:12px!important;border-radius:8px!important}
+.workspace-steps{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch;margin:0 0 7px!important}
+.workspace-step{display:flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important;min-width:0;padding:6px 9px!important;border-right:1px solid #dce6ed!important;border-bottom:0!important}
+.workspace-step>span{width:25px!important;height:25px!important;flex:0 0 25px!important;border-radius:7px!important;font-size:10px!important}
+.workspace-step b{font-size:10px!important;line-height:1.15!important;white-space:nowrap}
+.workspace-step small{display:block!important;font-size:8px!important;line-height:1.15!important;margin-top:1px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){
+ .entry-main-tabs{gap:5px!important}
+ .entry-main-tab{padding:6px 9px!important;font-size:11px!important;min-height:32px!important}
+ .workspace-step{gap:4px!important;padding:5px 4px!important}
+ .workspace-step>span{width:21px!important;height:21px!important;flex-basis:21px!important;font-size:9px!important}
+ .workspace-step b{font-size:9px!important}
+ .workspace-step small{font-size:7px!important}
+}
+@media(max-width:380px){
+ .workspace-step small{display:none!important}
+ .workspace-step b{white-space:normal;font-size:8px!important}
+}
 </style>
 </head>
 <body>
@@ -406,5 +427,5 @@ main{margin:12px auto;padding:0 16px 26px}
   <section id="status" class="notice">Loading secure collection workspace…</section>
   <section id="app" class="hidden"></section>
 </main>
-<script src="8cpc-shared.js?v=17.16.13"></script>
+<script src="8cpc-shared.js?v=17.16.14"></script>
 </body></html>
