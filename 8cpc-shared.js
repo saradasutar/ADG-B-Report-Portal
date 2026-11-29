@@ -242,6 +242,13 @@ function renderOfficialAnnexureTable(a,rows,fields){
  }
  return '<div class="table-wrap"><table class="official-annexure-table annexure-'+a+'"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
 }
+function renderSharedQPrintTable(rows){
+ const levels=sharedNLevels(),map=new Map();
+ (rows||[]).forEach(r=>{const level=String(r.payLevel||'');const city=String(r.location||'').trim();const col=Q_KARNATAKA_COLUMNS.find(c=>c.aliases.some(a=>a.toLowerCase()===city.toLowerCase()))||(city?Q_KARNATAKA_COLUMNS.find(c=>c.no===49):null);if(!level||!col||col.no===50)return;const raw=String(r.employeesDrawingHra??'').trim();if(raw===''||!Number.isFinite(Number(raw))||!Number.isInteger(Number(raw))||Number(raw)<0)return;const key=level+'|'+col.no;map.set(key,(map.get(key)||0)+Number(raw));});
+ const head='<tr><th rowspan="2">Pay Level</th><th colspan="7">Karnataka</th></tr><tr>'+Q_KARNATAKA_COLUMNS.map(c=>'<th>'+esc(c.name)+'</th>').join('')+'</tr>';
+ const body=levels.map(level=>{let total=0;const cells=Q_KARNATAKA_COLUMNS.map(c=>{if(c.no===50)return '<td>'+esc(total)+'</td>';const value=map.get(level+'|'+c.no)||0;total+=value;return '<td>'+esc(value)+'</td>';}).join('');return '<tr><th>'+esc(level)+'</th>'+cells+'</tr>';}).join('');
+ return '<div class="table-wrap"><table class="official-annexure-table annexure-Q"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+}
 function printSharedEntryReturn(annexureId){
  const subOffice=$('#subOffice')?.value||'';
  if(!subOffice){say('Select your sub-office before printing.','error');return;}
@@ -250,7 +257,7 @@ function printSharedEntryReturn(annexureId){
   const schema=ctx.schemas?.[a];if(!schema)return '';
   const rows=collectSharedRecords(a).filter(row=>hasOfficialSharedData(row,a));
   const fields=getOfficialSharedFields(schema.fields||[],a);
-  const body=renderOfficialAnnexureTable(a,rows,fields);
+  const body=a==='Q'?renderSharedQPrintTable(rows):renderOfficialAnnexureTable(a,rows,fields);
   return '<section class="annexure '+(index?'page-break':'')+'"><h2>Annexure '+esc(a)+' — '+esc(schema.title||('Annexure '+a))+'</h2><div class="office-caption">'+esc(subOffice)+' · '+rows.length+' record(s)</div>'+body+'</section>';
  }).join('');
  const w=window.open('','_blank');
@@ -442,11 +449,11 @@ function renderSharedRecordCard(a,record,index,schema,locked){
  });
  return html+'</div></article>';
 }
-const Q_KARNATAKA_COLUMNS=[{name:'Karnataka — Mysuru (44)',short:'Mysuru',no:44,aliases:['Mysore','Mysuru']},{name:'Karnataka — Mangaluru (45)',short:'Mangaluru',no:45,aliases:['Mangalore','Mangaluru']},{name:'Karnataka — Kalaburagi (46)',short:'Kalaburagi',no:46,aliases:['Kalaburgi','Kalaburagi','Gulbarga']},{name:'Karnataka — Hubli-Dharwad (47)',short:'Hubli-Dharwad',no:47,aliases:['Hubli','Hubballi','Hubli-Dharwad']},{name:'Karnataka — Belagavi (48)',short:'Belagavi',no:48,aliases:['Belgaum','Belagavi']},{name:'Karnataka — Other than these cities (49)',short:'Other than these cities',no:49,aliases:['Other','Other than these cities']},{name:'Karnataka — Sum of Column (44) to (49) (50)',short:'Karnataka Total',no:50,aliases:[]}];
+const Q_KARNATAKA_COLUMNS=[{name:'Mysuru (44)',short:'Mysuru',no:44,aliases:['Mysore','Mysuru']},{name:'Mangaluru (45)',short:'Mangaluru',no:45,aliases:['Mangalore','Mangaluru']},{name:'Kalaburagi (46)',short:'Kalaburagi',no:46,aliases:['Kalaburgi','Kalaburagi','Gulbarga']},{name:'Hubli-Dharwad (47)',short:'Hubli-Dharwad',no:47,aliases:['Hubli','Hubballi','Hubli-Dharwad']},{name:'Belagavi (48)',short:'Belagavi',no:48,aliases:['Belgaum','Belagavi']},{name:'Other than these cities (49)',short:'Other than these cities',no:49,aliases:['Other','Other than these cities']},{name:'(Sum of Column (44) to (49)) (50)',short:'Karnataka Total',no:50,aliases:[]}];
 function renderSharedQGrid(rows){
  const levels=sharedNLevels(),map=new Map();
  (rows||[]).forEach(r=>{const level=String(r.payLevel||'');const city=String(r.location||'').trim();const col=Q_KARNATAKA_COLUMNS.find(c=>c.aliases.some(a=>a.toLowerCase()===city.toLowerCase()))||(city?Q_KARNATAKA_COLUMNS.find(c=>c.no===49):null);if(!level||!col||col.no===50)return;const key=level+'|'+col.no;const current=map.get(key);const raw=String(r.employeesDrawingHra??'').trim();const val=raw===''?NaN:Number(raw);if(Number.isFinite(val)&&Number.isInteger(val)&&val>=0)map.set(key,(current||0)+val);});
- const head='<tr><th>Pay Level</th>'+Q_KARNATAKA_COLUMNS.map(c=>'<th>'+esc(c.name)+'</th>').join('')+'</tr>';
+ const head='<tr><th rowspan="2">Pay Level</th><th colspan="7">Karnataka</th></tr><tr>'+Q_KARNATAKA_COLUMNS.map(c=>'<th>'+esc(c.name)+'</th>').join('')+'</tr>';
  const body=levels.map(level=>{let total=0,has=false;const cells=Q_KARNATAKA_COLUMNS.map(c=>{if(c.no===50)return '<td class="q-total-cell" data-q-total="'+esc(level)+'">'+(has?esc(total):'')+'</td>';const value=map.get(level+'|'+c.no);if(value!==undefined){total+=value;has=true;}return '<td><input class="q-matrix-input" type="number" min="0" step="1" inputmode="numeric" data-q-level="'+esc(level)+'" data-q-location="'+esc(c.short||c.name)+'" aria-label="'+esc(level+' '+c.name)+'" value="'+(value===undefined?'':esc(value))+'" placeholder="—"></td>';}).join('');return '<tr><th>'+esc(level)+'</th>'+cells+'</tr>';}).join('');
  return '<div class="notice info">Annexure Q — Karnataka only. Column headings and serial numbers follow the supplied official PDF exactly (columns 44–50). Enter counts against the printed Pay Levels; column 50 is calculated as the sum of columns 44–49.</div><div class="table-wrap q-matrix-wrap"><table class="official-annexure-table annexure-Q"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
 }
