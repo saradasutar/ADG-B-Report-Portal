@@ -1,0 +1,43 @@
+name: 8th CPC Portal Quality Checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'adgb-8cpc-consolidated.js'
+      - '8cpc-shared.html'
+      - '8cpc-shared.js'
+      - 'tests/**'
+      - '.github/workflows/8cpc-validation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'adgb-8cpc-consolidated.js'
+      - '8cpc-shared.html'
+      - '8cpc-shared.js'
+      - 'tests/**'
+      - '.github/workflows/8cpc-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate 8th CPC collection and compilation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check adgb-8cpc-consolidated.js
+          node --check 8cpc-shared.js
+      - name: Validate portal integration
+        run: node tests/8cpc-portal-validation.cjs
