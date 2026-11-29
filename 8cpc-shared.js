@@ -255,7 +255,7 @@ function renderCompiledReadOnlyRecord(annexure,record,index,fields){
  const groups={};fields.forEach(f=>(groups[f.group||'Details']??=[]).push(f));
  let html='<article class="record-card compiled-readonly-record"><div class="record-title"><strong>Record '+(index+1)+'</strong><span class="small muted">Read-only compiled data</span></div><div class="groups">';
  Object.entries(groups).forEach(([group,items])=>{
-  html+='<details open><summary>'+esc(group)+'</summary><div class="fields">';
+  html+='<details open><summary>'+esc(group)+'</summary><div class="fields three-row-fields">';
   items.forEach(f=>{
    const value=record&&record[f.key]!==undefined&&record[f.key]!==null&&record[f.key]!==''?String(record[f.key]):'—';
    html+='<div class="field compiled-value-field"><label>'+esc(f.label)+(f.required?' *':'')+'</label><div class="compiled-value">'+esc(value)+'</div></div>';
