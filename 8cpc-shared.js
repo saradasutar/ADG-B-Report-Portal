@@ -52,7 +52,7 @@ function renderSharedRecordCard(a,record,index,schema,locked){
   fields.forEach(f=>{
    const val=record[f.key]??'',type=f.type==='number'?'number':(f.type==='select'?'select':'text');
    let control='';
-   if(type==='select')control='<select data-key="'+esc(f.key)+'" '+(locked?'disabled':'')+'><option value="">Select</option>'+(f.options||[]).map(v=>'<option value="'+esc(v)+'" '+(String(val)===String(v)?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';
+   if(type==='select'){const opts=(f.options||[]).slice();if(val&&!opts.includes(String(val)))opts.unshift(String(val));control='<select data-key="'+esc(f.key)+'" '+(locked?'disabled':'')+'><option value="">Select</option>'+opts.map(v=>'<option value="'+esc(v)+'" '+(String(val)===String(v)?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';}
    else control='<input data-key="'+esc(f.key)+'" type="'+type+'" '+(type==='number'?'min="0" step="any"':'')+' '+(locked?'disabled':'')+' value="'+esc(val)+'" placeholder="'+(type==='number'?'Enter 0 if nil':'Enter '+esc(f.label))+'">';
    html+='<div class="field"><label>'+esc(f.label)+(f.required?' *':'')+'</label>'+control+'</div>';
   });
