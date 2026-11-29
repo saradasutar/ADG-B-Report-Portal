@@ -164,10 +164,10 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const locKey=locField?.key||'location',valueKey=valueField?.key||'employeesDrawingHra';
   const allLocations=[...(locField?.options||[]).map(v=>String(v)),...rows.map(r=>String(r?.[locKey]||''))].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
   const adgbCityNames=['Bengaluru','Mysore','Hubli','Gubbi','Challakere','Mangalore','Kalaburgi','Gomti'];
-  if(isAdgbBengaluruWorkspace())adgbCityNames.forEach(name=>{const patterns={bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i};if(!allLocations.some(v=>patterns[name.toLowerCase()]?.test(v)))allLocations.push(name);});
+  if(isAdgbBengaluruWorkspace())adgbCityNames.forEach(name=>{const patterns={bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,mangalore:/mangalore|mangaluru/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i};if(!allLocations.some(v=>patterns[name.toLowerCase()]?.test(v)))allLocations.push(name);});
   const adgbCityPatterns={bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i};
   const locations=isAdgbBengaluruWorkspace()
-   ?[...adgbCityNames.map(name=>allLocations.find(v=>isAdgbQLocation(v)&&adgbCityPatterns[name.toLowerCase()].test(v))||name),...allLocations.filter(v=>!isAdgbQLocation(v)&&v!=='Other (Specify City)')]
+   ?[...adgbCityNames.map(name=>allLocations.find(v=>isAdgbQLocation(v)&&adgbCityPatterns[name.toLowerCase()].test(v))||name),...allLocations.filter(v=>!isAdgbQLocation(v)&&!/^other \(specify city\)$/i.test(v))]
    :allLocations;
   const chunks=[];if(locations.length){chunks.push(locations.slice(0,13));for(let i=13;i<locations.length;i+=14)chunks.push(locations.slice(i,i+14));}
   const blocks=chunks.map((part,idx)=>{
@@ -383,7 +383,7 @@ function isAdgbQLocation(value){
 }
 function officialQLocationOptions(field){
  const options=(field?.options||[]).map(v=>String(v));
- if(isAdgbBengaluruWorkspace())return [...options.filter(isAdgbQLocation),'Other (Specify City)'];
+ if(isAdgbBengaluruWorkspace())return ['Bengaluru','Mysore','Hubli','Gubbi','Challakere','Mangalore','Kalaburgi','Gomti','Other (Specify City)'];
  return options;
 }
 function renderSharedRecordCard(a,record,index,schema,locked){
@@ -461,7 +461,7 @@ function updateSharedQuality(a){
   const value=row?.[f.key],empty=value===undefined||value===null||String(value).trim()==='';
   if(f.required&&empty)missing++;
   if(!empty&&f.type==='number'&&(!Number.isFinite(Number(value))||Number(value)<0))invalidNumbers++;
-  if(!empty&&f.type==='select'&&Array.isArray(f.options)&&f.options.length&&!f.options.map(String).includes(String(value)))invalidOptions++;
+  if(!empty&&f.type==='select'&&!(f.key==='location'&&isAdgbBengaluruWorkspace())&&Array.isArray(f.options)&&f.options.length&&!f.options.map(String).includes(String(value)))invalidOptions++;
  }));
  updateSharedFieldStates(a);
  if(!note)return;
