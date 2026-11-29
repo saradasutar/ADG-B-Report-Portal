@@ -539,7 +539,7 @@ async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
  if(submit&&card){const matrixError=validateKarnatakaMatrixForSubmit(a,card);if(matrixError){const note=card.querySelector('[data-autosave-status]');if(note){note.className='notice error';note.textContent=matrixError;}say(matrixError,'error');return;}}
  const rows=collectSharedRecords(a);
  if(!allowEmpty&&!rows.some(row=>hasOfficialSharedData(row,a))){
-  const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
+  const note=card?.querySelector('[data-autosave-status]');
   if(note){note.className='notice';note.textContent='Not saved yet · Enter at least one official field before saving this annexure.';}
   if(!silent)say('No official data entered in Annexure '+a+'. Nothing was saved.','error');
   return;
