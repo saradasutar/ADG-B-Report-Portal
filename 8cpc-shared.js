@@ -164,6 +164,7 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const locKey=locField?.key||'location',valueKey=valueField?.key||'employeesDrawingHra';
   const allLocations=[...(locField?.options||[]).map(v=>String(v)),...rows.map(r=>String(r?.[locKey]||''))].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
   const adgbCityNames=['Bengaluru','Mysore','Hubli','Gubbi','Challakere','Kalaburgi','Gomti'];
+  if(isAdgbBengaluruWorkspace())adgbCityNames.forEach(name=>{const patterns={bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i};if(!allLocations.some(v=>patterns[name.toLowerCase()]?.test(v)))allLocations.push(name);});
   const locations=isAdgbBengaluruWorkspace()
    ?adgbCityNames.map(name=>allLocations.find(v=>isAdgbQLocation(v)&&({bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i}[name.toLowerCase()]||/$a/.test(v)))||name)
    :allLocations;
@@ -199,7 +200,8 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const blocks=chunks.map((chunk,part)=>{
    const includeLevel=part===0;
    const th='<tr>'+(includeLevel?'<th>Risk and Hardship Allowance Level</th>':'')+chunk.map(f=>'<th>'+esc(cpcOfficialLabel(a,f))+'</th>').join('')+'</tr>';
-   const byLevel=new Map(rows.map(r=>[String(r?.[levelKey]||r?.payLevel||''),r]));
+   const byLevel=new Map();
+   rows.forEach(r=>{const key=String(r?.[levelKey]||r?.payLevel||'');if(!key)return;const total=byLevel.get(key)||{};chunk.forEach(f=>{const value=r?.[f.key];if(value!==undefined&&value!==null&&String(value).trim()!=='')total[f.key]=(Number(total[f.key])||0)+(Number(value)||0);});byLevel.set(key,total);});
    const body=levels.map(level=>{
     const row=byLevel.get(level)||{};
     return '<tr>'+(includeLevel?'<th>'+esc(level)+'</th>':'')+chunk.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'')+'</td>').join('')+'</tr>';
@@ -212,7 +214,8 @@ function renderOfficialAnnexureTable(a,rows,fields){
  const head='<tr><th>'+firstHead+'</th>'+cols.map(f=>'<th>'+esc(cpcOfficialLabel(a,f))+'</th>').join('')+'</tr>';
  let body='';
  if(a==='O'||a==='P'||a==='R'){
-  const byLevel=new Map(rows.map(r=>[String(r?.[levelKey]||r?.payLevel||''),r]));
+  const byLevel=new Map();
+  rows.forEach(r=>{const key=String(r?.[levelKey]||r?.payLevel||'');if(!key)return;const total=byLevel.get(key)||{};cols.forEach(f=>{const value=r?.[f.key];if(value!==undefined&&value!==null&&String(value).trim()!==''){if(f.type==='number'||/^[-+]?\\d+(?:\\.\\d+)?$/.test(String(value).trim()))total[f.key]=(Number(total[f.key])||0)+(Number(value)||0);else total[f.key]=value;}});byLevel.set(key,total);});
   body=levels.map(level=>{
    const row=byLevel.get(level)||{};
    return '<tr><th>'+esc(level)+'</th>'+cols.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'')+'</td>').join('')+'</tr>';
