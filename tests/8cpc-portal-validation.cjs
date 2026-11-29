@@ -32,4 +32,20 @@ assert.match(shared, /aria-required="true"/, 'Required fields must be exposed to
 assert.match(sharedHtml, /\.shared-quality-status\.quality-review/, 'The shared-link quality state must be styled.');
 assert.match(html, /adgb8cpc-signatures/, 'The print report must include verification/signature fields.');
 
+
+const admin = fs.readFileSync('8cpc.html', 'utf8');
+const adminScript = [...admin.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x => x[1]).filter(x => x.trim());
+assert(adminScript.length > 0, 'Administrator form script must be present.');
+for (const source of adminScript) new Function(source);
+assert.match(admin, /const chunks=\[fs\.slice\(0,9\),fs\.slice\(9,18\)\]/, 'Annexure N must print official 9 + 9 data-column pages.');
+assert.match(admin, /Annexure Q \(cont\.\)/, 'Annexure Q final continuation sheet must be labelled as a continuation, not 13/12.');
+assert.match(admin, /allLocs\.indexOf\(l\)\+1/, 'Annexure Q must preserve original PDF location column numbers.');
+assert.match(admin, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Annexure R must include the inclusive 30-years-or-more threshold.');
+assert.match(admin, /HRA-X cities/, 'Annexure P must retain the official first-column heading.');
+assert.doesNotMatch(admin, /<th>No\. of '\+escv\(f\.label\)/, 'Annexure O must not duplicate the No. of prefix.');
+assert.match(shared, /const chunks=\[cols\.slice\(0,9\),cols\.slice\(9,18\)\]/, 'Shared Annexure N must follow the official 9 + 9 data-column pages.');
+assert.match(shared, /allLocations\.indexOf\(loc\)\+1/, 'Shared Annexure Q must preserve original PDF location column numbers.');
+assert.match(shared, /Annexure Q \(cont\.\)/, 'Shared Annexure Q must retain the continuation sheet.');
+assert.match(shared, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Shared Annexure R must use the official inclusive 30-years-or-more threshold.');
+
 console.log('8th CPC portal validation passed: placement, six-annexure integration, session handling, form-style compilation, quality checks, exports, print layout and shared-entry validation.');
