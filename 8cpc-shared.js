@@ -544,15 +544,26 @@ function validateSharedMatrixForSubmit(a){
  const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card)return true;
  const selector=a==='P'?'[data-p-level][data-p-field]':'[data-q-level][data-q-location]';
  const inputs=[...card.querySelectorAll(selector)];
+ const blank=inputs.filter(el=>String(el.value).trim()==='');
  const invalid=inputs.filter(el=>String(el.value).trim()!==''&&(!Number.isFinite(Number(el.value))||Number(el.value)<0||!Number.isInteger(Number(el.value))));
  inputs.forEach(el=>{el.setCustomValidity('');el.removeAttribute('aria-invalid');});
- if(!invalid.length)return true;
- invalid.forEach(el=>{el.setCustomValidity('Enter a whole number zero or greater.');el.setAttribute('aria-invalid','true');});
- const first=invalid[0];first.focus();first.reportValidity();
- const note=card.querySelector('[data-quality-status]');
- if(note){note.className='notice shared-quality-status quality-review';note.textContent='Submission blocked · '+invalid.length+' invalid count(s). Enter whole numbers zero or greater in the highlighted cells.';}
- say('Annexure '+a+' was not submitted. Correct the highlighted numeric entries first.','error');
- return false;
+ if(blank.length){
+  blank.forEach(el=>el.setAttribute('aria-invalid','true'));
+  const first=blank[0];first.focus();
+  const note=card.querySelector('[data-quality-status]');
+  if(note){note.className='notice shared-quality-status quality-review';note.textContent='Submission blocked · '+blank.length+' Karnataka count cell(s) are blank. Enter 0 where nil.';}
+  say('Annexure '+a+' was not submitted. Complete every Karnataka matrix cell; enter 0 where the count is nil. '+blank.length+' cell(s) remain blank.','error');
+  return false;
+ }
+ if(invalid.length){
+  invalid.forEach(el=>{el.setCustomValidity('Enter a whole number zero or greater.');el.setAttribute('aria-invalid','true');});
+  const first=invalid[0];first.focus();first.reportValidity();
+  const note=card.querySelector('[data-quality-status]');
+  if(note){note.className='notice shared-quality-status quality-review';note.textContent='Submission blocked · '+invalid.length+' invalid count(s). Enter whole numbers zero or greater in the highlighted cells.';}
+  say('Annexure '+a+' was not submitted. Correct the highlighted numeric entries first.','error');
+  return false;
+ }
+ return true;
 }
 
 async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
