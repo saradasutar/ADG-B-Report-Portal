@@ -7,7 +7,7 @@ const statusBox=$('#status'), app=$('#app');
 const params=new URLSearchParams(location.search);
 const token=params.get('t')||'';
 const adminMode=params.get('admin')==='1';
-let ctx=null, currentSubmission=null, records=[{}], links=[], sharedWorkspace={};
+let ctx=null, currentSubmission=null, records=[{}], links=[], sharedWorkspace={},sharedSaveTimers={},sharedSaving={},sharedSaveAgain={};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
 const say=(message,type='')=>{statusBox.className='notice '+type;statusBox.textContent=message;};
@@ -29,7 +29,7 @@ async function createLink(type,office){const days=Number(prompt('Link validity i
 async function revokeLink(id){if(!confirm('Revoke this link now? Anyone using it will lose access immediately.'))return;try{const r=await post({action:'cpcAdminSharedLinkRevoke',sessionToken:ctx.sessionToken,linkId:id});if(!r.ok)throw new Error(r.message);try{localStorage.removeItem('adgb8cpcLink_'+id);}catch(e){}await initAdmin();say(r.message,'success');}catch(e){say(e.message,'error');}}
 function renderEntry(){
  const offices=ctx.offices||[];
- setApp('<section class="workspace-hero"><div><div class="eyebrow">OFFICIAL DATA COLLECTION WORKSPACE · 8TH CENTRAL PAY COMMISSION</div><h2>'+esc(ctx.parentOffice.name)+' — Regional Return</h2><p>All six annexures are displayed together, as in the main portal. Complete them in one visit and save or submit each annexure independently.</p></div><div class="workspace-mark"><b>CPWD</b><strong>8th CPC</strong><small>Regional return</small></div></section><div class="workspace-steps"><div class="workspace-step active"><span>01</span><div><b>Identify office</b><small>Select reporting unit</small></div></div><div class="workspace-step"><span>02</span><div><b>Enter information</b><small>All six annexures below</small></div></div><div class="workspace-step"><span>03</span><div><b>Save &amp; submit</b><small>Submit each annexure</small></div></div></div><section class="panel workspace-setup"><div class="workspace-section-label">REPORTING UNIT</div><div class="workspace-controls"><div class="field"><label>Parent office</label><input value="'+esc(ctx.parentOffice.name)+'" readonly></div><div class="field"><label>Sub-office / Unit <b class="required">*</b></label><select id="subOffice"><option value="">Select your office</option>'+offices.map(o=>'<option value="'+esc(o.name)+'">'+esc(o.name)+'</option>').join('')+'</select></div><div class="field"><label>Workspace configuration</label><div class="workspace-info"><b>Six annexures in one workspace</b><small>L, N, O, P, Q and R are loaded together.</small></div></div></div><div class="workspace-status" id="currentStatus">Select your sub-office to load all six annexures.</div></section><div id="allAnnexures"><div class="notice">Select your sub-office to open all six annexure forms.</div></div><p class="footer-note">Each annexure is saved and submitted separately. Submitted or verified annexures are locked; a returned annexure can be corrected and resubmitted.</p>');
+ setApp('<section class="workspace-hero"><div><div class="eyebrow">OFFICIAL DATA COLLECTION WORKSPACE · 8TH CENTRAL PAY COMMISSION</div><h2>'+esc(ctx.parentOffice.name)+' — Regional Return</h2><p>All six annexures are displayed together, as in the main portal. All six annexures remain open together. Changes are saved automatically and appear in the parent-office and ADG(B) compilations.</p></div><div class="workspace-mark"><b>CPWD</b><strong>8th CPC</strong><small>Regional return</small></div></section><div class="workspace-steps"><div class="workspace-step active"><span>01</span><div><b>Identify office</b><small>Select reporting unit</small></div></div><div class="workspace-step"><span>02</span><div><b>Enter information</b><small>All six annexures below</small></div></div><div class="workspace-step"><span>03</span><div><b>Auto-save &amp; live update</b><small>Changes synchronise automatically</small></div></div></div><section class="panel workspace-setup"><div class="workspace-section-label">REPORTING UNIT</div><div class="workspace-controls"><div class="field"><label>Parent office</label><input value="'+esc(ctx.parentOffice.name)+'" readonly></div><div class="field"><label>Sub-office / Unit <b class="required">*</b></label><select id="subOffice"><option value="">Select your office</option>'+offices.map(o=>'<option value="'+esc(o.name)+'">'+esc(o.name)+'</option>').join('')+'</select></div><div class="field"><label>Workspace configuration</label><div class="workspace-info"><b>Six annexures in one workspace</b><small>L, N, O, P, Q and R are loaded together.</small></div></div></div><div class="workspace-status" id="currentStatus">Select your sub-office to load all six annexures.</div></section><div id="allAnnexures"><div class="notice">Select your sub-office to open all six annexure forms.</div></div><p class="footer-note">Entries are automatically saved as you work. Parent offices and ADG(B) see the latest saved information without a verification step. The parent office forwards its signed official copy separately.</p>');
  $('#subOffice').onchange=loadOwn;
 }
 function sharedNLevels(){return ['Level 1','Level 2','Level 3','Level 4','Level 5','Level 5A','Level 6','Level 7','Level 8','Level 9','Level 10','Level 10A','Level 10B','Level 11','Level 12','Level 12A','Level 12B','Level 13','Level 13A','Level 13B','Level 14','Level 15','Level 16','Level 17','Level 18'];}
@@ -62,14 +62,14 @@ function renderSharedRecordCard(a,record,index,schema,locked){
 }
 function renderSharedAnnexure(a){
  const w=sharedWorkspace[a]||{rows:[{}],submission:null,error:''},schema=ctx.schemas[a];let rows=w.rows&&w.rows.length?w.rows:[{}];if(a==='N'){const ng=renderSharedNGrid(rows,false);rows=ng.rows;w.rows=rows;}
- const locked=!!(w.submission&&['SUBMITTED','VERIFIED'].includes(w.submission.status));
+ const locked=false;
  const status=w.submission?w.submission.status:'NOT SAVED';
  const heading=schema.title||('Annexure '+a);
- let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+schema.fields.length+' official fields · '+rows.length+' record(s) · Status: '+esc(status)+'</p></div><span class="workspace-secure-pill">'+(locked?'Locked':'Secure Entry Link')+'</span></div>';
+ let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+schema.fields.length+' official fields · '+rows.length+' record(s) · Status: '+esc(w.submission?'LIVE · auto-saved':status)+'</p></div><span class="workspace-secure-pill">'+'Automatic saving'+'</span></div>';
  if(w.error)html+='<div class="notice error">'+esc(w.error)+'</div>';
- if(locked)html+='<div class="notice">This annexure has been submitted and is locked. Contact the parent office if correction is required.</div>';
+ html+='<div class="notice" data-autosave-status>Changes are saved automatically after you pause typing.</div>';
  html+=a==='N'?renderSharedNGrid(rows,locked).html:'<div class="shared-record-list">'+rows.map((r,i)=>renderSharedRecordCard(a,r,i,schema,locked)).join('')+'</div>';
- html+='<div class="actions no-print shared-annexure-actions">'+(locked||a==='N'?'':'<button type="button" class="btn secondary" data-action="shared-add-record" data-annexure="'+a+'">+ Add Record</button>')+'<span style="flex:1"></span><span class="small muted">'+(w.submission?'Version '+esc(w.submission.version||'1'):'Not saved yet')+'</span><button type="button" class="btn secondary" data-action="shared-save" data-annexure="'+a+'" '+(locked?'disabled':'')+'>Save Draft</button><button type="button" class="btn teal" data-action="shared-submit" data-annexure="'+a+'" '+(locked?'disabled':'')+'>Submit Annexure '+a+'</button></div></section>';
+ html+='<div class="actions no-print shared-annexure-actions">'+(a==='N'?'':'<button type="button" class="btn secondary" data-action="shared-add-record" data-annexure="'+a+'">+ Add Record</button>')+'<span style="flex:1"></span><span class="small muted" data-version-label>'+(w.submission?'Version '+esc(w.submission.version||'1'):'Waiting for first entry')+'</span><button type="button" class="btn secondary" data-action="shared-save" data-annexure="'+a+'">Save now</button></div></section>';
  return html;
 }
 function renderAllSharedAnnexures(){
@@ -93,25 +93,38 @@ async function loadOwn(){
  sharedWorkspace=Object.fromEntries(results);
  renderAllSharedAnnexures();
  const errors=results.filter(x=>x[1].error);
- $('#currentStatus').textContent=errors.length?'Loaded with '+errors.length+' annexure error(s). Check the affected annexure card.':'All six annexures loaded. Save or submit each annexure independently.';
+ $('#currentStatus').textContent=errors.length?'Loaded with '+errors.length+' annexure error(s). Check the affected annexure card.':'All six annexures loaded. Automatic saving is active; parent office and ADG(B) receive each saved update.';
 }
 function collectSharedRecords(a){
  const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card)return [];
  if(a==='N'){const rows=[...card.querySelectorAll('tbody [data-paylevel-row]')].map(row=>{const obj={payLevel:row.dataset.paylevel};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});const remarks=card.querySelector('.n-grid-remarks [data-key="remarks"]'),officer=card.querySelector('[data-n-officer]'),contact=card.querySelector('[data-n-contact]');if(rows[0]&&remarks)rows[0].remarks=remarks.value;rows.forEach(r=>{r.reportingOfficer=officer?.value||'';r.contactEmail=contact?.value||'';});return rows;}
  return [...card.querySelectorAll('[data-record]')].map(row=>{const obj={};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});
 }
-async function saveSharedAnnexure(a,submit){
- const sub=$('#subOffice').value;
- if(!sub){say('Select your sub-office first.','error');return;}
+async function saveSharedAnnexure(a,submit,silent=false){
+ const sub=$('#subOffice').value;if(!sub)return;
  const w=sharedWorkspace[a]||{rows:[{}]},rows=collectSharedRecords(a);
- say((submit?'Submitting':'Saving')+' Annexure '+a+'…');
+ if(sharedSaving[a]){sharedSaveAgain[a]={silent:silent};return;}
+ sharedSaving[a]=true;
+ const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
+ if(note){note.className='notice';note.textContent='Saving Annexure '+a+' securely…';}
  try{
-  const r=await post({action:submit?'cpcSharedSubmit':'cpcSharedSaveDraft',token,subOffice:sub,annexure:a,rows});
+  const r=await post({action:'cpcSharedSaveDraft',token,subOffice:sub,annexure:a,rows});
   if(!r.ok)throw new Error(r.message||'Annexure '+a+' could not be saved.');
-  say(r.message||('Annexure '+a+' saved.'),'success');
-  await loadOwn();
- }catch(e){say(e.message,'error');}
+  w.rows=rows;w.submission={...(w.submission||{}),submissionId:r.submissionId,status:'LIVE',version:r.version,updatedAt:new Date().toISOString()};sharedWorkspace[a]=w;
+  if(note){note.className='notice';note.textContent='✓ Saved automatically · Version '+r.version+' · Parent office and ADG(B) compilation updated.';}
+  const version=card?.querySelector('[data-version-label]');if(version)version.textContent='Version '+r.version+' · Live';
+  const heading=card?.querySelector('.workspace-entry-heading p');if(heading)heading.textContent=ctx.schemas[a].fields.length+' official fields · '+rows.length+' record(s) · LIVE · auto-saved';
+  if(!silent)say('Annexure '+a+' saved and shared compilation updated.','success');
+ }catch(e){if(note){note.className='notice error';note.textContent='Not saved: '+e.message+'. Your entries remain on screen; use Save now to retry.';}if(!silent)say(e.message,'error');}
+ finally{sharedSaving[a]=false;if(sharedSaveAgain[a]){const again=sharedSaveAgain[a];delete sharedSaveAgain[a];saveSharedAnnexure(a,false,again.silent);}}
 }
+function scheduleSharedAutosave(a){
+ if(sharedSaveTimers[a])clearTimeout(sharedSaveTimers[a]);
+ const note=document.querySelector('[data-shared-annexure="'+a+'"] [data-autosave-status]');
+ if(note){note.className='notice';note.textContent='Changes detected · Saving automatically in a moment…';}
+ sharedSaveTimers[a]=setTimeout(()=>saveSharedAnnexure(a,false,true),1300);
+}
+
 function renderManager(){setApp(`<div class="intro"><div><h2>${esc(ctx.parentOffice.name)} · Office Management</h2><p>Review submissions from subordinate offices, return entries for correction, verify completed records and compile the office-wise report.</p></div>${statusTag('Management Link')}</div><section class="panel"><div class="toolbar"><div><h3>Sub-office Submissions</h3><p class="small muted">Only records belonging to this parent office are visible here.</p></div><div class="right">${btn('Refresh','refresh','secondary')}</div></div><div id="submissionTable"></div></section><section class="panel"><div class="toolbar"><div><h3>Office-wise Compilation</h3><p class="small muted">Only verified records are included in the compilation.</p></div><div class="form-toolbar"><div class="field"><label>Annexure</label><select id="officeAnnexure">${annexureOptions()}</select></div>${btn('Compile & Print','office-compile','teal')}</div></div><div id="officeResult"></div></section><p class="footer-note">For signed submission, print the verified compilation or save it as PDF, obtain the required signatures and forward the signed copy by email to the designated authority.</p>`);renderSubmissionTable();}
 function renderSubmissionTable(){const rows=ctx.submissions||[];$('#submissionTable').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Sub-office</th><th>Annexure</th><th>Records</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${esc(r.subOffice)}</strong></td><td>Annexure ${esc(r.annexure)}</td><td>${r.rowCount||0}</td><td class="status-cell">${statusTag(r.status)}</td><td>${date(r.updatedAt)}</td><td><button class="btn secondary" data-action="view-submission" data-id="${esc(r.submissionId)}">View</button> ${r.status==='SUBMITTED'?`<button class="btn teal" data-action="verify" data-id="${esc(r.submissionId)}">Verify</button><button class="btn danger" data-action="return" data-id="${esc(r.submissionId)}">Return</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="notice">No submissions have been received yet.</div>';}
 async function refreshManager(){try{const r=await jsonp('cpcSharedBootstrap',{token});if(!r.ok)throw new Error(r.message);ctx=r;renderManager();say('Submission list refreshed.','success');}catch(e){say(e.message,'error');}}
