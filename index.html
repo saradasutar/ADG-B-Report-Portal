@@ -16878,7 +16878,58 @@ function adgbAlignPreviewLayout(){
 
       try{
 
-        viewer.document.write('<!doctype html><title>Opening report…</title><style>body{font-family:Arial;display:grid;place-items:center;min-height:90vh;color:#31576d;background:#eef4f6}</style><p>Preparing secure report…</p>');
+        viewer.document.write('<!doctype html><title>Opening report…</title><style>body{font-family:Arial;display:grid;place-items:center;min-height:90vh;color:#31576d;background:#eef4f6}
+/* V17.7.108 — high-visibility, colour-coded primary navigation */
+.adgb-side-nav>.adgb-nav-item,
+.adgb-side-nav>.adgb-information-projects-nav{
+  min-height:47px;padding:10px 13px;border:1px solid transparent;border-left:4px solid transparent;
+  border-radius:11px;font-size:12px;font-weight:900;letter-spacing:.005em;
+  box-shadow:0 2px 7px rgba(0,0,0,.09);transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.adgb-side-nav>.adgb-nav-item:hover,
+.adgb-side-nav>.adgb-information-projects-nav:hover{transform:translateX(2px);box-shadow:0 5px 12px rgba(0,0,0,.16)}
+.adgb-side-nav>[data-adgb-nav="dashboard"]{background:linear-gradient(105deg,#e4f1ff,#d6e9ff);color:#123f79;border-left-color:#3185df;border-color:#b9d7f7}
+.adgb-side-nav>[data-adgb-nav="matrix"]{background:linear-gradient(105deg,#dff8f5,#c9f0e9);color:#075e58;border-left-color:#0d9b8b;border-color:#a9e2d9}
+.adgb-side-nav>[data-adgb-nav="actions"]{background:linear-gradient(105deg,#fff0e5,#ffe0cf);color:#93400f;border-left-color:#ed7a32;border-color:#f4c8a8}
+.adgb-side-nav>[data-adgb-nav="analytics"]{background:linear-gradient(105deg,#f0eaff,#e4d9ff);color:#56328d;border-left-color:#8b5bd6;border-color:#d3c2f5}
+.adgb-side-nav>[data-adgb-nav="pending"]{background:linear-gradient(105deg,#fff7d9,#ffedb5);color:#795300;border-left-color:#e2a900;border-color:#f0dda0}
+.adgb-side-nav>[data-adgb-nav="importantLinks"]{background:linear-gradient(105deg,#e3f8e9,#cef0d9);color:#176238;border-left-color:#32a45a;border-color:#b8e5c5}
+.adgb-side-nav>.adgb-information-projects-nav{background:linear-gradient(105deg,#e1f4ff,#cceaff);color:#07547d;border-left-color:#1499c8;border-color:#b3def2}
+.adgb-side-nav>.adgb-nav-item.active,
+.adgb-side-nav>.adgb-information-projects-nav:focus-visible{
+  color:#fff!important;border-color:rgba(255,255,255,.48)!important;
+  box-shadow:0 5px 14px rgba(6,30,65,.25),inset 0 1px 0 rgba(255,255,255,.22);
+  transform:translateX(2px);
+}
+.adgb-side-nav>[data-adgb-nav="dashboard"].active{background:linear-gradient(110deg,#1769bd,#328fe0)!important}
+.adgb-side-nav>[data-adgb-nav="matrix"].active{background:linear-gradient(110deg,#087c78,#12a99a)!important}
+.adgb-side-nav>[data-adgb-nav="actions"].active{background:linear-gradient(110deg,#c95720,#f08a42)!important}
+.adgb-side-nav>[data-adgb-nav="analytics"].active{background:linear-gradient(110deg,#6540a8,#9266dc)!important}
+.adgb-side-nav>[data-adgb-nav="pending"].active{background:linear-gradient(110deg,#a87500,#d9a51b)!important}
+.adgb-side-nav>[data-adgb-nav="importantLinks"].active{background:linear-gradient(110deg,#197443,#35a967)!important}
+.adgb-side-nav>.adgb-information-projects-nav:focus-visible{background:linear-gradient(110deg,#08749d,#1b9cc9)!important}
+.adgb-side-nav .adgb-nav-more{min-height:43px;border:1px solid #6d91b5;background:linear-gradient(100deg,#244f7c,#315f8b);color:#fff;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.adgb-side-nav .adgb-nav-more:hover,.adgb-side-nav .adgb-nav-more[aria-expanded="true"]{background:linear-gradient(100deg,#386fa5,#4a83b6);border-color:#a9d6f3}
+.adgb-advanced-nav .adgb-nav-item{background:rgba(226,239,255,.10);border-color:rgba(191,218,245,.22);border-left:3px solid #83b8e6}
+.adgb-advanced-nav .adgb-nav-item:hover{background:linear-gradient(100deg,#dceeff,#e8e0ff);color:#153f70}
+.adgb-advanced-nav .adgb-nav-item.active{background:linear-gradient(100deg,#315fa4,#7050b4);color:#fff;border-color:#a9c8f0}
+.adgb-cycle-tab{min-height:39px;padding:7px 15px;border-radius:10px;font-size:12px;font-weight:950;box-shadow:0 2px 7px rgba(28,55,100,.10);transition:transform .16s ease,box-shadow .16s ease}
+.adgb-cycle-tab[data-adgb-nav="matrix"]{background:linear-gradient(105deg,#e1f5ff,#ccecff);color:#15517f;border:1px solid #9ccbe9}
+.adgb-cycle-tab[data-adgb-nav="subjects"]{background:linear-gradient(105deg,#fff1d6,#ffe2a6);color:#79500b;border:1px solid #edca7e}
+.adgb-cycle-tab[data-adgb-nav="matrix"].active{background:linear-gradient(110deg,#1769bd,#328fe0);color:#fff;border-color:#1769bd}
+.adgb-cycle-tab[data-adgb-nav="subjects"].active{background:linear-gradient(110deg,#b8750b,#e3a52c);color:#fff;border-color:#b8750b}
+.adgb-cycle-tab:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(28,55,100,.17)}
+.adgb-nav-item:focus-visible,.adgb-cycle-tab:focus-visible,.adgb-nav-more:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+@media(max-width:760px){
+  .adgb-side-nav>.adgb-nav-item,.adgb-side-nav>.adgb-information-projects-nav{min-height:43px;padding:8px 12px;font-size:11px;flex:none}
+  .adgb-side-nav{padding:3px 1px 6px;scroll-snap-type:x proximity}
+  .adgb-side-nav>.adgb-nav-item,.adgb-side-nav>.adgb-information-projects-nav{scroll-snap-align:start}
+}
+@media(prefers-reduced-motion:reduce){
+  .adgb-side-nav>.adgb-nav-item,.adgb-side-nav>.adgb-information-projects-nav,.adgb-cycle-tab{transition:none}
+}
+
+</style><p>Preparing secure report…</p>');
 
         viewer.document.close();
 
