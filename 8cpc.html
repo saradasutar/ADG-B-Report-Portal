@@ -613,7 +613,7 @@ async function exportAllAnnexuresExcel(){
    results.push({annexure:ids[i],fields:response.fields||[],records:response.records||[]});
   }
   const workbook=buildAllAnnexuresExcelWorkbook(results);
-  const blob=new Blob(['\\uFEFF',workbook],{type:'application/vnd.ms-excel;charset=utf-8'});
+  const blob=new Blob(['\uFEFF',workbook],{type:'application/vnd.ms-excel;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='ADGB_8CPC_All_Six_Annexures_Consolidated.xls';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
