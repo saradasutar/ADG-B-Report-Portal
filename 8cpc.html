@@ -564,8 +564,8 @@ function printOfficialCpc(data,scopeTitle,fragmentOnly){
   }else if(a==='Q'){
    const matrix={};records.forEach(r=>{const loc=String(r.location||'').trim(),lev=String(r.payLevel||'').trim();if(!loc||!lev)return;if(!matrix[loc])matrix[loc]={};matrix[loc][lev]=(Number(matrix[loc][lev])||0)+(Number(r.employeesDrawingHra)||0);});
    const locationField=fields.find(f=>f.key==='location');const allLocs=(locationField&&Array.isArray(locationField.options)&&locationField.options.length?locationField.options:Object.keys(matrix)).map(x=>String(x));let locs=allLocs.slice();
-   const parentName=String(data.parentOffice||''),isLocalAdgb=/ADG\s*\(?B\)?|ADG\s*Bangalore|ADG\s*Bengaluru|CE\s*\(?B\)?|CE\s*\(?HAL\)?|SE\s*&?\s*PD|SE\s*\(?Mysore\)?|SE\s*\(?Hubli\)?/i.test(parentName);
-   if(isLocalAdgb)locs=locs.filter(l=>/bengaluru|bangalore|mysore|mysuru|hubli|hubballi|hubli[\s-]*dharwad|challekere|challakere|kalaburgi|kalaburagi|gulbarga|gomti/i.test(l));
+   const parentName=String(data.parentOffice||''),isLocalAdgb=central||/ADG\s*\(?B\)?|ADG\s*Bangalore|ADG\s*Bengaluru|CE\s*\(?B\)?|CE\s*\(?HAL\)?|SE\s*&?\s*PD|SE\s*\(?Mysore\)?|SE\s*\(?Hubli\)?/i.test(parentName);
+   if(isLocalAdgb)locs=locs.filter(l=>/^(?:Bengaluru|Bangalore|Mysore|Mysuru|Hubli|Hubballi|Challekere|Challakere)$/i.test(String(l).trim()));
    locs.forEach(l=>{if(!matrix[l])matrix[l]={};});
    const chunks=[];if(locs.length){chunks.push(locs.slice(0,13));for(let i=13;i<locs.length;i+=14)chunks.push(locs.slice(i,i+14));}
    chunks.forEach((part,idx)=>{
