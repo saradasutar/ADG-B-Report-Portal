@@ -188,3 +188,5 @@ assert.match(shared, /if\(submit&&!validateSharedMatrixForSubmit\(a\)\)return;/,
 assert.match(shared, /Enter a whole number zero or greater\./, 'Matrix validation must clearly explain the permitted numeric format.');
 
 assert.match(shared, /if\(a==='Q'&&isAdgbBengaluruWorkspace\(\)\)return renderSharedQPrintTable\(rows\);/, 'Shared O/o ADG(B) consolidated and print Q output must use the fixed Karnataka PDF columns 44–50, not the legacy national city list.');
+
+assert.equal((shared.match(/const col=Q_KARNATAKA_COLUMNS\.find\(c=>c\.aliases\.some\(a=>a\.toLowerCase\(\)===city\.toLowerCase\(\)\)\);/g)||[]).length, 2, 'Legacy non-Karnataka locations must not be silently rolled into column 49 in either the grid or print output.');
