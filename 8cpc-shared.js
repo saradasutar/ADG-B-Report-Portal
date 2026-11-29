@@ -166,7 +166,7 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const locations=isAdgbBengaluruWorkspace()?allLocations.filter(isAdgbQLocation):allLocations;
   const chunks=[];if(locations.length){chunks.push(locations.slice(0,13));for(let i=13;i<locations.length;i+=14)chunks.push(locations.slice(i,i+14));}
   const blocks=chunks.map((part,idx)=>{
-   const first=idx===0?1:14+(idx-1)*14;
+   const first=allLocations.indexOf(part[0])+1,last=allLocations.indexOf(part[part.length-1])+1;
    const head='<tr><th>Location</th>'+part.map(loc=>'<th>'+esc(loc)+' ('+(allLocations.indexOf(loc)+1)+')</th>').join('')+'</tr>';
    const body=levels.map(level=>{
     const matching=rows.filter(r=>String(r?.[levelKey]||r?.payLevel||'')===level);
@@ -175,8 +175,8 @@ function renderOfficialAnnexureTable(a,rows,fields){
      return '<td>'+esc(item&&item[valueKey]!==undefined&&item[valueKey]!==null&&String(item[valueKey])!==''?item[valueKey]:'')+'</td>';
     }).join('')+'</tr>';
    }).join('');
-   const label=idx<12?'Annexure Q ('+(idx+1)+'/12)':'Annexure Q (cont.)';
-   return '<div class="annexure-part '+(idx?'official-page-break':'')+'"><h3>'+label+' · Columns '+first+'–'+(first+part.length-1)+'</h3><div class="table-wrap"><table class="official-annexure-table annexure-Q"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
+   const label=isAdgbBengaluruWorkspace()?'Annexure Q — ADG(B) local city extract':idx<12?'Annexure Q ('+(idx+1)+'/12)':'Annexure Q (cont.)';
+   return '<div class="annexure-part '+(idx?'official-page-break':'')+'"><h3>'+label+' · Columns '+first+'–'+last+'</h3><div class="table-wrap"><table class="official-annexure-table annexure-Q"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
   }).join('');
   return '<div class="annexure-Q-parts">'+blocks+'</div>';
  }
