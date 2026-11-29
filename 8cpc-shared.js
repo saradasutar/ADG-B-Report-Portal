@@ -237,8 +237,8 @@ function renderSharedAnnexure(a){
  const heading=schema.title||('Annexure '+a);
  let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+schema.fields.length+' official fields · '+rows.length+' record(s) · Status: '+esc(w.submission?'LIVE · auto-saved':status)+'</p></div><span class="workspace-secure-pill">'+'Automatic saving'+'</span></div>';
  if(w.error)html+='<div class="notice error">'+esc(w.error)+'</div>';
- html+='<div class="notice" data-autosave-status>Changes are saved automatically after you pause typing.</div>';
- html+='<div class="notice shared-quality-status" data-quality-status role="status" aria-live="polite">Checking required fields…</div>';
+ html+='<div class="shared-status-stack"><div class="notice shared-autosave-status" data-autosave-status><strong>Auto-save</strong><span>Changes are saved automatically after you pause typing.</span></div>';
+ html+='<div class="notice shared-quality-status" data-quality-status role="status" aria-live="polite">Checking required fields…</div></div>';
  html+=a==='N'?renderSharedNGrid(rows,locked).html:'<div class="shared-record-list">'+rows.map((r,i)=>renderSharedRecordCard(a,r,i,schema,locked)).join('')+'</div>';
  html+='<div class="actions no-print shared-annexure-actions">'+(a==='N'?'':'<button type="button" class="btn secondary" data-action="shared-add-record" data-annexure="'+a+'">+ Add Record</button>')+'<span style="flex:1"></span><span class="small muted" data-version-label>'+(w.submission?'Version '+esc(w.submission.version||'1'):'Waiting for first entry')+'</span><button type="button" class="btn secondary" data-action="shared-save" data-annexure="'+a+'">Save now</button></div></section>';
  return html;
