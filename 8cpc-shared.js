@@ -122,11 +122,14 @@ async function loadEntryCombinedCompilation(){
  try{
   const jobs=[];
   offices.forEach(office=>annexures.forEach(annexure=>jobs.push({office,annexure})));
-  const results=await Promise.all(jobs.map(async job=>{
+  const results=new Array(jobs.length);let cursor=0,firstError=null;
+  const worker=async()=>{while(true){const index=cursor++;if(index>=jobs.length)return;const job=jobs[index];try{
    const r=await post({action:'cpcSharedGetOwnSubmission',token,subOffice:job.office.name,annexure:job.annexure});
-   if(!r?.ok)throw new Error(job.office.name+' · Annexure '+job.annexure+': '+(r?.message||'Could not load saved data.'));
-   return {...job,submission:r.submission||null};
-  }));
+   if(!r?.ok)throw new Error(r?.message||'Could not load saved data.');
+   results[index]={...job,submission:r.submission||null};
+  }catch(e){firstError=firstError||new Error(job.office.name+' · Annexure '+job.annexure+': '+e.message);return;}}};
+  await Promise.all(Array.from({length:Math.min(4,jobs.length)},worker));
+  if(firstError)throw firstError;
   const total=results.reduce((n,x)=>n+(x.submission?.rows||[]).length,0);
   const sections=annexures.map(annexure=>{
    const schema=ctx.schemas[annexure],fields=schema?.fields||[];
