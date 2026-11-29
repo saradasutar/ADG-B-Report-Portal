@@ -220,10 +220,10 @@ function renderOfficialAnnexureTable(a,rows,fields){
   return '<div class="annexure-N-parts">'+blocks+'</div>';
  }
  if(a==='P'){
-  const pCols=[{key:'city5_position',label:'Karnataka — Bengaluru — Persons in Position (11)'},{key:'city5_hra',label:'Karnataka — Bengaluru — Persons Drawing HRA (12)'}];
+  const pCols=[{key:'city5_position',label:'Person in Position in Bengaluru (11)'},{key:'city5_hra',label:'No. of Person drawing HRA in Bengaluru (12)'}];
   const byLevel=new Map();
   rows.forEach(r=>{const level=String(r?.[levelKey]||r?.payLevel||'');if(!level)return;const obj=byLevel.get(level)||{};pCols.forEach(c=>{const v=r?.[c.key];if(v!==undefined&&v!==null&&String(v).trim()!=='')obj[c.key]=(Number(obj[c.key])||0)+(Number(v)||0);});byLevel.set(level,obj);});
-  const head='<tr><th>Pay Level</th>'+pCols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr>';
+  const head='<tr><th>HRA-X cities</th>'+pCols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr>';
   const body=levels.map(level=>{const row=byLevel.get(level)||{};return '<tr><th>'+esc(level)+'</th>'+pCols.map(c=>'<td>'+esc(row[c.key]===undefined?'':row[c.key])+'</td>').join('')+'</tr>';}).join('');
   return '<div class="table-wrap"><table class="official-annexure-table annexure-P"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
  }
@@ -389,9 +389,9 @@ const P_KARNATAKA_COLUMNS=[{key:'city5_position',label:'Karnataka — Bengaluru 
 function renderSharedPGrid(rows,locked){
  const levels=sharedNLevels(),map=new Map();
  (rows||[]).forEach(r=>{const level=String(r.payLevel||'');if(!level||!levels.includes(level))return;const current=map.get(level)||{};P_KARNATAKA_COLUMNS.forEach(c=>{const raw=String(r[c.key]??'').trim();if(raw!==''&&Number.isFinite(Number(raw))&&Number.isInteger(Number(raw))&&Number(raw)>=0)current[c.key]=(Number(current[c.key])||0)+Number(raw);});map.set(level,current);});
- const head='<tr><th>Pay Level</th>'+P_KARNATAKA_COLUMNS.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr>';
+ const head='<tr><th>HRA-X cities</th>'+P_KARNATAKA_COLUMNS.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr>';
  const body=levels.map(level=>{const row=map.get(level)||{};return '<tr data-p-level="'+esc(level)+'"><th>'+esc(level)+'</th>'+P_KARNATAKA_COLUMNS.map(c=>'<td><input class="p-matrix-input" type="number" min="0" step="1" inputmode="numeric" data-p-level="'+esc(level)+'" data-p-field="'+c.key+'" aria-label="'+esc(level+' '+c.label)+'" '+(locked?'disabled':'')+' value="'+(row[c.key]===undefined?'':esc(row[c.key]))+'" placeholder="—"></td></tr>';}).join('');
- return '<div class="notice info">Annexure P — Karnataka office extract. Only Bengaluru is applicable in this Karnataka-specific entry view. Official PDF columns 11 and 12 are retained; all other HRA-X cities are excluded from this office form.</div><div class="table-wrap p-matrix-wrap"><table class="official-annexure-table annexure-P"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+ return '<div class="notice info">Annexure P — Karnataka office extract. Only Bengaluru is applicable in this Karnataka-specific entry view. The official PDF headings and column numbers 11 and 12 are retained; all other HRA-X cities are excluded from this office form.</div><div class="table-wrap p-matrix-wrap"><table class="official-annexure-table annexure-P"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
 }
 function isAdgbBengaluruWorkspace(){
  // This shared-entry portal is issued only by the O/o ADG(B) administrator.
