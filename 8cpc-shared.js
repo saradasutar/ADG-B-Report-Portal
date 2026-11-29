@@ -185,7 +185,7 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const blocks=chunks.map((chunk,part)=>{
    const first=part===0?1:part===1?15:29,last=part===0?14:part===1?28:32,includeSerial=part===0;
    const th='<tr>'+(includeSerial?'<th>S. No. (1)</th>':'')+chunk.map(f=>'<th>'+esc(cpcOfficialLabel(a,f))+'</th>').join('')+'</tr>';
-   const tr=rows.map((row,index)=>'<tr>'+(includeSerial?'<td>'+(index+1)+'</td>':'')+chunk.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'—')+'</td>').join('')+'</tr>').join('');
+   const tr=rows.map((row,index)=>'<tr>'+(includeSerial?'<td>'+(index+1)+'</td>':'')+chunk.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'')+'</td>').join('')+'</tr>').join('');
    return '<div class="annexure-part '+(part?'official-page-break':'')+'"><h3>Annexure L ('+(part+1)+'/3) · Columns '+first+'–'+last+'</h3><div class="table-wrap"><table class="official-annexure-table annexure-L"><thead>'+th+'</thead><tbody>'+tr+'</tbody></table></div></div>';
   }).join('');
   return '<div class="annexure-L-parts">'+blocks+'</div>';
@@ -198,7 +198,7 @@ function renderOfficialAnnexureTable(a,rows,fields){
    const byLevel=new Map(rows.map(r=>[String(r?.[levelKey]||r?.payLevel||''),r]));
    const body=levels.map(level=>{
     const row=byLevel.get(level)||{};
-    return '<tr>'+(includeLevel?'<th>'+esc(level)+'</th>':'')+chunk.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'—')+'</td>').join('')+'</tr>';
+    return '<tr>'+(includeLevel?'<th>'+esc(level)+'</th>':'')+chunk.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'')+'</td>').join('')+'</tr>';
    }).join('');
    return '<div class="annexure-part '+(part?'official-page-break':'')+'"><h3>Annexure N ('+(part+1)+'/2)</h3><div class="table-wrap"><table class="official-annexure-table annexure-N"><thead>'+th+'</thead><tbody>'+body+'</tbody></table></div></div>';
   }).join('');
@@ -211,10 +211,10 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const byLevel=new Map(rows.map(r=>[String(r?.[levelKey]||r?.payLevel||''),r]));
   body=levels.map(level=>{
    const row=byLevel.get(level)||{};
-   return '<tr><th>'+esc(level)+'</th>'+cols.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'—')+'</td>').join('')+'</tr>';
+   return '<tr><th>'+esc(level)+'</th>'+cols.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'')+'</td>').join('')+'</tr>';
   }).join('');
  }else{
-  body=rows.map((row,index)=>'<tr><th>'+String(index+1)+'</th>'+cols.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'—')+'</td>').join('')+'</tr>').join('');
+  body=rows.map((row,index)=>'<tr><th>'+String(index+1)+'</th>'+cols.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'')+'</td>').join('')+'</tr>').join('');
  }
  return '<div class="table-wrap"><table class="official-annexure-table annexure-'+a+'"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
 }
