@@ -644,18 +644,26 @@ function buildAllAnnexuresExcelWorkbook(results){
  const files=[{name:'[Content_Types].xml',content:contentTypes},{name:'_rels/.rels',content:rootRels},{name:'xl/workbook.xml',content:workbookXml},{name:'xl/_rels/workbook.xml.rels',content:workbookRels},{name:'xl/styles.xml',content:styles},{name:'docProps/core.xml',content:core},{name:'docProps/app.xml',content:app},...workbookSheets.map((x,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml',content:x.xml}))];
  return xlsxZipStore(files);
 }
+async function fetchAllCpcCompilation(parentOfficeId,progress){
+ const ids=['L','N','O','P','Q','R'];
+ if(String(state.boot?.version||'')==='1.4.0-project-db'){
+  if(progress)progress('Retrieving all six saved annexures…');
+  const result=await post('cpcCompilationAll',{sessionToken:state.token,parentOfficeId});
+  const rows=result.annexures||[];
+  if(rows.length!==6||!ids.every(a=>rows.some(r=>r.annexure===a&&r.ok!==false)))throw new Error('Incomplete compilation response.');
+  return ids.map(a=>rows.find(r=>r.annexure===a));
+ }
+ const rows=[];
+ for(const a of ids){if(progress)progress('Retrieving Annexure '+a+' ('+(rows.length+1)+'/6)…');rows.push(await post('cpcCompilation',{sessionToken:state.token,annexure:a,parentOfficeId}));}
+ return rows;
+}
 async function exportAllAnnexuresExcel(){
  if(state.boot?.user?.role!=='ADMIN'){showMessage('This complete workbook export is available only to ADG(B) administrators.','error');return;}
  const btn=$('exportAllExcelBtn');if(!btn)return;
  const original=btn.textContent;btn.disabled=true;btn.textContent='Preparing Excel…';
  try{
-  const ids=['L','N','O','P','Q','R'],results=[];
-  for(let i=0;i<ids.length;i++){
-   btn.textContent='Loading '+ids[i]+' ('+(i+1)+'/6)…';
-   const response=await post('cpcCompilation',{sessionToken:state.token,annexure:ids[i],parentOfficeId:''});
-   if(!response||response.ok===false)throw new Error(response?.message||('Could not retrieve Annexure '+ids[i]+'.'));
-   results.push({annexure:ids[i],fields:response.fields||[],records:response.records||[]});
-  }
+  const all=await fetchAllCpcCompilation('',message=>{btn.textContent=message;});
+  const results=all.map(response=>({annexure:response.annexure,fields:response.fields||[],records:response.records||[]}));
   const bytes=buildAllAnnexuresExcelWorkbook(results);
   const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ADGB_8CPC_All_Six_Annexures_Consolidated.xlsx';
@@ -732,8 +740,10 @@ async function viewAllSixAnnexures(){
  w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>8th CPC — All six annexures</title></head><body style="font:16px Arial;padding:28px;color:#17365d">Preparing all six official annexures…</body></html>');w.document.close();
  const ids=['L','N','O','P','Q','R'],parts=[];const cssRef='@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{font:10px Arial;color:#18364d;margin:0}h1{font-size:19px}h2{font-size:15px;border-bottom:2px solid #234;padding-bottom:6px}.office-caption{margin:8px 0 14px;color:#456}.page{break-after:page;page-break-after:always;padding:0}.page:last-child{break-after:auto;page-break-after:auto}header{text-align:center;margin-bottom:7px;border-bottom:1px solid #333;padding-bottom:5px}header h1{font-size:12px;margin:3px}header h2{font-size:10px;margin:3px}.part{font-weight:bold;text-align:right;margin:3px}.matrix,.lmatrix{width:100%;border-collapse:collapse;table-layout:fixed}.matrix{font-size:6.5px}.lmatrix{font-size:7px}.matrix th,.matrix td,.lmatrix th,.lmatrix td{border:1px solid #8fa3b4;padding:4px 3px;text-align:center;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}.matrix thead th,.lmatrix th{background:#eaf1f6;font-weight:700}.sign{width:28%;margin:18px 0 0 auto;border-top:1px solid #111;text-align:center;padding-top:5px;font-size:8px}@media screen{body{background:#eaf0f5;padding:10px}.page{background:white;margin:14px auto;padding:8mm;max-width:1100px;box-shadow:0 2px 10px #0002}}@media print{body{padding:0}.page{margin:0;padding:0;box-shadow:none;break-after:page;page-break-after:always}.page:last-child{break-after:auto;page-break-after:auto}}';
  try{
-  for(const a of ids){
-   const d=await post('cpcCompilation',{sessionToken:state.token,annexure:a,parentOfficeId:selected==='ALL'?'':selected});
+  const all=await fetchAllCpcCompilation(selected==='ALL'?'':selected,message=>{if(!w.closed)w.document.body.textContent=message;});
+  if(w.closed)return;
+  for(const d of all){
+   const a=d.annexure;
    const unit=$('compilePrintSubOffice')?.value||'ALL';if(unit!=='ALL')d.records=(d.records||[]).filter(row=>String(row.subOffice||'')===unit);
    const fragment=printOfficialCpc({...d,annexure:a,parentOffice:officeInfo?.name||d.parentOffice||''},scope,true);
    if(fragment)parts.push(fragment.pages);
