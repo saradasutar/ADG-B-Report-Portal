@@ -133,3 +133,6 @@ assert.match(shared, /No \'\+\(verifiedOnly\?\'verified\':\'saved\'\)\+\' record
 
 assert.match(shared, /statusTag\(r\.status\|\|'LIVE'\)/, 'Central submissions dashboard must display the actual backend workflow status, not a hard-coded LIVE label.');
 assert.match(shared, /<th>Submitted At<\/th>/, 'Central submissions dashboard must show the formal submission timestamp.');
+
+assert.match(shared, /Previous parent-office review/, 'Sub-office entry must retain and display the previous parent-office review remark after return/edit/resubmission.');
+assert.match(shared, /Status: '\+esc\(status\)/, 'Sub-office annexure heading must show the actual workflow status.');
