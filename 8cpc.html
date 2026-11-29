@@ -571,7 +571,7 @@ function printOfficialCpc(data,scopeTitle,fragmentOnly){
    chunks.forEach((part,idx)=>{
     const first=idx===0?1:14+(idx-1)*14;
     const th='<tr><th>Location</th>'+part.map(l=>'<th>'+escv(l)+' ('+(allLocs.indexOf(l)+1)+')</th>').join('')+'</tr>';
-    const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??0)+'</td>').join('')+'</tr>').join('');
+    const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??'')+'</td>').join('')+'</tr>').join('');
     pages.push(makePage(table(th,tr,'qmatrix'),idx<12?'Annexure Q ('+(idx+1)+'/12)':'Annexure Q (cont.)'));
    });
   }pages[pages.length-1]=pages[pages.length-1].replace('</section>','<div class="sign"><b>Forwarded by</b><br><br>Name / Designation / Date</div></section>');
