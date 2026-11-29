@@ -5,6 +5,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const app = fs.readFileSync('adgb-8cpc-consolidated.js', 'utf8');
 const sharedHtml = fs.readFileSync('8cpc-shared.html', 'utf8');
 const shared = fs.readFileSync('8cpc-shared.js', 'utf8');
+const admin = fs.readFileSync('8cpc.html', 'utf8');
 
 function count(source, pattern) {
   return (source.match(pattern) || []).length;
@@ -38,10 +39,11 @@ assert.match(admin, /parentOfficeId:selectedOffice==='ALL'\?'':selectedOffice/, 
 assert.match(admin, /if\(state\.boot\?\.user\?\.role!=='ADMIN'\)/, 'All-office Excel export must be restricted to administrators.');
 assert.match(shared, /aria-required="true"/, 'Required fields must be exposed to assistive technology.');
 assert.match(sharedHtml, /\.shared-quality-status\.quality-review/, 'The shared-link quality state must be styled.');
+assert.match(sharedHtml, /\.entry-main-tab:last-child\.active[\\s\\S]*linear-gradient/, 'The Compilation tab must have a distinct high-visibility active colour.');
+assert.match(sharedHtml, /\.entry-main-tab:first-child[\\s\\S]*linear-gradient/, 'The Data Entry tab must have a distinct high-visibility colour.');
 assert.match(html, /adgb8cpc-signatures/, 'The print report must include verification/signature fields.');
 
 
-const admin = fs.readFileSync('8cpc.html', 'utf8');
 const adminScript = [...admin.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1]).filter(x => x.trim());
 assert(adminScript.length > 0, 'Administrator form script must be present.');
 for (const source of adminScript) new Function(source);
