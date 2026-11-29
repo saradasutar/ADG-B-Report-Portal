@@ -165,8 +165,9 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const allLocations=[...(locField?.options||[]).map(v=>String(v)),...rows.map(r=>String(r?.[locKey]||''))].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
   const adgbCityNames=['Bengaluru','Mysore','Hubli','Gubbi','Challakere','Kalaburgi','Gomti'];
   if(isAdgbBengaluruWorkspace())adgbCityNames.forEach(name=>{const patterns={bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i};if(!allLocations.some(v=>patterns[name.toLowerCase()]?.test(v)))allLocations.push(name);});
+  const adgbCityPatterns={bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i};
   const locations=isAdgbBengaluruWorkspace()
-   ?adgbCityNames.map(name=>allLocations.find(v=>isAdgbQLocation(v)&&({bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i}[name.toLowerCase()]||/$a/.test(v)))||name)
+   ?adgbCityNames.map(name=>allLocations.find(v=>isAdgbQLocation(v)&&adgbCityPatterns[name.toLowerCase()].test(v))||name)
    :allLocations;
   const chunks=[];if(locations.length){chunks.push(locations.slice(0,13));for(let i=13;i<locations.length;i+=14)chunks.push(locations.slice(i,i+14));}
   const blocks=chunks.map((part,idx)=>{
