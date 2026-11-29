@@ -371,6 +371,12 @@ function updateSharedQuality(a){
 async function saveSharedAnnexure(a,submit,silent=false){
  const sub=$('#subOffice').value;if(!sub)return;
  const w=sharedWorkspace[a]||{rows:[{}]},rows=collectSharedRecords(a);
+ if(!rows.some(row=>hasOfficialSharedData(row,a))){
+  const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
+  if(note){note.className='notice';note.textContent='Not saved yet · Enter at least one official field before saving this annexure.';}
+  if(!silent)say('No official data entered in Annexure '+a+'. Nothing was saved.','error');
+  return;
+ }
  if(sharedSaving[a]){sharedSaveAgain[a]={silent:silent};return;}
  sharedSaving[a]=true;
  const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
