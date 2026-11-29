@@ -56,11 +56,11 @@ const adminScript = [...admin.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
 assert(adminScript.length > 0, 'Administrator form script must be present.');
 for (const source of adminScript) new Function(source);
 assert.match(admin, /const chunks=\[fs\.slice\(0,9\),fs\.slice\(9,18\)\]/, 'Annexure N must print official 9 + 9 data-column pages.');
-assert.match(admin, /Annexure Q \(cont\.\)/, 'Annexure Q final continuation sheet must be labelled as a continuation, not 13/12.');
-assert.match(admin, /allLocs\.indexOf\(l\)\+1/, 'Annexure Q must preserve original PDF location column numbers.');
+assert(admin.includes('Annexure Q — Karnataka'), 'Authenticated print must use Karnataka-only Annexure Q.');
+assert(admin.includes('Karnataka Mysuru (44)') && admin.includes('Karnataka (Sum of Column (44) to (49)) (50)'), 'Official Karnataka column numbers must be retained.');
 assert.match(admin, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Annexure R must include the inclusive 30-years-or-more threshold.');
 assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
-assert.match(admin, /if\(a==='P'\)[\s\S]*\['city5_position','city5_hra'\]/, 'Annexure P must show only Karnataka HRA-X Bengaluru fields while retaining original saved-data keys.');
+assert(admin.includes("['payLevel','city5_position','city5_hra']"), 'Annexure P must retain the pay-level key and only Bengaluru count fields.');
 assert.match(admin, /Person in Position in Bengaluru \(11\)/, 'Annexure P must preserve official Bengaluru column 11.');
 assert.match(admin, /No\. of Person drawing HRA in Bengaluru \(12\)/, 'Annexure P must preserve official Bengaluru column 12.');
 assert.match(admin, /Karnataka-only view: Bengaluru is the Karnataka HRA-X city/, 'Annexure P must explain why non-Karnataka HRA-X cities are excluded.');
@@ -78,11 +78,11 @@ assert.match(admin, /function xlsxZipStore\(files\)/, 'The Excel export must pac
 assert.match(admin, /application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet/, 'The workbook must use the official XLSX MIME type.');
 assert.match(admin, /ADGB_8CPC_All_Six_Annexures_Consolidated\.xlsx/, 'The consolidated workbook must be downloaded with an .xlsx extension.');
 assert.doesNotMatch(admin, /ADGB_8CPC_All_Six_Annexures_Consolidated\.xls['"]/, 'The old XML Spreadsheet .xls export must not remain.');
-assert.match(admin, /function printCompilation\(\)\{\s*if\(!state\.compile\)return;/, 'Selected-annexure printing must allow a blank working copy.');
+assert.match(admin, /function printCompilation\(\)\{\s*if\(!state\.compile\|\|!state\.boot\?\.user\)return;/, 'Print requires authenticated state but permits empty records.');
 assert.doesNotMatch(admin, /function printCompilation\(\)\{if\(!state\.compile\|\|!state\.compile\.records\?\.length\)/, 'Printing must not be blocked when an annexure has no saved rows.');
 assert.match(admin, /Designation: <span class="designation-blank"><\/span>/, 'The printed designation field must remain blank for manual completion.');
 assert.match(shared, /Designation: <span class="designation-blank"><\/span>/, 'Shared office print copies must leave designation blank.');
-assert.match(admin, /else\{chunks\.push\(\[\]\);\}/, 'Annexure Q must still render a printable table when no location options or records are available.');
+assert(admin.includes("pages.push(makePage(table(th,tr,'matrix'),'Annexure Q — Karnataka'))"), 'Blank Karnataka Q must still render all pay-level rows.');
 
 // Execute the XLSX package builder with six synthetic annexures and inspect the ZIP entries.
 const vm = require('node:vm');
@@ -199,3 +199,14 @@ assert.match(shared, /let total=0,hasValue=false;const cells=Q_KARNATAKA_COLUMNS
 assert.match(shared, /hasValue\?total:''/, 'Annexure Q print total must appear only when at least one source city cell has a value.');
 assert.match(shared, /official-annexure-table\.annexure-Q th:not\(:first-child\).*width:12%/, 'Annexure Q print must allocate fixed widths to all six Karnataka city columns and total column.');
 assert.match(shared, /official-annexure-table\.annexure-P th:not\(:first-child\).*width:31%/, 'Annexure P print must allocate readable widths to the two Bengaluru HRA columns.');
+
+const printStart=admin.indexOf('function printOfficialCpc(');
+const printEnd=admin.indexOf('async function viewAllSixAnnexures()',printStart);
+const renderPrint=new Function('esc','OFFICIAL_COLUMN_NUMBERS','OFFICIAL_FIELD_LABELS',admin.slice(printStart,printEnd)+';return printOfficialCpc;')(v=>String(v??''),{},{});
+const qRows=[{payLevel:'Level 5',location:'Mysore',employeesDrawingHra:2},{payLevel:'Level 5',location:'Belagavi',employeesDrawingHra:0},{payLevel:'Level 5',location:'Other than these cities',employeesDrawingHra:3}];
+const qReport=renderPrint({annexure:'Q',fields:[],records:qRows},'ADG(B) consolidated',true).pages;
+assert(qReport.includes('<td>2</td><td></td><td></td><td></td><td>0</td><td>3</td><td>5</td>'),'Q total must preserve blank and explicit zero, and sum only official cells.');
+assert(!qReport.includes('Gomti'),'Obsolete city headers must not reappear.');
+const emptyQ=renderPrint({annexure:'Q',fields:[{key:'location'}],records:[]},'ADG(B) consolidated',true).pages;
+assert(emptyQ.includes('Level 18')&&emptyQ.includes('(50)'),'Blank Q report must retain full matrix.');
+assert(!emptyQ.includes('<td>0</td>'),'Blank Q report must not invent zero values.');
