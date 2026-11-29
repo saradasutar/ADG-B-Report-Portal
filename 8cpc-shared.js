@@ -115,55 +115,58 @@ function renderEntry(){
 async function loadEntryCombinedCompilation(){
  const host=$('#entryCompiledResult'),button=$('#entryViewCompiledBtn');
  if(!host||!button)return;
- const offices=ctx.offices||[],annexures=['L','N','O','P','Q','R'];
- if(!offices.length){host.innerHTML='<div class="notice error">No subordinate offices are configured for this parent office.</div>';return;}
- button.disabled=true;button.textContent='Compiling…';
- host.innerHTML='<div class="notice">Collecting the latest saved records from the main office / HQ and all subordinate offices. Please wait…</div>';
+ button.disabled=true;button.textContent='Loading…';
+ host.innerHTML='<div class="notice">Loading the complete master proforma and latest saved entries…</div>';
  try{
-  const jobs=[];
-  offices.forEach(office=>annexures.forEach(annexure=>jobs.push({office,annexure})));
-  const results=new Array(jobs.length);let cursor=0,firstError=null;
-  const worker=async()=>{while(true){const index=cursor++;if(index>=jobs.length)return;const job=jobs[index];try{
-   const r=await post({action:'cpcSharedGetOwnSubmission',token,subOffice:job.office.name,annexure:job.annexure});
-   if(!r?.ok)throw new Error(r?.message||'Could not load saved data.');
-   results[index]={...job,submission:r.submission||null};
-  }catch(e){firstError=firstError||new Error(job.office.name+' · Annexure '+job.annexure+': '+e.message);return;}}};
-  await Promise.all(Array.from({length:Math.min(4,jobs.length)},worker));
-  if(firstError)throw firstError;
-  const total=results.reduce((n,x)=>n+(x.submission?.rows||[]).length,0);
-  const sections=annexures.map(annexure=>{
-   const schema=ctx.schemas[annexure],fields=schema?.fields||[];
-   const officeRows=results.filter(x=>x.annexure===annexure);
-   const saved=officeRows.filter(x=>x.submission);
-   const recordCount=saved.reduce((n,x)=>n+(x.submission.rows||[]).length,0);
-   const head='<th>Main office / Sub-office</th>'+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
-   const body=saved.map(x=>(x.submission.rows||[]).map(row=>'<tr><td><strong>'+esc(x.office.name)+'</strong></td>'+fields.map(f=>'<td>'+esc(row[f.key]??'')+'</td>').join('')+'</tr>').join('')).join('');
-   const missing=officeRows.filter(x=>!x.submission).map(x=>x.office.name);
-   return '<details class="compiled-annexure" open><summary><strong>Annexure '+annexure+' — '+esc(schema?.title||'')+'</strong><span>'+recordCount+' saved record(s) · '+saved.length+'/'+offices.length+' offices</span></summary>'+
-    (recordCount?'<div class="table-wrap"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="notice">No saved records for this annexure yet.</div>')+
-    (missing.length?'<p class="small muted" style="padding:8px 12px">No submission yet: '+missing.map(esc).join(', ')+'</p>':'')+'</details>';
+  const r=await post({action:'cpcSharedParentWorkspaceCompilation',token});
+  if(!r?.ok)throw new Error(r?.message||'Could not load the parent-office compilation.');
+  const offices=r.offices||[],annexures=r.annexures||[],workspaces=r.workspaces||[];
+  if(!offices.length)throw new Error('No reporting units are configured for this parent office.');
+  const officeMap=new Map(offices.map(o=>[o.name,o]));
+  const total=workspaces.reduce((n,x)=>n+(x.rows||[]).length,0);
+  const sections=annexures.map(a=>{
+   const schema=ctx.schemas[a.id]||a,fields=schema.fields||[];
+   const blocks=workspaces.filter(x=>x.annexure===a.id).map(x=>{
+    let rows=x.rows&&x.rows.length?x.rows:[{}];
+    if(a.id==='N'&&(!x.rows||!x.rows.length)){
+     rows=sharedNLevels().map(payLevel=>({payLevel}));
+    }
+    const display=x.officeDisplayName||officeMap.get(x.office)?.displayName||x.office;
+    const head=fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
+    const body=rows.map(row=>'<tr>'+fields.map(f=>'<td>'+esc(row[f.key]??'')+'</td>').join('')+'</tr>').join('');
+    const status=x.hasSubmission?('Saved · '+esc(x.status||'LIVE')):'Not submitted';
+    return '<div class="compiled-office-block"><div class="compiled-office-heading"><strong>'+esc(display)+'</strong><span class="small muted">'+status+' · '+(x.rows||[]).length+' saved record(s)</span></div><div class="table-wrap"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div></div>';
+   }).join('');
+   const saved=workspaces.filter(x=>x.annexure===a.id&&x.hasSubmission).length;
+   return '<details class="compiled-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+saved+'/'+offices.length+' offices submitted</span></summary>'+blocks+'</details>';
   }).join('');
   const generated=new Date().toLocaleString('en-IN');
-  host.innerHTML='<div class="notice success">Complete office compilation · '+offices.length+' offices including HQ where configured · '+total+' saved record(s) across six annexures · Refreshed '+esc(generated)+'.</div><div class="compiled-all-actions"><button type="button" class="btn secondary" id="entryPrintCompiledBtn">Print / Save complete report as PDF</button></div>'+sections;
-  $('#entryPrintCompiledBtn').onclick=()=>printEntryCombinedCompilation(results,offices.length,total,generated);
+  const pending=workspaces.filter(x=>!x.hasSubmission).length;
+  host.innerHTML='<div class="notice success">Complete master compilation · '+offices.length+' reporting units · '+annexures.length+' annexures · '+pending+' pending office/annexure sections · refreshed '+esc(generated)+'. Blank proforma fields are retained for offices that have not submitted.</div><div class="compiled-all-actions"><button type="button" class="btn secondary" id="entryPrintCompiledBtn">Print / Save complete report as PDF</button></div>'+sections;
+  $('#entryPrintCompiledBtn').onclick=()=>printEntryCombinedCompilation(r,generated);
  }catch(e){
-  host.innerHTML='<div class="notice error">Compilation could not be completed. No partial report is shown. '+esc(e.message)+'</div>';
+  host.innerHTML='<div class="notice error">Compilation could not be completed. '+esc(e.message)+'</div>';
  }finally{
   button.disabled=false;button.textContent='View Compiled Data';
  }
 }
-function printEntryCombinedCompilation(results,officeCount,total,generated){
- const annexures=['L','N','O','P','Q','R'];
- const sections=annexures.map((annexure,index)=>{
-  const schema=ctx.schemas[annexure],fields=schema?.fields||[];
-  const rows=results.filter(x=>x.annexure===annexure&&x.submission).flatMap(x=>(x.submission.rows||[]).map(row=>({office:x.office.name,row})));
-  const head='<th>Main office / Sub-office</th>'+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
-  const body=rows.map(x=>'<tr><td>'+esc(x.office)+'</td>'+fields.map(f=>'<td>'+esc(x.row[f.key]??'')+'</td>').join('')+'</tr>').join('');
-  return '<section class="annexure '+(index?'page-break':'')+'"><h2>Annexure '+annexure+' — '+esc(schema?.title||'')+'</h2><p>'+rows.length+' saved record(s)</p>'+(rows.length?'<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>':'<p>No saved records.</p>')+'</section>';
+function printEntryCombinedCompilation(compilation,generated){
+ const annexures=compilation.annexures||[],workspaces=compilation.workspaces||[],offices=compilation.offices||[];
+ const sections=annexures.map((a,index)=>{
+  const fields=a.fields||[];
+  const blocks=workspaces.filter(x=>x.annexure===a.id).map(x=>{
+   let rows=x.rows&&x.rows.length?x.rows:[{}];
+   if(a.id==='N'&&(!x.rows||!x.rows.length))rows=sharedNLevels().map(payLevel=>({payLevel}));
+   const office=esc(x.officeDisplayName||x.office);
+   const head=fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
+   const body=rows.map(row=>'<tr>'+fields.map(f=>'<td>'+esc(row[f.key]??'')+'</td>').join('')+'</tr>').join('');
+   return '<h3>'+office+' — '+(x.hasSubmission?'Saved · '+esc(x.status||'LIVE'):'Not submitted')+'</h3><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
+  }).join('');
+  return '<section class="annexure '+(index?'page-break':'')+'"><h2>'+esc(a.title||('Annexure '+a.id))+'</h2>'+blocks+'</section>';
  }).join('');
  const w=window.open('','_blank');
  if(!w){say('Allow pop-ups to open the complete report print view.','error');return;}
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>8th CPC Office Compilation</title><style>body{font:10px Arial;color:#111;margin:16mm}h1{font-size:19px}h2{font-size:14px}.meta{margin-bottom:18px}table{border-collapse:collapse;width:100%}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #888;padding:4px;text-align:left;vertical-align:top;font-size:8px;overflow-wrap:anywhere}th{background:#e9eef2}.page-break{break-before:page;page-break-before:always}.sign{margin-top:40px;display:flex;justify-content:space-between}.sign div{width:30%;border-top:1px solid #333;padding-top:6px;text-align:center}</style></head><body><h1>8th Central Pay Commission — Office Compilation</h1><p class="meta">'+officeCount+' offices · '+total+' saved records · Generated '+esc(generated)+'</p>'+sections+'<div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div><p>Compiled from the latest saved entries. Verify the figures and obtain signatures before forwarding the official return.</p><script>window.onload=()=>window.print();<\\/script></body></html>');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>8th CPC Office Compilation</title><style>body{font:10px Arial;color:#111;margin:14mm}h1{font-size:19px}h2{font-size:15px;border-bottom:2px solid #234}h3{font-size:11px;margin:16px 0 5px}.meta{margin-bottom:18px}table{border-collapse:collapse;width:100%;table-layout:fixed;margin-bottom:12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #888;padding:4px;text-align:left;vertical-align:top;font-size:7px;overflow-wrap:anywhere}th{background:#e9eef2}.page-break{break-before:page;page-break-before:always}.sign{margin-top:40px;display:flex;justify-content:space-between}.sign div{width:30%;border-top:1px solid #333;padding-top:6px;text-align:center}</style></head><body><h1>8th Central Pay Commission — Complete Office Compilation</h1><p class="meta">'+offices.length+' reporting units · '+annexures.length+' annexures · Generated '+esc(generated)+' · Pending sections are shown as blank proformas.</p>'+sections+'<div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div><p>Compiled from the latest saved entries. Blank sections indicate that the concerned office has not submitted data.</p><script>window.onload=()=>window.print();<\\/script></body></html>');
  w.document.close();
 }
 function sharedNLevels(){return ['Level 1','Level 2','Level 3','Level 4','Level 5','Level 5A','Level 6','Level 7','Level 8','Level 9','Level 10','Level 10A','Level 10B','Level 11','Level 12','Level 12A','Level 12B','Level 13','Level 13A','Level 13B','Level 14','Level 15','Level 16','Level 17','Level 18'];}
