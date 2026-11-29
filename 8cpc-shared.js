@@ -101,8 +101,8 @@ function renderAllAnnexureCompilation(results,central,verifiedOnly){
  const summary=verifiedOnly?'Verified records only':'All saved records included';
  const cards=results.map(r=>{
   const fields=r.fields||[],rows=r.records||[];
-  const head=(central?'<th>Parent office</th>':'')+'<th>Sub-office / Unit</th>'+(verifiedOnly?'':'<th>Submission status</th>')+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
-  const body=rows.map(row=>'<tr>'+(central?'<td>'+esc(row.parentOffice||'')+'</td>':'')+'<td>'+esc(row.subOffice||'')+'</td>'+(verifiedOnly?'':'<td>'+statusTag(row.submissionStatus||'LIVE')+'</td>')+fields.map(f=>'<td>'+esc(row[f.key]??'')+'</td>').join('')+'</tr>').join('');
+  const head=(central?'<th>Parent office</th>':'')+'<th>Sub-office / Unit</th>'+(verifiedOnly?'':'<th>Submission status</th><th>Version</th><th>Submitted at</th><th>Latest review remark</th>')+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
+  const body=rows.map(row=>'<tr>'+(central?'<td>'+esc(row.parentOffice||'')+'</td>':'')+'<td>'+esc(row.subOffice||'')+'</td>'+(verifiedOnly?'':'<td>'+statusTag(row.submissionStatus||'LIVE')+'</td><td>'+esc(row.submissionVersion||'1')+'</td><td>'+esc(date(row.submittedAt))+'</td><td>'+esc(row.reviewRemark||'—')+'</td>')+fields.map(f=>'<td>'+esc(row[f.key]??'')+'</td>').join('')+'</tr>').join('');
   return '<details class="compiled-annexure" open><summary><strong>Annexure '+esc(r.annexure)+'</strong><span>'+rows.length+' record(s)</span></summary>'+(rows.length?'<div class="table-wrap"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="notice">No '+(verifiedOnly?'verified':'saved')+' records for Annexure '+esc(r.annexure)+'. Official table headings are retained in print.</div>')+'</details>';
  }).join('');
  const statusLine=verifiedOnly?'Verified records: '+total:'LIVE '+counts.LIVE+' · SUBMITTED '+counts.SUBMITTED+' · VERIFIED '+counts.VERIFIED+' · RETURNED '+counts.RETURNED;
@@ -142,8 +142,8 @@ function printAllAnnexures(central){
  const mode=verifiedOnly?'OFFICIAL VERIFIED COMPILATION':'MONITORING COMPILATION · ALL STATUSES';
  const sections=results.map((r,index)=>{
   const fields=r.fields||[],rows=r.records||[];
-  const head=(central?'<th>Parent Office</th>':'')+'<th>Sub-office / Unit</th>'+(verifiedOnly?'':'<th>Submission Status</th>')+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
-  const body=rows.map(row=>'<tr>'+(central?'<td>'+esc(row.parentOffice||'')+'</td>':'')+'<td>'+esc(row.subOffice||'')+'</td>'+(verifiedOnly?'':'<td>'+esc(row.submissionStatus||'LIVE')+'</td>')+fields.map(f=>'<td>'+esc(row[f.key]??'')+'</td>').join('')+'</tr>').join('');
+  const head=(central?'<th>Parent Office</th>':'')+'<th>Sub-office / Unit</th>'+(verifiedOnly?'':'<th>Submission Status</th><th>Version</th><th>Submitted At</th><th>Latest Review Remark</th>')+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
+  const body=rows.map(row=>'<tr>'+(central?'<td>'+esc(row.parentOffice||'')+'</td>':'')+'<td>'+esc(row.subOffice||'')+'</td>'+(verifiedOnly?'':'<td>'+esc(row.submissionStatus||'LIVE')+'</td><td>'+esc(row.submissionVersion||'1')+'</td><td>'+esc(date(row.submittedAt))+'</td><td>'+esc(row.reviewRemark||'—')+'</td>')+fields.map(f=>'<td>'+esc(row[f.key]??'')+'</td>').join('')+'</tr>').join('');
   return '<section class="annexure '+(index?'page-break':'')+'"><h2>Annexure '+esc(r.annexure)+' — '+esc(r.title||'')+'</h2><p>'+rows.length+' record(s) · '+(verifiedOnly?'Verified only':'All statuses')+'</p>'+(rows.length?'<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>':'<table><thead><tr>'+head+'</tr></thead><tbody></tbody></table><p class="empty">No '+(verifiedOnly?'verified':'saved')+' records for this annexure.</p>')+'</section>';
  }).join('');
  const w=window.open('','_blank');
