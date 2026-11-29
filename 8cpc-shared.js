@@ -172,7 +172,7 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const chunks=[];if(locations.length){chunks.push(locations.slice(0,13));for(let i=13;i<locations.length;i+=14)chunks.push(locations.slice(i,i+14));}
   const blocks=chunks.map((part,idx)=>{
    const first=allLocations.indexOf(part[0])+1,last=allLocations.indexOf(part[part.length-1])+1;
-   const head='<tr><th>Location</th>'+part.map((loc,i)=>'<th>'+esc(loc)+' ('+(i+1)+')</th>').join('')+'</tr>';
+   const head='<tr><th>Location</th>'+part.map(loc=>'<th>'+esc(loc)+' ('+(allLocations.indexOf(loc)+1)+')</th>').join('')+'</tr>';
    const body=levels.map(level=>{
     const matching=rows.filter(r=>String(r?.[levelKey]||r?.payLevel||'')===level);
     return '<tr><th>'+esc(level)+'</th>'+part.map(loc=>{
