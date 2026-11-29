@@ -39,8 +39,8 @@ assert.match(admin, /parentOfficeId:selectedOffice==='ALL'\?'':selectedOffice/, 
 assert.match(admin, /if\(state\.boot\?\.user\?\.role!=='ADMIN'\)/, 'All-office Excel export must be restricted to administrators.');
 assert.match(shared, /aria-required="true"/, 'Required fields must be exposed to assistive technology.');
 assert.match(sharedHtml, /\.shared-quality-status\.quality-review/, 'The shared-link quality state must be styled.');
-assert.match(sharedHtml, /\.entry-main-tab:last-child\.active[\\s\\S]*linear-gradient/, 'The Compilation tab must have a distinct high-visibility active colour.');
-assert.match(sharedHtml, /\.entry-main-tab:first-child[\\s\\S]*linear-gradient/, 'The Data Entry tab must have a distinct high-visibility colour.');
+assert.match(sharedHtml, /\.entry-main-tab\\[data-entry-tab="compilation"\\]\\.active[\\s\\S]*linear-gradient/, 'The Compilation tab must have a distinct high-visibility active colour.');
+assert.match(sharedHtml, /\.entry-main-tab\\[data-entry-tab="data"\\][\\s\\S]*linear-gradient/, 'The Data Entry tab must have a distinct high-visibility colour.');
 assert.match(html, /adgb8cpc-signatures/, 'The print report must include verification/signature fields.');
 
 
