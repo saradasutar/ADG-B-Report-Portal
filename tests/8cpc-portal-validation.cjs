@@ -175,3 +175,8 @@ assert(shared.includes("<th colspan=\"7\">Karnataka</th>"), 'Annexure Q must sho
 assert(shared.includes("name:'(Sum of Column (44) to (49)) (50)'"), 'Annexure Q column 50 heading must match the PDF wording exactly.');
 assert(shared.includes("function renderSharedQPrintTable(rows)"), 'Annexure Q print output must preserve the Karnataka grouped heading and columns 44–50.');
 assert(shared.includes("a==='Q'?renderSharedQPrintTable(rows):renderOfficialAnnexureTable(a,rows,fields)"), 'Annexure Q print must use its PDF-aligned table.');
+
+assert.match(shared, /function renderSharedPPrintTable\(rows\)/, 'Annexure P print must use the Karnataka Bengaluru-only PDF columns.');
+assert.match(shared, /a==='P'\?renderSharedPPrintTable\(collectSharedRecords\('P'\)\)/, 'Annexure P print must not fall back to the national HRA-X city schema.');
+assert.match(shared, /\(Sum of Column \(44\) to \(49\)\) \(50\)/, 'Annexure Q must print the official serial 50 total heading verbatim.');
+assert.match(shared, /<th colspan="7">Karnataka<\/th>/, 'Annexure Q must retain the Karnataka group heading spanning columns 44–50.');
