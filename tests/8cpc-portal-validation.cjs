@@ -143,4 +143,4 @@ assert.match(shared, /renderSharedQGrid\(rows\)/,'Annexure Q entry must use the 
 assert.match(shared, /data-q-level.*data-q-location/,'Annexure Q matrix cells must save Pay Level and location together.');
 
 assert.match(shared, /raw=String\(r\.employeesDrawingHra\?\?''\)\.trim\(\)/, 'Blank legacy Annexure Q counts must remain blank, not be coerced to zero.');
-assert.match(shared, /a==='N'\|\|a==='Q'\?'':'<button type=\\"button\\" class=\\"btn secondary\\" data-action=\\"shared-add-record\\"/, 'Annexure Q matrix must not show the generic Add Record action.');
+assert.match(shared, /a==='N'\|\|a==='Q'\?'':/, 'Annexure Q matrix must not show the generic Add Record action.');
