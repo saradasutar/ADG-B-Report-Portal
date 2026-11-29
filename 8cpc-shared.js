@@ -177,13 +177,12 @@ function renderOfficialAnnexureTable(a,rows,fields){
  if(a==='N')firstHead='Risk and Hardship Allowance Level';
  const dataCols=a==='N'?cols.filter(f=>f.key!==levelKey):cols;
  if(a==='L'){
-  const chunkSize=Math.ceil(dataCols.length/3)||1,chunks=[];
-  for(let i=0;i<dataCols.length;i+=chunkSize)chunks.push(dataCols.slice(i,i+chunkSize));
+  const chunks=[dataCols.slice(0,13),dataCols.slice(13,27),dataCols.slice(27,31)];
   const blocks=chunks.map((chunk,part)=>{
-   const first=part*chunkSize+1,last=first+chunk.length-1;
-   const th='<tr><th>S. No. (1)</th>'+chunk.map(f=>'<th>'+esc(cpcOfficialLabel(a,f))+'</th>').join('')+'</tr>';
-   const tr=rows.map((row,index)=>'<tr><td>'+(index+1)+'</td>'+chunk.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'—')+'</td>').join('')+'</tr>').join('');
-   return '<div class="annexure-part"><h3>Annexure L — Part '+(part+1)+' of '+chunks.length+' · Fields '+first+'–'+last+'</h3><div class="table-wrap"><table class="official-annexure-table annexure-L"><thead>'+th+'</thead><tbody>'+tr+'</tbody></table></div></div>';
+   const first=part===0?1:part===1?15:29,last=part===0?14:part===1?28:32,includeSerial=part===0;
+   const th='<tr>'+(includeSerial?'<th>S. No. (1)</th>':'')+chunk.map(f=>'<th>'+esc(cpcOfficialLabel(a,f))+'</th>').join('')+'</tr>';
+   const tr=rows.map((row,index)=>'<tr>'+(includeSerial?'<td>'+(index+1)+'</td>':'')+chunk.map(f=>'<td>'+esc(row&&row[f.key]!==undefined&&row[f.key]!==null&&String(row[f.key])!==''?row[f.key]:'—')+'</td>').join('')+'</tr>').join('');
+   return '<div class="annexure-part"><h3>Annexure L — Part '+(part+1)+' of 3 · Columns '+first+'–'+last+'</h3><div class="table-wrap"><table class="official-annexure-table annexure-L"><thead>'+th+'</thead><tbody>'+tr+'</tbody></table></div></div>';
   }).join('');
   return '<div class="annexure-L-parts">'+blocks+'</div>';
  }
@@ -360,7 +359,7 @@ function officialQLocationOptions(field){
 }
 function renderSharedRecordCard(a,record,index,schema,locked){
  const groups={};schema.fields.filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key)).forEach(f=>(groups[f.group||'Details']??=[]).push(f));
- let html='<article class="record-card" data-record="'+index+'" data-annexure="'+a+'"><div class="record-title"><strong>Record '+(index+1)+'</strong>'+(locked?'':'<button type="button" class="btn danger" data-action="shared-remove-record" data-annexure="'+a+'" data-index="'+index+'">Remove</button>')+'</div><div class="groups">';
+ let html='<article class="record-card" data-record="'+index+'" data-annexure="'+a+'"><div class="record-title"><strong>Record '+(index+1)+'</strong>'+(locked?'':'<button type="button" class="btn danger" data-action="shared-remove-record" data-annexure="'+a+'" data-index="'+index+'">Remove</button>')+'</div>'+(a==='L'?'<div class="shared-record-serial"><label>S. No. (1)</label><strong>'+(index+1)+'</strong></div>':'')+'<div class="groups">';
  Object.entries(groups).forEach(([group,fields])=>{
   html+='<details open><summary>'+esc(group)+'</summary><div class="fields">';
   fields.forEach(f=>{
@@ -378,7 +377,7 @@ function renderSharedAnnexure(a){
  const w=sharedWorkspace[a]||{rows:[{}],submission:null,error:''},schema=ctx.schemas[a];let rows=w.rows&&w.rows.length?w.rows:[{}];if(a==='N'){const ng=renderSharedNGrid(rows,false);rows=ng.rows;w.rows=rows;}
  const locked=false;
  const status=w.submission?w.submission.status:'NOT SAVED';
- const heading=schema.title||('Annexure '+a),officialFieldCount=getOfficialSharedFields(schema.fields||[]).length;
+ const heading=schema.title||('Annexure '+a),officialFieldCount=getOfficialSharedFields(schema.fields||[]).length+(a==='L'?1:0);
  let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+officialFieldCount+' official fields · '+rows.length+' record(s) · Status: '+esc(w.submission?'LIVE · auto-saved':status)+'</p></div><span class="workspace-secure-pill">'+'Automatic saving'+'</span></div>';
  if(w.error)html+='<div class="notice error">'+esc(w.error)+'</div>';
  html+='<div class="shared-status-stack"><div class="notice shared-autosave-status" data-autosave-status><strong>Auto-save</strong><span>Changes are saved automatically after you pause typing.</span></div>';
