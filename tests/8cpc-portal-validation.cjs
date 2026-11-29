@@ -45,6 +45,9 @@ assert.match(admin, /HRA-X cities/, 'Annexure P must retain the official first-c
 assert.doesNotMatch(admin, /<th>No\. of '\+escv\(f\.label\)/, 'Annexure O must not duplicate the No. of prefix.');
 assert.match(shared, /const chunks=\[cols\.slice\(0,9\),cols\.slice\(9,18\)\]/, 'Shared Annexure N must follow the official 9 + 9 data-column pages.');
 assert.match(shared, /allLocations\.indexOf\(loc\)\+1/, 'Shared Annexure Q must preserve original PDF location column numbers.');
+assert.match(shared, /adgbCityPatterns\[name\.toLowerCase\(\)\]\?\.test\(v\)/, 'Annexure Q city matching must safely handle an unrecognised city-pattern key.');
+assert.match(shared, /mangalore:\/mangalore\|mangaluru\/i/, 'Annexure Q must recognise Mangalore and Mangaluru.');
+assert.match(shared, /kalaburgi:\/kalaburgi\|kalaburagi\|gulbarga\/i/, 'Annexure Q must recognise Kalaburgi variants.');
 assert.match(shared, /Annexure Q \(cont\.\)/, 'Shared Annexure Q must retain the continuation sheet.');
 assert.match(shared, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Shared Annexure R must use the official inclusive 30-years-or-more threshold.');
 
