@@ -25,6 +25,52 @@ function getStoredLinkToken(id){try{return localStorage.getItem('adgb8cpcLink_'+
 function renderAdmin(){const parents=ctx.parents||[];const cards=parents.map(p=>{const rows=links.filter(l=>l.parentOfficeId===p.id);return `<article class="office-card"><div class="office-head"><h3>${esc(p.name)}</h3><span class="office-id">${esc(p.id)}</span></div><div class="actions"><button class="btn" data-action="create-entry" data-office="${esc(p.id)}">Generate Entry Link</button><button class="btn teal" data-action="create-manage" data-office="${esc(p.id)}">Generate Management Link</button></div><div style="margin-top:12px">${rows.map(l=>`<div class="link-row"><div><strong>${esc(l.type==='ENTRY'?'Entry':'Management')} link</strong><div class="small muted">${date(l.createdAt)} · Expires ${date(l.expiresAt)}</div></div><div class="right">${statusTag(l.status)}${l.status==='ACTIVE'&&getStoredLinkToken(l.linkId)?`<button class="btn secondary" data-action="copy-existing" data-link="${esc(l.linkId)}">Copy Link</button>`:''}${l.status==='ACTIVE'?`<button class="btn danger" data-action="revoke" data-link="${esc(l.linkId)}">Revoke</button>`:''}</div></div>`).join('')||'<p class="small muted">No links generated yet.</p>'}</div></article>`;}).join('');
 setApp(`<div class="intro"><div><h2>ADG(B) Administrator · Shared Link Control</h2><p>Generate one entry link and one management link for each parent office. New links automatically revoke the previous active link of the same type.</p></div><div class="right">${btn('Refresh','refresh','secondary')}</div></div><div class="grid">${cards}</div><section class="panel"><div class="toolbar"><div><h3>Live submissions · All Offices</h3><p class="small muted">All saved data from all six parent-office groups is visible here automatically.</p></div><div class="right">${btn('Refresh','refresh','secondary')}</div></div><div id="centralTable"></div></section><section class="panel"><div class="toolbar"><div><h3>Main-office compilation · ADG(B) view</h3><p class="small muted">Select any of the six parent offices to inspect its own saved sub-office data, separately from the all-office regional compilation.</p></div></div><div class="form-toolbar"><div class="field"><label>Main office</label><select id="adminParentOffice">${parents.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label>Annexure</label><select id="adminParentAnnexure">${annexureOptions()}</select></div><button class="btn teal" data-action="admin-parent-compile">View main-office compilation</button><button class="btn secondary" data-action="admin-parent-print">Print selected annexure</button><button class="btn teal" data-action="admin-parent-all-view">View all 6 annexures</button><button class="btn secondary" data-action="admin-parent-all-print">Print all 6 annexures</button></div><div id="adminParentResult"><div class="notice">Select a main office and annexure, then click View main-office compilation.</div></div><div id="adminParentAllResult" class="compiled-all-result"><div class="notice">Use View all 6 annexures to load the complete main-office return.</div></div></section><section class="panel"><div class="toolbar"><div><h3>Combined signed-copy tracking</h3><p class="small muted">Parent-office dispatch confirmations for the signed consolidated return.</p></div></div><div id="signedCopyTable"></div></section><section class="panel"><div class="toolbar"><div><h3>Live central compilation</h3><p class="small muted">Live compilation of all saved records across all six office groups. Print or save the official return as PDF.</p></div><div class="form-toolbar"><div class="field"><label>Annexure</label><select id="centralAnnexure">${annexureOptions()}</select></div>${btn('Print selected annexure','central-compile','teal')}${btn('View complete report','central-all-view','teal')}${btn('Print all 6 annexures','central-all-print','secondary')}</div></div><div id="centralResult"></div><div id="centralAllResult" class="compiled-all-result"><div class="notice">Use View complete report to load all six annexures together.</div></div></section><p class="footer-note">Shared links are bearer credentials. Distribute only to authorised staff. Active links created in this browser can be copied again from their office card. Link tokens are retained locally in this administrator browser, not in the shared database. Validity is 1–90 days; revocation blocks further access.</p>`);renderCentralTable();renderSignedCopyTable();loadLivePreview(true);$('#centralAnnexure').onchange=()=>loadLivePreview(true);}
 let adminParentCompilation=null;
+
+const CPC_OFFICIAL_FIELD_LABELS={
+ L:{
+ cadreName:'Cadre Name (2)',postName:'Name of the Post (3)',postPertains:'Post pertains to (Ministry/Department, Subordinate/Attached Office, Both) (4)',
+ rrName:'Recruitment Rule (RR) name (5)',rrYear:'RR Year (6)',classification:'Classification of the Post (Group A/Group B-Gazetted/Group B-Non Gazetted/Group C) (7)',
+ payLevel:'Pay Level (8)',sanctionedStrength:'Sanctioned Strength (9)',inPosition:'Number in Position as on 01.01.2026 (10)',
+ vacantOver5Years:'Number of Post lying vacant for more than 5 year (11)',education:'Educational Qualification as per RR (12)',
+ experience:'Mandatory Experience as per RR (13)',directRecruitment:'Direct Recruitment (%) (14)',
+ seniorityPromotion:'Seniority Cum Fitness/Promotion (%) (15)',departmentalExam:'Departmental Exam (%) (16)',deputation:'Deputation (%) (17)',
+ othersRecruitment:'Others, If any specify (%) (18)',feederPost:'Feeder Post Name (19)',feederPayLevel:'Feeder Pay Level (20)',
+ feederResidency:'Feeder Post Residency Period (in years) (21)',feederSanctioned:'Feeder Post Sanctioned Strength (22)',
+ promotionalPost:'Promotional Post Name (23)',promotionalPayLevel:'Promotional Pay Level (24)',
+ presentResidency:'Residency Period in present Post (in years) (25)',presentSanctioned:'Sanctioned Strength present post (26)',
+ latestCadreReview:'Year of Latest Cadre Review (27)',review2020_25:'During 2020-25 (Yes/No) (28)',
+ review2015_20:'During 2015-20 (Yes/No) (29)',review2010_15:'During 2010-15 (Yes/No) (30)',
+ review2005_10:'During 2005-10 (Yes/No) (31)',
+ previousReviewYear:'If no, indicate the last Cadre review year immediately preceding the Latest Cadre Review Year (32)'
+ },
+ O:{y2026:'No. of OPS employees retiring in 2026 (1)',y2027:'No. of OPS employees retiring in 2027 (2)',y2028:'No. of OPS employees retiring in 2028 (3)',y2029:'No. of OPS employees retiring in 2029 (4)',y2030:'No. of OPS employees retiring in 2030 (5)',y2031:'No. of OPS employees retiring in 2031 (6)',y2032:'No. of OPS employees retiring in 2032 (7)',y2033:'No. of OPS employees retiring in 2033 (8)',y2034:'No. of OPS employees retiring in 2034 (9)',y2035:'No. of OPS employees retiring in 2035 (10)',y2036:'No. of OPS employees retiring in 2036 (11)'},
+ P:{
+ city0_position:'Person in Position in Delhi (1)',city0_hra:'No. of Person drawing HRA in Delhi (2)',
+ city1_position:'Person in Position in Greater Mumbai (3)',city1_hra:'No. of Person drawing HRA in Greater Mumbai (4)',
+ city2_position:'Person in Position in Kolkata (5)',city2_hra:'No. of Person drawing HRA in Kolkata (6)',
+ city3_position:'Person in Position in Hyderabad (7)',city3_hra:'No. of Person drawing HRA in Hyderabad (8)',
+ city4_position:'Person in Position in Ahmedabad (9)',city4_hra:'No. of Person drawing HRA in Ahmedabad (10)',
+ city5_position:'Person in Position in Bengaluru (11)',city5_hra:'No. of Person drawing HRA in Bengaluru (12)',
+ city6_position:'Person in Position in Pune (13)',city6_hra:'No. of Person drawing HRA in Pune (14)',
+ city7_position:'Person in Position in Chennai (15)',city7_hra:'No. of Person drawing HRA in Chennai (16)'
+ },
+ R:{
+ personsInPosition:'Persons-in-position (1)',
+ under10:'No. of employees with less than 10 years qualifying service (2)',
+ under10RegularPromotion:'No. of employees with less than 10 years service with at least one regular promotion (3)',
+ '10to20':'No. of employees with 10–20 years qualifying service (4)',
+ '10to20Macp1':'No. of employees with 10–20 years service who have received 1st MACP (5)',
+ '10to20Macp2':'No. of employees with 10–20 years service who have received 2nd MACP (6)',
+ '10to20Macp3':'No. of employees with 10–20 years service who have received 3rd MACP (7)',
+ '20to30':'No. of employees with 20–30 years qualifying service (8)',
+ '20to30Macp1':'No. of employees with 20–30 years service who have received 1st MACP (9)',
+ '20to30Macp2':'No. of employees with 20–30 years service who have received 2nd MACP (10)',
+ over30:'No. of employees with more than 30 years qualifying service (11)',
+ over30Macp3:'No. of employees with more than 30 years service who have received 3rd MACP (12)'
+ }
+};
+function cpcOfficialLabel(a,f){return (CPC_OFFICIAL_FIELD_LABELS[a]||{})[f.key]||f.label;}
+
 const ALL_ANNEXURES=['L','N','O','P','Q','R'];
 let centralAllCompilation=null, adminParentAllCompilation=null;
 async function loadAdminParentCompilation(){
@@ -224,7 +270,7 @@ function renderSharedRecordCard(a,record,index,schema,locked){
    let control='';
    if(type==='select'){const opts=(f.options||[]).slice();if(val&&!opts.includes(String(val)))opts.unshift(String(val));control='<select data-key="'+esc(f.key)+'" '+requiredAttr+' '+(locked?'disabled':'')+'><option value="">Select</option>'+opts.map(v=>'<option value="'+esc(v)+'" '+(String(val)===String(v)?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';}
    else control='<input data-key="'+esc(f.key)+'" '+requiredAttr+' type="'+type+'" '+(type==='number'?'min="0" step="any"':'')+' '+(locked?'disabled':'')+' value="'+esc(val)+'" placeholder="'+(type==='number'?'Enter 0 if nil':'Enter '+esc(f.label))+'">';
-   html+='<div class="field shared-input-field '+(f.required?'is-required':'is-optional')+'"><label>'+esc(f.label)+(f.required?' *':'')+'</label>'+control+'</div>';
+   html+='<div class="field shared-input-field '+(f.required?'is-required':'is-optional')+'"><label>'+esc(cpcOfficialLabel(a,f))+(f.required?' *':'')+'</label>'+control+'</div>';
   });
   html+='</div></details>';
  });
