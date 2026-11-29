@@ -341,7 +341,7 @@ const ANNEXURE_SOURCE_NOTES={
  Q:"The official Annexure Q is a 12-page location-wise matrix. Enter one row for each Pay Level and each location/city shown in the official proforma; use the official city/location spelling and enter the employee count for that location.",
  R:"This grid follows the 12 numbered columns in the official Annexure R table (PDF page 22). The 20–30 year group has 1st and 2nd MACP columns; the >30 year group has the qualifying-service count and 3rd MACP count."
 };;
-function applyOfficialColumnNumbers(){if(!state.boot?.schemas)return;Object.keys(state.boot.schemas).forEach(a=>{state.boot.schemas[a].fields=state.boot.schemas[a].fields.filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key));state.boot.schemas[a].fields.forEach(f=>{const n=(OFFICIAL_COLUMN_NUMBERS[a]||{})[f.key];f.displayLabel=n?( /\(\d+\)$/.test(f.label)?f.label:f.label+' ('+n+')' ):f.label;});});}
+function applyOfficialColumnNumbers(){if(!state.boot?.schemas)return;Object.keys(state.boot.schemas).forEach(a=>{state.boot.schemas[a].fields=state.boot.schemas[a].fields.filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key));state.boot.schemas[a].fields.forEach(f=>{const n=(OFFICIAL_COLUMN_NUMBERS[a]||{})[f.key];const base=String(f.label||'').replace(/\s*\(\d+\)\s*$/,'').trim();if(n)f.label=base+' ('+n+')';f.displayLabel=f.label;});});}
 function displayLabel(f){return f.displayLabel||f.label;}
 
 function nonce(){return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');}
