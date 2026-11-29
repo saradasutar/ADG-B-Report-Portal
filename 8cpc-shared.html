@@ -647,6 +647,20 @@ main{margin:12px auto;padding:0 16px 26px}
 .entry-main-tab[data-entry-tab="compilation"].active{background:linear-gradient(115deg,#a96808,#dfa52b);border-color:#a96808;color:#fff;box-shadow:0 4px 12px #a9680830}
 .entry-main-tab:focus-visible{outline:3px solid #f0bd54;outline-offset:2px}
 
+
+/* Annexure Q — compact single-screen Karnataka matrix */
+.q-matrix-wrap{width:100%;max-width:100%;overflow-x:hidden;overflow-y:visible}
+.q-matrix-wrap table.annexure-Q{width:100%!important;min-width:0!important;max-width:100%;table-layout:fixed;border-collapse:collapse}
+.q-matrix-wrap .q-col-level{width:8%}
+.q-matrix-wrap .q-col-city{width:11%}
+.q-matrix-wrap .q-col-total{width:26%}
+.q-matrix-wrap .annexure-Q th,.q-matrix-wrap .annexure-Q td{padding:6px 5px;font-size:clamp(9px,.62vw,11px);overflow-wrap:anywhere;word-break:normal;vertical-align:middle}
+.q-matrix-wrap .annexure-Q thead th{text-transform:none;letter-spacing:0;font-size:clamp(9px,.62vw,11px);line-height:1.25;text-align:center;white-space:normal}
+.q-matrix-wrap .annexure-Q tbody th{text-align:center;white-space:nowrap}
+.q-matrix-wrap .q-matrix-input{display:block;width:100%;min-width:0;max-width:100%;height:38px;padding:5px 7px;border:1px solid #b8c9d8;border-radius:7px;text-align:center;font-size:13px;box-sizing:border-box}
+.q-matrix-wrap .q-total-cell{background:#edf7f4;color:#086b53;text-align:center;font-weight:900;font-size:13px;white-space:nowrap}
+.q-matrix-wrap .q-total-cell span{display:inline-block;min-width:24px;padding:5px 8px;border-radius:6px;background:#d9f0e8}
+@media(max-width:900px){.q-matrix-wrap{overflow-x:auto}.q-matrix-wrap table.annexure-Q{min-width:1050px!important}}
 </style>
 </head>
 <body>
@@ -655,5 +669,5 @@ main{margin:12px auto;padding:0 16px 26px}
   <section id="status" class="notice">Loading secure collection workspace…</section>
   <section id="app" class="hidden"></section>
 </main>
-<script src="8cpc-shared.js?v=17.16.26-pq-print-pdf"></script>
+<script src="8cpc-shared.js?v=17.16.27-q-fit-one-page"></script>
 </body></html>
