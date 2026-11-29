@@ -29,6 +29,11 @@ assert.match(app, /function exportFieldGuide/, 'Official field-guide export must
 assert.match(app, /function printReport/, 'Complete PDF print action must be present.');
 assert.match(app, /if\(\/\^\[\\u0000-\\u0020\]\*\[=\+\\-@\]\/\.test\(s\)\)/, 'CSV formula protection must be present.');
 assert.match(shared, /function updateSharedQuality/, 'The shared entry link must show live completeness feedback.');
+assert.match(shared, /action:submit\?'cpcSharedSubmit':'cpcSharedSaveDraft'/, 'Shared entry must support formal submission separately from autosave.');
+assert.match(shared, /data-action=\"shared-submit\"/, 'Each shared annexure must provide an explicit Submit for review action.');
+assert.match(shared, /if\(submit&&sharedSaveTimers\[a\]\)\{clearTimeout\(sharedSaveTimers\[a\]\);delete sharedSaveTimers\[a\];\}/, 'Formal submission must cancel a pending autosave timer before sending the submission.');
+assert.match(shared, /sharedSaveAgain\[a\]=\{silent:silent,submit:submit,allowEmpty:allowEmpty\}/, 'A submission queued behind an in-flight save must retain its submit intent.');
+assert.match(shared, /saveSharedAnnexure\(a,!!again\.submit,!!again\.silent,!!again\.allowEmpty\)/, 'Queued saves must replay with their original action and flags.');
 assert.match(shared, /function getOfficialSharedFields\(fields,annexureId\)[\s\S]*annexureId==='P'\?visible\.filter\(f=>\['city5_position','city5_hra'\]/, 'Shared entry, print and compilation must show only Bengaluru HRA-X fields for Karnataka.');
 assert.match(shared, /Person in Position in Bengaluru \(11\)/, 'Shared Annexure P must retain official Bengaluru column 11.');
 assert.match(shared, /No\. of Person drawing HRA in Bengaluru \(12\)/, 'Shared Annexure P must retain official Bengaluru column 12.');
@@ -54,7 +59,7 @@ assert.match(admin, /const chunks=\[fs\.slice\(0,9\),fs\.slice\(9,18\)\]/, 'Anne
 assert.match(admin, /Annexure Q \(cont\.\)/, 'Annexure Q final continuation sheet must be labelled as a continuation, not 13/12.');
 assert.match(admin, /allLocs\.indexOf\(l\)\+1/, 'Annexure Q must preserve original PDF location column numbers.');
 assert.match(admin, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Annexure R must include the inclusive 30-years-or-more threshold.');
-assert.match(admin, /HRA-X cities/, 'Annexure P must retain the official first-column heading.');
+assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
 assert.match(admin, /if\(a==='P'\)[\s\S]*\['city5_position','city5_hra'\]/, 'Annexure P must show only Karnataka HRA-X Bengaluru fields while retaining original saved-data keys.');
 assert.match(admin, /Person in Position in Bengaluru \(11\)/, 'Annexure P must preserve official Bengaluru column 11.');
 assert.match(admin, /No\. of Person drawing HRA in Bengaluru \(12\)/, 'Annexure P must preserve official Bengaluru column 12.');
@@ -118,3 +123,51 @@ assert.match(zipEntries.get('xl/workbook.xml'), /Annexure L[\s\S]*Annexure R/, '
 assert.match(zipEntries.get('xl/worksheets/sheet1.xml'), /Parent Office/, 'XLSX worksheets must preserve office grouping columns.');
 
 console.log('8th CPC portal validation passed: placement, six-annexure integration, session handling, form-style compilation, quality checks, exports, print layout and shared-entry validation.');
+
+assert.match(shared, /Official: verified only/, 'Administrator must have a separate official verified-only compilation action.');
+assert.match(shared, /Monitoring: all statuses/, 'Administrator must retain an all-status monitoring compilation action.');
+assert.match(shared, /verifiedOnly\}/, 'Compilation requests must pass the explicit verified-only filter to the backend.');
+assert.match(shared, /submissionStatus\|\|'LIVE'/, 'Monitoring compilation must expose each submission status.');
+assert.match(shared, /OFFICIAL VERIFIED COMPILATION/, 'Verified-only reports must be explicitly labelled as official verified compilation.');
+assert.match(shared, /No \'\+\(verifiedOnly\?\'verified\':\'saved\'\)\+\' records/, 'Empty annexures must retain printable headings in verified-only mode.');
+
+assert.match(shared, /statusTag\(r\.status\|\|'LIVE'\)/, 'Central submissions dashboard must display the actual backend workflow status, not a hard-coded LIVE label.');
+assert.match(shared, /<th>Submitted At<\/th>/, 'Central submissions dashboard must show the formal submission timestamp.');
+
+assert.match(shared, /Previous parent-office review/, 'Sub-office entry must retain and display the previous parent-office review remark after return/edit/resubmission.');
+assert.match(shared, /Status: '\+esc\(status\)/, 'Sub-office annexure heading must show the actual workflow status.');
+
+assert(shared.includes("name:'Karnataka — Mysuru (44)',short:'Mysuru',no:44"), 'Annexure Q must preserve the official Karnataka Mysuru column 44.');
+assert(shared.includes("name:'Karnataka — Sum of Column (44) to (49) (50)'"), 'Annexure Q must preserve the official Karnataka total column 50.');
+assert.match(shared, /renderSharedQGrid\(rows\)/,'Annexure Q entry must use the Karnataka matrix, not generic location records.');
+assert.match(shared, /data-q-level.*data-q-location/,'Annexure Q matrix cells must save Pay Level and location together.');
+
+assert.match(shared, /raw=String\(r\.employeesDrawingHra\?\?''\)\.trim\(\)/, 'Blank legacy Annexure Q counts must remain blank, not be coerced to zero.');
+assert.match(shared, /a==='N'\|\|a==='Q'\|\|a==='P'\?'':/, 'Annexures N, P and Q matrix forms must not show the generic Add Record action.');
+
+assert.match(shared, /<th>Latest review remark<\/th>/, 'Monitoring compilation must display the latest parent-office review remark.');
+assert.match(shared, /<th>Version<\/th>/, 'Monitoring compilation must display the submission version.');
+assert.match(shared, /<th>Submitted at<\/th>/, 'Monitoring compilation must display the formal submission timestamp.');
+assert.match(shared, /<th>Latest Review Remark<\/th>/, 'Printed monitoring compilation must include the latest review remark.');
+
+assert.match(shared, /@page\{size:A4 landscape;margin:10mm\}/, 'The six-annexure compilation print view must use compact A4 landscape pages.');
+
+assert.match(shared, /data-action=\"view-audit-history\"/, 'Central administrator submissions must provide an audit-history action.');
+assert.match(shared, /action:'cpcSharedAuditHistory'/, 'Audit-history viewer must call the dedicated backend action.');
+assert.match(shared, /chronological record of saves, submissions and parent-office decisions/, 'Audit-history panel must explain the event timeline.');
+
+assert.match(shared, /Karnataka — Mysuru \(44\)/, 'Annexure Q must use the exact Karnataka Mysuru heading and PDF column number 44.');
+assert.match(shared, /Karnataka — Mangaluru \(45\)/, 'Annexure Q must use the exact Karnataka Mangaluru heading and PDF column number 45.');
+assert.match(shared, /Karnataka — Kalaburagi \(46\)/, 'Annexure Q must use the exact Karnataka Kalaburagi heading and PDF column number 46.');
+assert.match(shared, /Karnataka — Hubli-Dharwad \(47\)/, 'Annexure Q must use the exact Karnataka Hubli-Dharwad heading and PDF column number 47.');
+assert.match(shared, /Karnataka — Belagavi \(48\)/, 'Annexure Q must use the exact Karnataka Belagavi heading and PDF column number 48.');
+assert.match(shared, /Karnataka — Other than these cities \(49\)/, 'Annexure Q must use the exact Karnataka other-cities heading and PDF column number 49.');
+assert.match(shared, /Karnataka — Sum of Column \(44\) to \(49\) \(50\)/, 'Annexure Q column 50 must show the official Karnataka sum heading.');
+
+assert.match(shared, /function renderSharedPGrid/, 'Annexure P must render a Karnataka-specific Pay Level matrix.');
+assert.match(shared, /if\(a==='P'\)\{return \[\.\.\.card\.querySelectorAll\('\[data-p-level\]\[data-p-field\]'\)\]/, 'Annexure P matrix values must serialize to the existing backend field keys.');
+
+assert(shared.includes("label:'Person in Position in Bengaluru (11)'"), 'Annexure P must retain the exact official PDF wording for Bengaluru column 11.');
+assert(shared.includes("label:'No. of Person drawing HRA in Bengaluru (12)'"), 'Annexure P must retain the exact official PDF wording for Bengaluru column 12.');
+assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
+assert.match(shared, /data-p-level=.*data-p-field=/, 'Annexure P must expose editable Pay Level matrix cells.');
