@@ -385,7 +385,7 @@ function renderSharedNGrid(rows,locked){
  html+='</tbody></table></div>';
  return {html,rows:ordered};
 }
-const P_KARNATAKA_COLUMNS=[{key:'city5_position',label:'Karnataka — Bengaluru — Persons in Position (11)'},{key:'city5_hra',label:'Karnataka — Bengaluru — Persons Drawing HRA (12)'}];
+const P_KARNATAKA_COLUMNS=[{key:'city5_position',label:'Person in Position in Bengaluru (11)'},{key:'city5_hra',label:'No. of Person drawing HRA in Bengaluru (12)'}];
 function renderSharedPGrid(rows,locked){
  const levels=sharedNLevels(),map=new Map();
  (rows||[]).forEach(r=>{const level=String(r.payLevel||'');if(!level||!levels.includes(level))return;const current=map.get(level)||{};P_KARNATAKA_COLUMNS.forEach(c=>{const raw=String(r[c.key]??'').trim();if(raw!==''&&Number.isFinite(Number(raw))&&Number.isInteger(Number(raw))&&Number(raw)>=0)current[c.key]=(Number(current[c.key])||0)+Number(raw);});map.set(level,current);});
