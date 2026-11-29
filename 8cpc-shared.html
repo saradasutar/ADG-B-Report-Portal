@@ -286,13 +286,32 @@ main{margin:12px auto;padding:0 16px 28px}
  .shared-annexure-card .groups{padding:7px}
  .shared-annexure-card .fields{padding:8px}
 }
+
+/* Two-band compact identity header: row 1 = commission, row 2 = regional workspace */
+.top{padding:12px clamp(14px,3vw,34px);background:#123553;box-shadow:0 3px 12px #102d4d1a}
+.top-inner{max-width:1480px;min-height:42px;gap:14px}
+.brand{gap:11px;min-width:0}
+.mark{width:36px;height:36px;flex:0 0 36px;border-radius:9px;font-size:10px}
+.top h1{font-size:clamp(16px,1.8vw,21px);white-space:nowrap}
+.top-subtitle{font-size:clamp(10px,1.05vw,12px);font-weight:500;color:#c5d9e7;letter-spacing:0}
+.version{padding:5px 9px;font-size:10px;background:#ffffff12}
+main{margin:12px auto;padding:0 16px 26px}
+.workspace-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 20px;margin:0 0 10px;border-radius:0 0 13px 13px;background:linear-gradient(100deg,#1b6590 0%,#087f83 100%);box-shadow:0 5px 15px #0d53641a}
+.workspace-hero-title{display:flex;align-items:center;gap:12px;min-width:0;white-space:nowrap}
+.workspace-hero-kicker{padding:5px 8px;border:1px solid #ffffff45;border-radius:6px;background:#ffffff18;color:#d9f2f1;font-size:9px;font-weight:900;letter-spacing:.1em}
+.workspace-hero h2{margin:0;color:#fff;font-size:clamp(17px,1.8vw,22px);letter-spacing:-.02em}
+.workspace-hero-help{margin:0;color:#e3f2f4;font-size:11px;line-height:1.35;text-align:right}
+@media(max-width:760px){
+ .top{padding:10px 12px}.top-inner{align-items:center;flex-direction:row}.brand{gap:8px}.mark{width:32px;height:32px;flex-basis:32px}.top h1{white-space:normal;font-size:15px;line-height:1.2}.top-subtitle{display:block;margin-top:2px;font-size:9px;line-height:1.25}.version{font-size:9px;white-space:normal;text-align:center;max-width:112px}
+ .workspace-hero{align-items:flex-start;flex-direction:column;gap:6px;padding:10px 13px}.workspace-hero-title{gap:8px;white-space:normal}.workspace-hero-kicker{font-size:8px;padding:4px 6px}.workspace-hero h2{font-size:17px}.workspace-hero-help{text-align:left;font-size:10px}
+}
 </style>
 </head>
 <body>
-<header class="top"><div class="top-inner"><div class="brand"><div class="mark">ADG(B)</div><div><h1>8th Central Pay Commission</h1><p>Secure data collection · Annexures L, N, O, P, Q and R</p></div></div><div class="version">ADG(B) · CPWD · Bengaluru</div></div></header>
+<header class="top"><div class="top-inner"><div class="brand"><div class="mark">ADG(B)</div><h1>8th Central Pay Commission <span class="top-subtitle">· Secure data collection · Annexures L, N, O, P, Q and R</span></h1></div><div class="version">ADG(B) · CPWD · Bengaluru</div></div></header>
 <main>
   <section id="status" class="notice">Loading secure collection workspace…</section>
   <section id="app" class="hidden"></section>
 </main>
-<script src="8cpc-shared.js?v=17.16.10"></script>
+<script src="8cpc-shared.js?v=17.16.11"></script>
 </body></html>
