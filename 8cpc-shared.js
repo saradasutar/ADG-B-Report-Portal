@@ -483,7 +483,7 @@ async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
   if(!silent)say('No official data entered in Annexure '+a+'. Nothing was saved.','error');
   return;
  }
- if(sharedSaving[a]){sharedSaveAgain[a]={silent:silent};return;}
+ if(submit&&sharedSaveTimers[a]){clearTimeout(sharedSaveTimers[a]);delete sharedSaveTimers[a];}\n if(sharedSaving[a]){sharedSaveAgain[a]={silent:silent,submit:submit,allowEmpty:allowEmpty};return;}
  sharedSaving[a]=true;
  const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
  if(note){note.className='notice';note.textContent='Saving Annexure '+a+' securely…';}
@@ -496,7 +496,7 @@ async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
   const heading=card?.querySelector('.workspace-entry-heading p');if(heading)heading.textContent=getOfficialSharedFields(ctx.schemas[a].fields||[],a).length+' official fields · '+rows.length+' record(s) · '+(submit?'SUBMITTED · awaiting review':'LIVE · auto-saved');
   if(!silent)say(submit?'Annexure '+a+' submitted for review.':'Annexure '+a+' saved and shared compilation updated.','success');
  }catch(e){if(note){note.className='notice error';note.textContent='Not saved: '+e.message+'. Your entries remain on screen; use Save now to retry.';}if(!silent)say(e.message,'error');}
- finally{sharedSaving[a]=false;if(sharedSaveAgain[a]){const again=sharedSaveAgain[a];delete sharedSaveAgain[a];saveSharedAnnexure(a,false,again.silent);}}
+ finally{sharedSaving[a]=false;if(sharedSaveAgain[a]){const again=sharedSaveAgain[a];delete sharedSaveAgain[a];saveSharedAnnexure(a,!!again.submit,!!again.silent,!!again.allowEmpty);}}
 }
 function scheduleSharedAutosave(a){
  if(sharedSaveTimers[a])clearTimeout(sharedSaveTimers[a]);
