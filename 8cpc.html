@@ -579,7 +579,7 @@ function printOfficialCpc(data,scopeTitle,fragmentOnly){
  if(comp&&['N','O','P','R'].includes(a))records=sumRows(records,fields);
  const name=(data.title||('Annexure '+a)).replace(/^Annexure [A-Z]\s*[—-]\s*/,'');
  const scope=central?'ADG(B) — all six parent-office groups':(comp?'Parent-office consolidated return':'Office submission');
- const office=central?'All six parent-office groups':(data.parentOffice||'Reporting office');
+ const office=central?'ADG(B) — All six parent-office groups':(data.parentOffice||'Reporting office');
  const head='<header><h2>Annexure '+escv(a)+'</h2></header>';
  const pages=[];
  const makePage=(html,label)=>'<section class="page">'+head+(label?'<div class="part">'+label+'</div>':'')+html+'</section>';
@@ -620,7 +620,7 @@ function printOfficialCpc(data,scopeTitle,fragmentOnly){
     const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??'')+'</td>').join('')+'</tr>').join('');
     pages.push(makePage(table(th,tr,'qmatrix'),isLocalAdgb?'Annexure Q — ADG(B) local city extract':idx<12?'Annexure Q ('+(idx+1)+'/12)':'Annexure Q (cont.)'));
    });
-  }pages[pages.length-1]=pages[pages.length-1].replace('</section>','<div class="sign"><b>Signature</b><br><br>Name: ______________________________<br>Designation: '+(String(office).toUpperCase().includes('ADG(B)')?'Additional Director General':(/CE\s*\(?B\)?/i.test(String(office))?'Chief Engineer':'________________________'))+'<br>Office: '+escv(office)+'<br>Date: __________________</div></section>');
+  }pages[pages.length-1]=pages[pages.length-1].replace('</section>','<div class="sign"><b>Signature</b><br><br>Name: ______________________________<br>Designation: '+(central?'Additional Director General':(/^CE(?:\\s|\\(|-|$)/i.test(String(office))?'Chief Engineer':'________________________'))+'<br>Office: '+escv(office)+'<br>Date: __________________</div></section>');
   const css='@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{font:10px Arial;color:#18364d;margin:0}h1{font-size:19px}h2{font-size:15px;border-bottom:2px solid #234;padding-bottom:6px}.office-caption{margin:8px 0 14px;color:#456}.page{break-after:page;page-break-after:always;padding:0}.page:last-child{break-after:auto;page-break-after:auto}header{text-align:center;margin-bottom:7px;border-bottom:1px solid #333;padding-bottom:5px}header h1{font-size:12px;margin:3px}header h2{font-size:10px;margin:3px}.part{font-weight:bold;text-align:right;margin:3px}.matrix,.lmatrix{width:100%;border-collapse:collapse;table-layout:fixed}.matrix{font-size:6.5px}.lmatrix{font-size:7px}.matrix th,.matrix td,.lmatrix th,.lmatrix td{border:1px solid #8fa3b4;padding:4px 3px;text-align:center;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}.matrix thead th,.lmatrix th{background:#eaf1f6;font-weight:700}.sign{width:28%;margin:18px 0 0 auto;border-top:1px solid #111;text-align:center;padding-top:5px;font-size:8px}@media screen{body{background:#eaf0f5;padding:10px}.page{background:white;margin:14px auto;padding:8mm;max-width:1100px;box-shadow:0 2px 10px #0002}}@media print{body{padding:0}.page{margin:0;padding:0;box-shadow:none;break-after:page;page-break-after:always}.page:last-child{break-after:auto;page-break-after:auto}}';
  if(fragmentOnly)return {annexure:a,pages:pages.join(''),css,title:'Annexure '+a};
  const w=window.open('','_blank');if(!w){showMessage('Allow pop-ups to open the print preview.','error');return;}
