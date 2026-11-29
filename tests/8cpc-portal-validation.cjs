@@ -190,3 +190,7 @@ assert.match(shared, /Enter a whole number zero or greater\./, 'Matrix validatio
 assert.match(shared, /if\(a==='Q'&&isAdgbBengaluruWorkspace\(\)\)return renderSharedQPrintTable\(rows\);/, 'Shared O/o ADG(B) consolidated and print Q output must use the fixed Karnataka PDF columns 44–50, not the legacy national city list.');
 
 assert.equal((shared.match(/const col=Q_KARNATAKA_COLUMNS\.find\(c=>c\.aliases\.some\(a=>a\.toLowerCase\(\)===city\.toLowerCase\(\)\)\);/g)||[]).length, 2, 'Legacy non-Karnataka locations must not be silently rolled into column 49 in either the grid or print output.');
+
+assert.match(shared, /central&&r\.annexure==='Q'\?renderSharedQPrintTable\(rows\)/, 'Central six-annexure compilation must use the Karnataka columns 44–50 matrix for Annexure Q.');
+assert.match(shared, /central&&r\.annexure==='P'\?renderSharedPPrintTable\(rows\)/, 'Central six-annexure compilation must use the Karnataka HRA city matrix for Annexure P.');
+assert.match(shared, /const reportBody=specialMatrix\?/, 'Central six-annexure print must render the special Karnataka matrices instead of the legacy national city list.');
