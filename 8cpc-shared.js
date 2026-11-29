@@ -107,9 +107,17 @@ async function createLink(type,office){const days=Number(prompt('Link validity i
 async function revokeLink(id){if(!confirm('Revoke this link now? Anyone using it will lose access immediately.'))return;try{const r=await post({action:'cpcAdminSharedLinkRevoke',sessionToken:ctx.sessionToken,linkId:id});if(!r.ok)throw new Error(r.message);try{localStorage.removeItem('adgb8cpcLink_'+id);}catch(e){}await initAdmin();say(r.message,'success');}catch(e){say(e.message,'error');}}
 function renderEntry(){
  const offices=ctx.offices||[];
- setApp('<section class="workspace-hero"><div><div class="eyebrow">OFFICIAL DATA COLLECTION WORKSPACE · 8TH CENTRAL PAY COMMISSION</div><h2>'+esc(ctx.parentOffice.name)+' — Regional Return</h2><p>All six annexures are displayed together, as in the main portal. All six annexures remain open together. Changes are saved automatically and appear in the parent-office and ADG(B) compilations.</p></div><div class="workspace-mark"><b>CPWD</b><strong>8th CPC</strong><small>Regional return</small></div></section><div class="workspace-steps"><div class="workspace-step active"><span>01</span><div><b>Identify office</b><small>Select reporting unit</small></div></div><div class="workspace-step"><span>02</span><div><b>Enter information</b><small>All six annexures below</small></div></div><div class="workspace-step"><span>03</span><div><b>Auto-save &amp; live update</b><small>Changes synchronise automatically</small></div></div></div><section class="panel workspace-setup"><div class="workspace-section-label">REPORTING UNIT</div><div class="workspace-controls"><div class="field"><label>Parent office</label><input value="'+esc(ctx.parentOffice.name)+'" readonly></div><div class="field"><label>Sub-office / Unit <b class="required">*</b></label><select id="subOffice"><option value="">Select your office</option>'+offices.map(o=>'<option value="'+esc(o.name)+'">'+esc(o.name)+'</option>').join('')+'</select></div><div class="field"><label>Workspace configuration</label><div class="workspace-info"><b>Six annexures in one workspace</b><small>L, N, O, P, Q and R are loaded together.</small></div></div></div><div class="workspace-status" id="currentStatus">Select your sub-office to load all six annexures.</div><div class="entry-compiled-toolbar"><div><strong>Office-wide compiled report</strong><small>View saved data from the main office / HQ and all subordinate offices through this same link.</small></div><button type="button" class="btn teal" id="entryViewCompiledBtn">View Compiled Data</button></div></section><div id="entryCompiledResult" class="compiled-all-result"></div><div id="allAnnexures"><div class="notice">Select your sub-office to open all six annexure forms.</div></div><p class="footer-note">Entries are automatically saved as you work. Parent offices and ADG(B) see the latest saved information without a verification step. The parent office forwards its signed official copy separately.</p>');
+ setApp('<section class="workspace-hero"><div><div class="eyebrow">OFFICIAL DATA COLLECTION WORKSPACE · 8TH CENTRAL PAY COMMISSION</div><h2>'+esc(ctx.parentOffice.name)+' — Regional Return</h2><p>Enter data in the Data Entry tab. View the latest saved office-wide compilation separately in the Compilation tab. Changes are saved automatically.</p></div><div class="workspace-mark"><b>CPWD</b><strong>8th CPC</strong><small>Regional return</small></div></section><nav class="entry-main-tabs" aria-label="Workspace sections"><button type="button" class="entry-main-tab active" data-entry-tab="data">✎ Data Entry</button><button type="button" class="entry-main-tab" data-entry-tab="compilation">▦ Compilation</button></nav><section id="entryDataPanel"><div class="workspace-steps"><div class="workspace-step active"><span>01</span><div><b>Identify office</b><small>Select reporting unit</small></div></div><div class="workspace-step"><span>02</span><div><b>Enter information</b><small>All six annexures below</small></div></div><div class="workspace-step"><span>03</span><div><b>Auto-save &amp; live update</b><small>Changes synchronise automatically</small></div></div></div><section class="panel workspace-setup"><div class="workspace-section-label">REPORTING UNIT</div><div class="workspace-controls"><div class="field"><label>Parent office</label><input value="'+esc(ctx.parentOffice.name)+'" readonly></div><div class="field"><label>Sub-office / Unit <b class="required">*</b></label><select id="subOffice"><option value="">Select your office</option>'+offices.map(o=>'<option value="'+esc(o.name)+'">'+esc(o.name)+'</option>').join('')+'</select></div><div class="field"><label>Workspace configuration</label><div class="workspace-info"><b>Six annexures in one workspace</b><small>L, N, O, P, Q and R are loaded together.</small></div></div></div><div class="workspace-status" id="currentStatus">Select your sub-office to load all six annexures.</div></section><div id="allAnnexures"><div class="notice">Select your sub-office to open all six annexure forms.</div></div></section><section id="entryCompilationPanel" class="hidden"><div class="panel"><div class="workspace-entry-heading"><div><h3>Automatic office-wide compilation</h3><p class="small muted">Latest saved submissions from this parent office and all its reporting units. Refreshes automatically.</p></div><button type="button" class="btn secondary" id="entryRefreshCompilationBtn">↻ Refresh</button></div><div id="entryCompiledResult" class="compiled-all-result"><div class="notice">Loading latest saved compilation…</div></div></div></section><p class="footer-note">Entries are automatically saved. The parent office can print its consolidated return and forward the signed official copy to ADG(B).</p>');
  $('#subOffice').onchange=loadOwn;
- $('#entryViewCompiledBtn').onclick=loadEntryCombinedCompilation;
+ document.querySelectorAll('[data-entry-tab]').forEach(button=>button.onclick=()=>switchEntryTab(button.dataset.entryTab));
+ $('#entryRefreshCompilationBtn').onclick=loadEntryCombinedCompilation;
+}
+function switchEntryTab(tab){
+ const data=tab==='data';
+ $('#entryDataPanel').classList.toggle('hidden',!data);
+ $('#entryCompilationPanel').classList.toggle('hidden',data);
+ document.querySelectorAll('[data-entry-tab]').forEach(button=>button.classList.toggle('active',button.dataset.entryTab===tab));
+ if(!data)loadEntryCombinedCompilation();
 }
 
 function renderCompiledReadOnlyRecord(annexure,record,index,fields){
@@ -142,9 +150,9 @@ function getMergedAnnexureRecords(workspaces,annexureId){
  return workspaces.filter(x=>x.annexure===annexureId).flatMap(x=>(x.rows||[]).map(row=>row));
 }
 async function loadEntryCombinedCompilation(){
- const host=$('#entryCompiledResult'),button=$('#entryViewCompiledBtn');
- if(!host||!button)return;
- button.disabled=true;button.textContent='Loading…';
+ const host=$('#entryCompiledResult'),button=$('#entryRefreshCompilationBtn');
+ if(!host)return;
+ if(button){button.disabled=true;button.textContent='Loading…';}
  host.innerHTML='<div class="notice">Combining all office submissions into one CE(B) consolidated form…</div>';
  try{
   const r=await post({action:'cpcSharedParentWorkspaceCompilation',token});
@@ -155,7 +163,7 @@ async function loadEntryCombinedCompilation(){
   const sections=annexures.map(a=>{
    const fields=a.fields||[];
    let rows=getMergedAnnexureRecords(workspaces,a.id);
-   if(!rows.length)rows=selectedOffice==='__ALL__'?(a.id==='N'?sharedNLevels().map(payLevel=>({payLevel})):[{}]):[];
+   if(!rows.length)rows=[];
    const records=rows.map((row,index)=>renderCompiledReadOnlyRecord(a.id,row,index,fields)).join('');
    const submitted=workspaces.filter(x=>x.annexure===a.id&&x.hasSubmission).length;
    return '<details class="compiled-annexure compiled-form-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+rows.length+' consolidated record(s) · '+submitted+'/'+offices.length+' offices contributed</span></summary><div class="compiled-annexure-body"><section class="compiled-master-office"><div class="compiled-master-office-heading"><strong>CE(B) — Consolidated Main Office Return</strong><span>'+rows.length+' combined record(s)</span></div><div class="shared-record-list">'+records+'</div></section></div></details>';
@@ -166,7 +174,7 @@ async function loadEntryCombinedCompilation(){
  }catch(e){
   host.innerHTML='<div class="notice error">Compilation could not be completed. '+esc(e.message)+'</div>';
  }finally{
-  button.disabled=false;button.textContent='View Compiled Data';
+  if(button){button.disabled=false;button.textContent='↻ Refresh';}
  }
 }
 function printEntryCombinedCompilation(compilation,generated,selectedOffice='__ALL__'){
@@ -177,7 +185,7 @@ function printEntryCombinedCompilation(compilation,generated,selectedOffice='__A
  const sections=annexures.map((a,index)=>{
   const fields=a.fields||[];
   let rows=getMergedAnnexureRecords(workspaces,a.id);
-  if(!rows.length)rows=a.id==='N'?sharedNLevels().map(payLevel=>({payLevel})):[{}];
+  if(!rows.length)rows=[];
   const groups={};fields.forEach(f=>(groups[f.group||'Details']??=[]).push(f));
   const records=rows.map((row,ri)=>{
    const groupHtml=Object.entries(groups).map(([group,items])=>'<div class="group"><h4>'+esc(group)+'</h4><div class="fields">'+items.map(f=>'<div class="field"><label>'+esc(f.label)+(f.required?' *':'')+'</label><div class="value">'+esc(row[f.key]===undefined||row[f.key]===null||row[f.key]===''?'—':row[f.key])+'</div></div>').join('')+'</div></div>').join('');
