@@ -224,7 +224,7 @@ function renderSharedRecordCard(a,record,index,schema,locked){
    let control='';
    if(type==='select'){const opts=(f.options||[]).slice();if(val&&!opts.includes(String(val)))opts.unshift(String(val));control='<select data-key="'+esc(f.key)+'" '+requiredAttr+' '+(locked?'disabled':'')+'><option value="">Select</option>'+opts.map(v=>'<option value="'+esc(v)+'" '+(String(val)===String(v)?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';}
    else control='<input data-key="'+esc(f.key)+'" '+requiredAttr+' type="'+type+'" '+(type==='number'?'min="0" step="any"':'')+' '+(locked?'disabled':'')+' value="'+esc(val)+'" placeholder="'+(type==='number'?'Enter 0 if nil':'Enter '+esc(f.label))+'">';
-   html+='<div class="field"><label>'+esc(f.label)+(f.required?' *':'')+'</label>'+control+'</div>';
+   html+='<div class="field shared-input-field '+(f.required?'is-required':'is-optional')+'"><label>'+esc(f.label)+(f.required?' *':'')+'</label>'+control+'</div>';
   });
   html+='</div></details>';
  });
@@ -246,7 +246,7 @@ function renderSharedAnnexure(a){
 function renderAllSharedAnnexures(){
  const host=$('#allAnnexures');const ids=['L','N','O','P','Q','R'].filter(a=>ctx.schemas&&ctx.schemas[a]);
  host.innerHTML=ids.map(renderSharedAnnexure).join('');
- ids.forEach(updateSharedQuality);
+ ids.forEach(a=>{updateSharedFieldStates(a);updateSharedQuality(a);});
 }
 async function loadOwn(){
  const sub=$('#subOffice').value;
@@ -272,6 +272,15 @@ function collectSharedRecords(a){
  if(a==='N'){const rows=[...card.querySelectorAll('tbody [data-paylevel-row]')].map(row=>{const obj={payLevel:row.dataset.paylevel};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});const remarks=card.querySelector('.n-grid-remarks [data-key="remarks"]'),officer=card.querySelector('[data-n-officer]'),contact=card.querySelector('[data-n-contact]');if(rows[0]&&remarks)rows[0].remarks=remarks.value;rows.forEach(r=>{r.reportingOfficer=officer?.value||'';r.contactEmail=contact?.value||'';});return rows;}
  return [...card.querySelectorAll('[data-record]')].map(row=>{const obj={};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});
 }
+function updateSharedFieldStates(a){
+ const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card)return;
+ card.querySelectorAll('[data-key]').forEach(el=>{
+  const empty=String(el.value??'').trim()==='';
+  el.classList.toggle('is-empty',empty);el.classList.toggle('is-filled',!empty);
+  const field=el.closest('.field');if(field){field.classList.toggle('field-empty',empty);field.classList.toggle('field-filled',!empty);}
+  if(el.hasAttribute('aria-required'))el.setAttribute('aria-invalid',empty?'true':'false');
+ });
+}
 function updateSharedQuality(a){
  const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card||!ctx?.schemas?.[a])return;
  const fields=ctx.schemas[a].fields||[],rows=collectSharedRecords(a),note=card.querySelector('[data-quality-status]');
@@ -282,13 +291,15 @@ function updateSharedQuality(a){
   if(!empty&&f.type==='number'&&(!Number.isFinite(Number(value))||Number(value)<0))invalidNumbers++;
   if(!empty&&f.type==='select'&&Array.isArray(f.options)&&f.options.length&&!f.options.map(String).includes(String(value)))invalidOptions++;
  }));
+ updateSharedFieldStates(a);
  if(!note)return;
+ const totalFields=rows.length*fields.length,filledFields=rows.reduce((n,row)=>n+fields.filter(f=>String(row?.[f.key]??'').trim()!=='').length,0);
  const issues=[];
  if(missing)issues.push(missing+' required field(s) still blank');
  if(invalidNumbers)issues.push(invalidNumbers+' invalid numeric value(s)');
  if(invalidOptions)issues.push(invalidOptions+' value(s) outside the prescribed options');
  note.className='notice shared-quality-status'+(issues.length?' quality-review':' quality-clear');
- note.textContent=issues.length?'Completeness check: '+issues.join(' · ')+'. Drafts can still be auto-saved; review before forwarding the official return.':'Completeness check: no missing required fields or detected format issues in the current entries. Review figures against source records before forwarding.';
+ note.innerHTML='<strong>Entry progress: '+filledFields+' / '+totalFields+' fields filled</strong> · '+(totalFields-filledFields)+' blank · '+(issues.length?'<span class="quality-warning">'+esc(issues.join(' · '))+'</span>. Drafts can still be auto-saved; review before forwarding.':'No missing required fields or detected format issues. Verify figures against source records before forwarding.');
 }
 
 async function saveSharedAnnexure(a,submit,silent=false){
@@ -352,7 +363,7 @@ async function centralReview(id,decision){let remark='';if(decision==='RETURN'){
 async function review(id,decision){let remark='';if(decision==='RETURN'){remark=prompt('Enter reason for returning this submission:','')||'';if(!remark.trim())return;}try{const r=await post({action:'cpcSharedReview',token,submissionId:id,decision,remark});if(!r.ok)throw new Error(r.message);await refreshManager();say(r.message,'success');}catch(e){say(e.message,'error');}}
 async function compile(central){const ann=central?$('#centralAnnexure').value:$('#officeAnnexure').value;say('Loading latest live compilation…');try{const r=central?await post({action:'cpcSharedCentralCompilation',sessionToken:ctx.sessionToken,annexure:ann}):await post({action:'cpcSharedCompilation',token,annexure:ann});if(!r.ok)throw new Error(r.message);showPrintCompilation(r,central);}catch(e){say(e.message,'error');}}
 function showPrintCompilation(r,central){const fields=r.fields||[],rows=r.records||[];const metaHead=central?'<th>Parent Office</th><th>Sub-office</th>':'<th>Sub-office</th>';const head=metaHead+fields.map(f=>`<th>${esc(f.label)}</th>`).join('');const body=rows.map(row=>`<tr>${(central?`<td>${esc(row.parentOffice||'')}</td>`:'')+`<td>${esc(row.subOffice||'')}</td>`+fields.map(f=>`<td>${esc(row[f.key]??'')}</td>`).join('')}</tr>`).join('');const w=window.open('','_blank');if(!w){say('Allow pop-ups to open the print view.','error');return;}w.document.write(`<!doctype html><html><head><title>${esc(r.title)}</title><style>body{font:11px Arial;padding:18px;color:#111}h1{font-size:18px;margin:0 0 4px}p{font-size:10px;margin:3px 0 16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px;text-align:left;vertical-align:top;font-size:8px}th{background:#e9eef2} .sign{margin-top:45px;display:flex;justify-content:space-between}.sign div{width:30%;border-top:1px solid #333;padding-top:6px;text-align:center}@media print{button{display:none}}</style></head><body><h1>${esc(r.title||'8th CPC Compilation')}</h1><p>${esc(r.parentOffice|| (central?'All Offices':'Office'))} · Annexure ${esc(r.annexure)} · Printed ${new Date().toLocaleString('en-IN')} · All saved records</p><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table><div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div><p style="margin-top:28px">Note: This compilation is generated from verified sub-office submissions. Obtain signatures on the printed copy before forwarding by email.</p><script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close();say(`Compilation ready: ${rows.length} verified record(s). Print or save as PDF.`,'success');}
-document.addEventListener('input',e=>{const card=e.target.closest('[data-shared-annexure]');if(card&&e.target.matches('input,select,textarea')){updateSharedQuality(card.dataset.sharedAnnexure);scheduleSharedAutosave(card.dataset.sharedAnnexure);}});
+document.addEventListener('input',e=>{const card=e.target.closest('[data-shared-annexure]');if(card&&e.target.matches('input,select,textarea')){updateSharedFieldStates(card.dataset.sharedAnnexure);updateSharedQuality(card.dataset.sharedAnnexure);scheduleSharedAutosave(card.dataset.sharedAnnexure);}});
 document.addEventListener('change',e=>{const card=e.target.closest('[data-shared-annexure]');if(card&&e.target.matches('input,select,textarea')){updateSharedQuality(card.dataset.sharedAnnexure);scheduleSharedAutosave(card.dataset.sharedAnnexure);}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='create-entry')createLink('ENTRY',b.dataset.office);else if(a==='create-manage')createLink('MANAGE',b.dataset.office);else if(a==='revoke')revokeLink(b.dataset.link);else if(a==='copy-existing'){const t=getStoredLinkToken(b.dataset.link);if(!t){say('This link token is not saved in this browser.','error');return;}const u=new URL('8cpc-shared.html',location.href);u.search='';u.searchParams.set('t',t);navigator.clipboard.writeText(u.href).then(()=>say('Active link copied.','success')).catch(()=>{const x=document.createElement('textarea');x.value=u.href;document.body.append(x);x.select();document.execCommand('copy');x.remove();say('Active link copied.','success');});}else if(a==='refresh')adminMode?initAdmin():refreshManager();else if(a==='central-compile')compile(true);else if(a==='office-compile')compile(false);else if(a==='mark-signed-sent')markSignedCopySent();else if(a==='admin-parent-compile')loadAdminParentCompilation();else if(a==='admin-parent-print')printAdminParentCompilation();else if(a==='central-all-view')loadAllAnnexureCompilation(true);else if(a==='central-all-print')printAllAnnexures(true);else if(a==='admin-parent-all-view')loadAllAnnexureCompilation(false);else if(a==='admin-parent-all-print')printAllAnnexures(false);else if(a==='shared-add-record'){const a=b.dataset.annexure;const rows=collectSharedRecords(a);rows.push({});sharedWorkspace[a].rows=rows;renderAllSharedAnnexures();}else if(a==='shared-remove-record'){const a=b.dataset.annexure;const rows=collectSharedRecords(a);rows.splice(Number(b.dataset.index),1);if(!rows.length)rows.push({});sharedWorkspace[a].rows=rows;renderAllSharedAnnexures();}else if(a==='shared-save')saveSharedAnnexure(b.dataset.annexure,false,false);else if(a==='view-submission')viewSubmission(b.dataset.id);else if(a==='close-detail')$('#detailPanel')?.remove();});
 init();
