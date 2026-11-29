@@ -678,7 +678,6 @@ function printCompilation(){
  const scope=(role==='ADMIN'?(selected==='ALL'?'ADG(B) — consolidated return covering all six parent-office groups':'Parent-office consolidated return — '+(officeInfo?.name||'Selected main office')):'Parent-office consolidated return')+(unit==='ALL'?'':' — '+unit);
  printOfficialCpc({...state.compile,records:records||[],parentOffice:officeInfo?.name||''},scope);
 }
-function printCompilation(){if(!state.compile||!state.compile.records?.length)return;const role=state.boot.user.role,selected=state.compileScopeOffice||'ALL',officeInfo=role==='ADMIN'?(state.boot.offices||[]).find(o=>o.id===selected):(state.boot.offices||[]).find(o=>o.id===state.boot.user.officeId);const unit=$('compilePrintSubOffice')?.value||'ALL';const records=unit==='ALL'?state.compile.records:state.compile.records.filter(row=>String(row.subOffice||'')===unit);if(!records.length){showMessage('No saved records found for the selected reporting unit.','error');return;}const scope=(role==='ADMIN'?(selected==='ALL'?'ADG(B) — consolidated return covering all six parent-office groups':'Parent-office consolidated return — '+(officeInfo?.name||'Selected main office')):'Parent-office consolidated return')+(unit==='ALL'?'':' — '+unit);printOfficialCpc({...state.compile,records,parentOffice:officeInfo?.name||''},scope);}
 function printOfficialCpc(data,scopeTitle,fragmentOnly){
  const a=String(data.annexure||''),fields=(data.fields||[]).filter(f=>!['reportingOfficer','contactEmail'].includes(f.key));
  let records=(data.records||[]).map(r=>({...r}));
