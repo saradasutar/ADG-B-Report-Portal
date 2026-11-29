@@ -144,3 +144,8 @@ assert.match(shared, /data-q-level.*data-q-location/,'Annexure Q matrix cells mu
 
 assert.match(shared, /raw=String\(r\.employeesDrawingHra\?\?''\)\.trim\(\)/, 'Blank legacy Annexure Q counts must remain blank, not be coerced to zero.');
 assert.match(shared, /a==='N'\|\|a==='Q'\?'':/, 'Annexure Q matrix must not show the generic Add Record action.');
+
+assert.match(shared, /<th>Latest review remark<\/th>/, 'Monitoring compilation must display the latest parent-office review remark.');
+assert.match(shared, /<th>Version<\/th>/, 'Monitoring compilation must display the submission version.');
+assert.match(shared, /<th>Submitted at<\/th>/, 'Monitoring compilation must display the formal submission timestamp.');
+assert.match(shared, /<th>Latest Review Remark<\/th>/, 'Printed monitoring compilation must include the latest review remark.');
