@@ -194,3 +194,8 @@ assert.equal((shared.match(/const col=Q_KARNATAKA_COLUMNS\.find\(c=>c\.aliases\.
 assert.match(shared, /central&&r\.annexure==='Q'\?renderSharedQPrintTable\(rows\)/, 'Central six-annexure compilation must use the Karnataka columns 44–50 matrix for Annexure Q.');
 assert.match(shared, /central&&r\.annexure==='P'\?renderSharedPPrintTable\(rows\)/, 'Central six-annexure compilation must use the Karnataka HRA city matrix for Annexure P.');
 assert.match(shared, /const reportBody=specialMatrix\?/, 'Central six-annexure print must render the special Karnataka matrices instead of the legacy national city list.');
+
+assert.match(shared, /let total=0,hasValue=false;const cells=Q_KARNATAKA_COLUMNS\.map/, 'Annexure Q print must leave column 50 blank when no city counts are entered, rather than displaying misleading zero totals.');
+assert.match(shared, /hasValue\?total:''/, 'Annexure Q print total must appear only when at least one source city cell has a value.');
+assert.match(shared, /official-annexure-table\.annexure-Q th:not\(:first-child\).*width:12%/, 'Annexure Q print must allocate fixed widths to all six Karnataka city columns and total column.');
+assert.match(shared, /official-annexure-table\.annexure-P th:not\(:first-child\).*width:31%/, 'Annexure P print must allocate readable widths to the two Bengaluru HRA columns.');
