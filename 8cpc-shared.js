@@ -101,9 +101,11 @@ function renderAllAnnexureCompilation(results,central,verifiedOnly){
  const summary=verifiedOnly?'Verified records only':'All saved records included';
  const cards=results.map(r=>{
   const fields=r.fields||[],rows=r.records||[];
+  const specialMatrix=central&&r.annexure==='Q'?renderSharedQPrintTable(rows):central&&r.annexure==='P'?renderSharedPPrintTable(rows):'';
   const head=(central?'<th>Parent office</th>':'')+'<th>Sub-office / Unit</th>'+(verifiedOnly?'':'<th>Submission status</th><th>Version</th><th>Submitted at</th><th>Latest review remark</th>')+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
   const body=rows.map(row=>'<tr>'+(central?'<td>'+esc(row.parentOffice||'')+'</td>':'')+'<td>'+esc(row.subOffice||'')+'</td>'+(verifiedOnly?'':'<td>'+statusTag(row.submissionStatus||'LIVE')+'</td><td>'+esc(row.submissionVersion||'1')+'</td><td>'+esc(date(row.submittedAt))+'</td><td>'+esc(row.reviewRemark||'—')+'</td>')+fields.map(f=>'<td>'+esc(row[f.key]??'')+'</td>').join('')+'</tr>').join('');
-  return '<details class="compiled-annexure" open><summary><strong>Annexure '+esc(r.annexure)+'</strong><span>'+rows.length+' record(s)</span></summary>'+(rows.length?'<div class="table-wrap"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="notice">No '+(verifiedOnly?'verified':'saved')+' records for Annexure '+esc(r.annexure)+'. Official table headings are retained in print.</div>')+'</details>';
+  const content=specialMatrix?'<div class="notice info">Karnataka-specific official matrix · '+rows.length+' source record(s) · '+(verifiedOnly?'Verified records only':'Status totals are shown in the compilation summary above')+'</div>'+specialMatrix:(rows.length?'<div class="table-wrap"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="notice">No '+(verifiedOnly?'verified':'saved')+' records for Annexure '+esc(r.annexure)+'. Official table headings are retained in print.</div>');
+  return '<details class="compiled-annexure" open><summary><strong>Annexure '+esc(r.annexure)+'</strong><span>'+rows.length+' record(s)</span></summary>'+content+'</details>';
  }).join('');
  const statusLine=verifiedOnly?'Verified records: '+total:'LIVE '+counts.LIVE+' · SUBMITTED '+counts.SUBMITTED+' · VERIFIED '+counts.VERIFIED+' · RETURNED '+counts.RETURNED;
  return '<div class="notice success"><strong>'+mode+'</strong> · '+esc(office)+' · '+summary+' · '+total+' record(s) across six annexures · '+statusLine+' · refreshed '+new Date().toLocaleString('en-IN')+'.</div>'+cards;
@@ -144,7 +146,9 @@ function printAllAnnexures(central){
   const fields=r.fields||[],rows=r.records||[];
   const head=(central?'<th>Parent Office</th>':'')+'<th>Sub-office / Unit</th>'+(verifiedOnly?'':'<th>Submission Status</th><th>Version</th><th>Submitted At</th><th>Latest Review Remark</th>')+fields.map(f=>'<th>'+esc(f.label)+'</th>').join('');
   const body=rows.map(row=>'<tr>'+(central?'<td>'+esc(row.parentOffice||'')+'</td>':'')+'<td>'+esc(row.subOffice||'')+'</td>'+(verifiedOnly?'':'<td>'+esc(row.submissionStatus||'LIVE')+'</td><td>'+esc(row.submissionVersion||'1')+'</td><td>'+esc(date(row.submittedAt))+'</td><td>'+esc(row.reviewRemark||'—')+'</td>')+fields.map(f=>'<td>'+esc(row[f.key]??'')+'</td>').join('')+'</tr>').join('');
-  return '<section class="annexure '+(index?'page-break':'')+'"><h2>Annexure '+esc(r.annexure)+' — '+esc(r.title||'')+'</h2><p>'+rows.length+' record(s) · '+(verifiedOnly?'Verified only':'All statuses')+'</p>'+(rows.length?'<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>':'<table><thead><tr>'+head+'</tr></thead><tbody></tbody></table><p class="empty">No '+(verifiedOnly?'verified':'saved')+' records for this annexure.</p>')+'</section>';
+  const specialMatrix=central&&r.annexure==='Q'?renderSharedQPrintTable(rows):central&&r.annexure==='P'?renderSharedPPrintTable(rows):'';
+  const reportBody=specialMatrix?'<p>Karnataka-specific official matrix · '+rows.length+' source record(s) · '+(verifiedOnly?'Verified only':'All statuses; see compilation status summary')+'</p>'+specialMatrix:(rows.length?'<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>':'<table><thead><tr>'+head+'</tr></thead><tbody></tbody></table><p class="empty">No '+(verifiedOnly?'verified':'saved')+' records for this annexure.</p>');
+  return '<section class="annexure '+(index?'page-break':'')+'"><h2>Annexure '+esc(r.annexure)+' — '+esc(r.title||'')+'</h2><p>'+rows.length+' record(s) · '+(verifiedOnly?'Verified only':'All statuses')+'</p>'+reportBody+'</section>';
  }).join('');
  const w=window.open('','_blank');
  if(!w){say('Allow pop-ups to open the complete report print view.','error');return;}
