@@ -137,8 +137,8 @@ assert.match(shared, /<th>Submitted At<\/th>/, 'Central submissions dashboard mu
 assert.match(shared, /Previous parent-office review/, 'Sub-office entry must retain and display the previous parent-office review remark after return/edit/resubmission.');
 assert.match(shared, /Status: '\+esc\(status\)/, 'Sub-office annexure heading must show the actual workflow status.');
 
-assert(shared.includes("name:'Mysuru (44)',short:'Mysuru',no:44"), 'Annexure Q must preserve the full official PDF heading for column 44.');
-assert(shared.includes("name:'(Sum of Column (44) to (49)) (50)',short:'Karnataka Total',no:50"), 'Annexure Q must preserve the full official PDF heading for column 50.');
+assert(shared.includes("name:'Karnataka Mysuru (44)',short:'Mysuru',no:44"), 'Annexure Q must preserve the full official PDF heading for column 44.');
+assert(shared.includes("name:'Karnataka (Sum of Column (44) to (49)) (50)',short:'Karnataka Total',no:50"), 'Annexure Q must preserve the full official PDF heading for column 50.');
 assert.match(shared, /renderSharedQGrid\(rows\)/,'Annexure Q entry must use the Karnataka matrix, not generic location records.');
 assert.match(shared, /data-q-level.*data-q-location/,'Annexure Q matrix cells must save Pay Level and location together.');
 
@@ -156,13 +156,13 @@ assert.match(shared, /data-action=\"view-audit-history\"/, 'Central administrato
 assert.match(shared, /action:'cpcSharedAuditHistory'/, 'Audit-history viewer must call the dedicated backend action.');
 assert.match(shared, /chronological record of saves, submissions and parent-office decisions/, 'Audit-history panel must explain the event timeline.');
 
-assert(shared.includes("name:'Mysuru (44)',short:'Mysuru',no:44"), 'Annexure Q must show the exact PDF heading for column 44.');
-assert(shared.includes("name:'Mangaluru (45)',short:'Mangaluru',no:45"), 'Annexure Q must show the exact PDF heading for column 45.');
-assert(shared.includes("name:'Kalaburagi (46)',short:'Kalaburagi',no:46"), 'Annexure Q must show the exact PDF heading for column 46.');
-assert(shared.includes("name:'Hubli-Dharwad (47)',short:'Hubli-Dharwad',no:47"), 'Annexure Q must show the exact PDF heading for column 47.');
-assert(shared.includes("name:'Belagavi (48)',short:'Belagavi',no:48"), 'Annexure Q must show the exact PDF heading for column 48.');
-assert(shared.includes("name:'Other than these cities (49)',short:'Other than these cities',no:49"), 'Annexure Q must show the exact PDF heading for column 49.');
-assert(shared.includes("name:'(Sum of Column (44) to (49)) (50)',short:'Karnataka Total',no:50"), 'Annexure Q must show the exact PDF heading for column 50.');
+assert(shared.includes("name:'Karnataka Mysuru (44)',short:'Mysuru',no:44"), 'Annexure Q must show the exact PDF heading for column 44.');
+assert(shared.includes("name:'Karnataka Mangaluru (45)',short:'Mangaluru',no:45"), 'Annexure Q must show the exact PDF heading for column 45.');
+assert(shared.includes("name:'Karnataka Kalaburagi (46)',short:'Kalaburagi',no:46"), 'Annexure Q must show the exact PDF heading for column 46.');
+assert(shared.includes("name:'Karnataka Hubli-Dharwad (47)',short:'Hubli-Dharwad',no:47"), 'Annexure Q must show the exact PDF heading for column 47.');
+assert(shared.includes("name:'Karnataka Belagavi (48)',short:'Belagavi',no:48"), 'Annexure Q must show the exact PDF heading for column 48.');
+assert(shared.includes("name:'Karnataka Other than these cities (49)',short:'Other than these cities',no:49"), 'Annexure Q must show the exact PDF heading for column 49.');
+assert(shared.includes("name:'Karnataka (Sum of Column (44) to (49)) (50)',short:'Karnataka Total',no:50"), 'Annexure Q must show the exact PDF heading for column 50.');
 
 assert.match(shared, /function renderSharedPGrid/, 'Annexure P must render a Karnataka-specific Pay Level matrix.');
 assert.match(shared, /if\(a==='P'\)\{return \[\.\.\.card\.querySelectorAll\('\[data-p-level\]\[data-p-field\]'\)\]/, 'Annexure P matrix values must serialize to the existing backend field keys.');
@@ -172,14 +172,14 @@ assert(shared.includes("label:'No. of Person drawing HRA in Bengaluru (12)'"), '
 assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
 assert.match(shared, /data-p-level=.*data-p-field=/, 'Annexure P must expose editable Pay Level matrix cells.');
 assert(shared.includes("<th rowspan="2">Pay Level</th><th colspan="7">Karnataka</th></tr><tr>'+Q_KARNATAKA_COLUMNS.map(c=>'<th>'+esc(c.name)+'</th>').join('')"), 'Annexure Q must show each full PDF heading as an individual column, including Karnataka in columns 44–50.');
-assert(shared.includes("name:'(Sum of Column (44) to (49)) (50)'"), 'Annexure Q column 50 heading must match the PDF wording exactly.');
+assert(shared.includes("name:'Karnataka (Sum of Column (44) to (49)) (50)'"), 'Annexure Q column 50 heading must match the PDF wording exactly.');
 assert(shared.includes("function renderSharedQPrintTable(rows)"), 'Annexure Q print output must preserve the Karnataka grouped heading and columns 44–50.');
 assert(shared.includes("a==='P'?renderSharedPPrintTable(collectSharedRecords('P')):a==='Q'?renderSharedQPrintTable(collectSharedRecords('Q')):renderOfficialAnnexureTable(a,rows,fields)"), 'Annexure P and Q print must use their Karnataka PDF-aligned tables.');
 
 assert.match(shared, /function renderSharedPPrintTable\(rows\)/, 'Annexure P print must use the Karnataka Bengaluru-only PDF columns.');
 assert.match(shared, /a==='P'\?renderSharedPPrintTable\(collectSharedRecords\('P'\)\)/, 'Annexure P print must not fall back to the national HRA-X city schema.');
 assert.match(shared, /\(Sum of Column \(44\) to \(49\)\) \(50\)/, 'Annexure Q must print the official serial 50 total heading verbatim.');
-assert(shared.includes("name:'(Sum of Column (44) to (49)) (50)'"), 'Annexure Q must retain the full serial 50 heading rather than a grouped replacement.');
+assert(shared.includes("name:'Karnataka (Sum of Column (44) to (49)) (50)'"), 'Annexure Q must retain the full serial 50 heading rather than a grouped replacement.');
 
 assert.match(shared, /class="q-matrix-input q-total-input" type="text" readonly/, 'Annexure Q column 50 must use the same visible input style as the other columns while remaining calculated and read-only.');
 assert.match(shared, /el\.value=v===undefined\?'':String\(v\)/, 'Annexure Q column 50 must update as a visible field when source counts change.');
