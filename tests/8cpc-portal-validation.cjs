@@ -186,3 +186,5 @@ assert.match(shared, /el\.value=v===undefined\?'':String\(v\)/, 'Annexure Q colu
 assert.match(shared, /function validateSharedMatrixForSubmit\(a\)/, 'Annexures P and Q must validate numeric matrix cells before formal submission.');
 assert.match(shared, /if\(submit&&!validateSharedMatrixForSubmit\(a\)\)return;/, 'Invalid Annexure P/Q numeric values must block formal submission before the backend request.');
 assert.match(shared, /Enter a whole number zero or greater\./, 'Matrix validation must clearly explain the permitted numeric format.');
+
+assert.match(shared, /if\(a==='Q'&&isAdgbBengaluruWorkspace\(\)\)return renderSharedQPrintTable\(rows\);/, 'Shared O/o ADG(B) consolidated and print Q output must use the fixed Karnataka PDF columns 44–50, not the legacy national city list.');
