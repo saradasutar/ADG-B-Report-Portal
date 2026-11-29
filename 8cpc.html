@@ -509,31 +509,31 @@ function printOfficialCpc(data,scopeTitle){
  const name=(data.title||('Annexure '+a)).replace(/^Annexure [A-Z]\s*[—-]\s*/,'');
  const scope=central?'ADG(B) — all six parent-office groups':(comp?'Parent-office consolidated return':'Office submission');
  const office=central?'All six parent-office groups':(data.parentOffice||'Reporting office');
- const head='<header><b>GOVERNMENT OF INDIA · CENTRAL PUBLIC WORKS DEPARTMENT</b><h1>OFFICE OF THE ADDITIONAL DIRECTOR GENERAL (B), CPWD, BENGALURU</h1><h2>ANNEXURE '+escv(a)+' — '+escv(name)+'</h2><p>Reporting scope: '+escv(scope)+' · '+escv(office)+'</p></header>';
+ const head='<header><h2>Annexure '+escv(a)+'</h2></header>';
  const pages=[];
  const makePage=(html,label)=>'<section class="page">'+head+(label?'<div class="part">'+label+'</div>':'')+html+'</section>';
  const table=(ths,trs,cls)=>'<table class="'+(cls||'')+'"><thead>'+ths+'</thead><tbody>'+trs+'</tbody></table>';
  if(a==='L'){
   const officialFields=fields.filter(f=>f.key!=='remarks');const chunks=[officialFields.slice(0,13),officialFields.slice(13,27),officialFields.slice(27,31)];
   let offset=0;
-  chunks.forEach((fs)=>{const th='<tr><th>S. No. (1)</th>'+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(offset+i+2)+')</th>').join('')+'</tr>';const tr=records.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+fs.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'lmatrix'),'Official columns '+(offset+1)+'–'+(offset+fs.length)));offset+=fs.length;});
+  chunks.forEach((fs)=>{const th='<tr><th>S. No. (1)</th>'+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(offset+i+2)+')</th>').join('')+'</tr>';const tr=records.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+fs.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'lmatrix'),'Annexure L ('+(pages.length+1)+'/3)'));offset+=fs.length;});
  }else if(a==='N'){
   const fs=fields.filter(f=>f.key!=='payLevel'&&f.key!=='remarks'),rows=sumRows(records,fields);
-  ['FY 2023-24','FY 2024-25'].forEach(fy=>{const cols=fs.filter(f=>f.group===fy);const th='<tr><th>Risk and Hardship Allowance</th>'+cols.map((f,i)=>'<th>Number of Employee-Months for which '+escv(f.label.split(' FY ')[0])+' Allowance was Paid - '+fy+' ('+(i+(fy==='FY 2023-24'?1:10))+')</th>').join('')+'</tr>';const tr=rows.map(r=>'<tr><th>'+escv(r.payLevel)+'</th>'+cols.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'matrix'),'Number of Employee-Months · '+fy));});
+  ['FY 2023-24','FY 2024-25'].forEach(fy=>{const cols=fs.filter(f=>f.group===fy);const th='<tr><th>Risk and Hardship Allowance</th>'+cols.map((f,i)=>'<th>Number of Employee-Months for which '+escv(f.label.split(' FY ')[0])+' Allowance was Paid - '+fy+' ('+(i+(fy==='FY 2023-24'?1:10))+')</th>').join('')+'</tr>';const tr=rows.map(r=>'<tr><th>'+escv(r.payLevel)+'</th>'+cols.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'matrix'),'Annexure N ('+(fy==='FY 2023-24'?'1/2':'2/2')+')'));});
  }else if(['O','P','R'].includes(a)){
   const fs=fields.filter(f=>f.key!=='payLevel'&&f.key!=='remarks'),rows=sumRows(records,fields);
   let th='';
   if(a==='P'){th='<tr><th>HRA-X Cities</th>'+fs.map((f,i)=>'<th>'+escv(f.label.replace(' — ',' in ')).replace('Persons in position','No. of Person Position in HRA').replace('Persons drawing HRA','No. of Person drawing HRA')+' ('+(i+1)+')</th>').join('')+'</tr>';}
   else{th='<tr><th>Pay Level</th>'+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(i+2)+')</th>').join('')+'</tr>';}
   const tr=rows.map(r=>'<tr><th>'+escv(r.payLevel)+'</th>'+fs.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');
-  pages.push(makePage(table(th,tr,'matrix'),'Pay-level-wise official proforma'));
+  pages.push(makePage(table(th,tr,'matrix'),'Annexure '+a));
  }else if(a==='Q'){
   const matrix={};records.forEach(r=>{const loc=String(r.location||'').trim(),lev=String(r.payLevel||'').trim();if(!loc||!lev)return;if(!matrix[loc])matrix[loc]={};matrix[loc][lev]=(Number(matrix[loc][lev])||0)+(Number(r.employeesDrawingHra)||0);});
-  const locationField=fields.find(f=>f.key==='location');const locs=(locationField&&Array.isArray(locationField.options)&&locationField.options.length?locationField.options:Object.keys(matrix)).map(x=>String(x));locs.forEach(l=>{if(!matrix[l])matrix[l]={};});let offset=0,limit=13;while(offset<locs.length){const part=locs.slice(offset,offset+limit);const th='<tr><th>Location</th>'+part.map(l=>'<th>'+escv(l)+'</th>').join('')+'</tr>';const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'qmatrix'),'Location-wise matrix · Columns '+(offset+1)+'–'+(offset+part.length)));offset+=limit;limit=14;}
+  const locationField=fields.find(f=>f.key==='location');const locs=(locationField&&Array.isArray(locationField.options)&&locationField.options.length?locationField.options:Object.keys(matrix)).map(x=>String(x));locs.forEach(l=>{if(!matrix[l])matrix[l]={};});let offset=0,limit=13;while(offset<locs.length){const part=locs.slice(offset,offset+limit);const th='<tr><th>Location</th>'+part.map(l=>'<th>'+escv(l)+'</th>').join('')+'</tr>';const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'qmatrix'),'Annexure Q ('+(pages.length+1)+'/12)'));offset+=limit;limit=14;}
  }else{
   const th='<tr><th>S. No.</th>'+fields.map((f,i)=>'<th>'+escv(f.label)+' ('+(i+1)+')</th>').join('')+'</tr>';
   const tr=records.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+fields.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');
-  pages.push(makePage(table(th,tr,'matrix'),'Official proforma'));
+  pages.push(makePage(table(th,tr,'matrix'),'Annexure '+a));
  }
  pages[pages.length-1]=pages[pages.length-1].replace('</section>','<div class="sign"><b>Forwarded by</b><br><br>Name / Designation / Date</div></section>');
  const css='@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{margin:0;font:8px Arial;color:#111}.toolbar{position:sticky;top:0;background:#123968;color:white;padding:10px;display:flex;justify-content:space-between}.toolbar button{padding:8px 14px;margin-left:6px}.page{break-after:page;page-break-after:always;padding:0}.page:last-child{break-after:auto}header{text-align:center;margin-bottom:7px;border-bottom:1px solid #333;padding-bottom:5px}header h1{font-size:12px;margin:3px}header h2{font-size:10px;margin:3px}header p{font-size:8px;margin:4px}.part{font-weight:bold;text-align:right;margin:3px}.matrix,.lmatrix{width:100%;border-collapse:collapse;table-layout:fixed}.matrix{font-size:7px}.lmatrix{font-size:6px}.matrix th,.matrix td,.lmatrix th,.lmatrix td{border:1px solid #333;padding:3px 2px;text-align:center;overflow-wrap:anywhere}.matrix thead th,.lmatrix th{background:#e8edf2}.sign{width:28%;margin:25px 0 0 auto;border-top:1px solid #111;text-align:center;padding-top:5px;font-size:8px}@media screen{body{background:#eaf0f5}.page{background:white;margin:14px auto;padding:10mm;max-width:1600px;box-shadow:0 2px 10px #0002}}@media print{.toolbar{display:none}.page{margin:0;padding:0;box-shadow:none}}';
