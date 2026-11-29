@@ -136,3 +136,8 @@ assert.match(shared, /<th>Submitted At<\/th>/, 'Central submissions dashboard mu
 
 assert.match(shared, /Previous parent-office review/, 'Sub-office entry must retain and display the previous parent-office review remark after return/edit/resubmission.');
 assert.match(shared, /Status: '\+esc\(status\)/, 'Sub-office annexure heading must show the actual workflow status.');
+
+assert.match(shared, /Mysuru.*no:44/,'Annexure Q must use the official Karnataka location columns beginning at column 44.');
+assert.match(shared, /Karnataka total.*no:50/,'Annexure Q must end at the Karnataka total column 50.');
+assert.match(shared, /renderSharedQGrid\(rows\)/,'Annexure Q entry must use the Karnataka matrix, not generic location records.');
+assert.match(shared, /data-q-level.*data-q-location/,'Annexure Q matrix cells must save Pay Level and location together.');
