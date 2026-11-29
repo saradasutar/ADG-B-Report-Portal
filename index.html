@@ -5871,7 +5871,18 @@ body.adgb-important-links-active .adgb-side-nav [data-adgb-nav="importantLinks"]
 .adgb-8cpc-footnote{display:block;margin-top:12px;color:#607b90;font-size:10px}
 @media(max-width:760px){.adgb-8cpc-panel{padding:12px}.adgb-8cpc-quality{grid-template-columns:repeat(2,minmax(0,1fr))}.adgb-8cpc-panel .compiled-readonly-record .groups,.adgb-8cpc-panel .compiled-readonly-record .fields{grid-template-columns:1fr}.adgb-8cpc-panel .compiled-annexure>summary{align-items:flex-start;flex-direction:column}.adgb-8cpc-toolbar input{max-width:none;width:100%}}
 @media print{body *{visibility:hidden!important}.adgb-8cpc-panel,.adgb-8cpc-panel *{visibility:visible!important}.adgb-8cpc-panel{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;border:0;box-shadow:none}.adgb-8cpc-actions,.adgb-8cpc-toolbar,.adgb-8cpc-footnote{display:none!important}.adgb-8cpc-panel .compiled-annexure{break-inside:auto}.adgb-8cpc-panel .compiled-readonly-record,.adgb-8cpc-panel .compiled-readonly-record .groups details{break-inside:avoid}}
-\n</style>
+\n
+.adgb8cpc-print-meta{margin:6px 0 10px;color:#607b90;font-size:11px}
+.adgb8cpc-signatures{display:none}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ .adgb8cpc-print-meta{display:block!important;margin:8px 0 12px;color:#333}
+ .adgb8cpc-signatures{display:flex!important;justify-content:space-between;gap:24px;margin:36px 12px 18px;break-inside:avoid}
+ .adgb8cpc-signatures div{width:30%;border-top:1px solid #333;padding-top:7px;text-align:center;font-size:11px;color:#222}
+ .adgb-8cpc-panel .compiled-annexure>summary{break-after:avoid}
+ .adgb-8cpc-panel .compiled-readonly-record .groups details{break-inside:avoid}
+}
+</style>
 
 
 
@@ -6321,8 +6332,10 @@ body.adgb-important-links-active .adgb-side-nav [data-adgb-nav="importantLinks"]
         <span id="adgb8cpcUpdated" aria-live="polite">Not loaded</span>
       </div>
       <p id="adgb8cpcStatus" role="status" aria-live="polite">Load the latest saved 8th CPC submissions. All six annexures will be displayed together.</p>
+      <p class="adgb8cpc-print-meta">Data snapshot: <strong id="adgb8cpcPrintGenerated">Not loaded</strong> · Source: latest saved office submissions</p>
       <div id="adgb8cpcQuality" class="adgb-8cpc-quality" hidden></div>
       <div id="adgb8cpcResult"></div>
+      <div class="adgb8cpc-signatures" aria-label="Official verification and approval signatures"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div>
       <small class="adgb-8cpc-footnote">Read-only consolidated view. Individual office sections are intentionally not repeated. Source submissions remain unchanged; data-quality flags identify items for review and never alter submitted values.</small>
     </section>
 \n\n    <!-- PG/RTI monitoring removed from portal UI intentionally; backend registers, Drive PDFs and existing data are unchanged. -->
@@ -19029,6 +19042,6 @@ function renderAdminSubjects(){
 
   </script>
 
-<script src="adgb-8cpc-consolidated.js?v=1.3.0"></script>\n</body>
+<script src="adgb-8cpc-consolidated.js?v=1.4.0"></script>\n</body>
 
 </html> 
