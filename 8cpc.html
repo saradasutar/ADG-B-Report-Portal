@@ -516,7 +516,7 @@ function printOfficialCpc(data,scopeTitle){
  if(a==='L'){
   const officialFields=fields.filter(f=>f.key!=='remarks');const chunks=[officialFields.slice(0,13),officialFields.slice(13,27),officialFields.slice(27,31)];
   let offset=0;
-  chunks.forEach((fs)=>{const th='<tr><th>S. No.</th>'+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(offset+i+1)+')</th>').join('')+'</tr>';const tr=records.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+fs.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'lmatrix'),'Official columns '+(offset+1)+'–'+(offset+fs.length)));offset+=fs.length;});
+  chunks.forEach((fs)=>{const th='<tr><th>S. No. (1)</th>'+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(offset+i+2)+')</th>').join('')+'</tr>';const tr=records.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+fs.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'lmatrix'),'Official columns '+(offset+1)+'–'+(offset+fs.length)));offset+=fs.length;});
  }else if(a==='N'){
   const fs=fields.filter(f=>f.key!=='payLevel'&&f.key!=='remarks'),rows=sumRows(records,fields);
   ['FY 2023-24','FY 2024-25'].forEach(fy=>{const cols=fs.filter(f=>f.group===fy);const th='<tr><th>Risk and Hardship Allowance</th>'+cols.map((f,i)=>'<th>Number of Employee-Months for which '+escv(f.label.split(' FY ')[0])+' Allowance was Paid - '+fy+' ('+(i+(fy==='FY 2023-24'?1:10))+')</th>').join('')+'</tr>';const tr=rows.map(r=>'<tr><th>'+escv(r.payLevel)+'</th>'+cols.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'matrix'),'Number of Employee-Months · '+fy));});
