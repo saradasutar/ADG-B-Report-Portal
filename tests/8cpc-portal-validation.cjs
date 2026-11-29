@@ -59,7 +59,7 @@ assert.match(admin, /const chunks=\[fs\.slice\(0,9\),fs\.slice\(9,18\)\]/, 'Anne
 assert.match(admin, /Annexure Q \(cont\.\)/, 'Annexure Q final continuation sheet must be labelled as a continuation, not 13/12.');
 assert.match(admin, /allLocs\.indexOf\(l\)\+1/, 'Annexure Q must preserve original PDF location column numbers.');
 assert.match(admin, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Annexure R must include the inclusive 30-years-or-more threshold.');
-assert.match(admin, /HRA-X cities/, 'Annexure P must retain the official first-column heading.');
+assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
 assert.match(admin, /if\(a==='P'\)[\s\S]*\['city5_position','city5_hra'\]/, 'Annexure P must show only Karnataka HRA-X Bengaluru fields while retaining original saved-data keys.');
 assert.match(admin, /Person in Position in Bengaluru \(11\)/, 'Annexure P must preserve official Bengaluru column 11.');
 assert.match(admin, /No\. of Person drawing HRA in Bengaluru \(12\)/, 'Annexure P must preserve official Bengaluru column 12.');
@@ -167,7 +167,7 @@ assert.match(shared, /Karnataka — Sum of Column \(44\) to \(49\) \(50\)/, 'Ann
 assert.match(shared, /function renderSharedPGrid/, 'Annexure P must render a Karnataka-specific Pay Level matrix.');
 assert.match(shared, /if\(a==='P'\)\{return \[\.\.\.card\.querySelectorAll\('\[data-p-level\]\[data-p-field\]'\)\]/, 'Annexure P matrix values must serialize to the existing backend field keys.');
 
-assert.match(shared, /label:'Person in Position in Bengaluru \\(11\\)'/, 'Annexure P must retain the exact official PDF wording for Bengaluru column 11.');
-assert.match(shared, /label:'No\\. of Person drawing HRA in Bengaluru \\(12\\)'/, 'Annexure P must retain the exact official PDF wording for Bengaluru column 12.');
-assert.match(shared, /<th>HRA-X cities<\\/th>/, 'Annexure P must retain the official first-column heading.');
+assert(shared.includes("label:'Person in Position in Bengaluru (11)'"), 'Annexure P must retain the exact official PDF wording for Bengaluru column 11.');
+assert(shared.includes("label:'No. of Person drawing HRA in Bengaluru (12)'"), 'Annexure P must retain the exact official PDF wording for Bengaluru column 12.');
+assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
 assert.match(shared, /data-p-level=.*data-p-field=/, 'Annexure P must expose editable Pay Level matrix cells.');
