@@ -150,6 +150,40 @@ main{max-width:1380px;margin:24px auto;padding:0 22px 56px}
 .n-grid-meta input:focus{outline:0;border-color:#1765a5;box-shadow:0 0 0 3px #1765a51b}
 @media(max-width:560px){.n-grid-meta{grid-template-columns:1fr;margin-left:10px;margin-right:10px;padding:11px}}
 
+
+/* Readability upgrade — comfortable form typography */
+@media screen{
+ body{font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+ .shared-annexure-card,.annexure-work-card{font-size:15px;line-height:1.55}
+ .shared-annexure-card label,.annexure-work-card label,
+ .shared-annexure-card .field-label,.annexure-work-card .entry-field-label{font-size:14px!important;line-height:1.5;font-weight:700}
+ .shared-annexure-card input,.shared-annexure-card select,.shared-annexure-card textarea,
+ .annexure-work-card input,.annexure-work-card select,.annexure-work-card textarea{
+   font-size:15px!important;line-height:1.5;min-height:46px;padding:10px 13px;border-radius:9px
+ }
+ .shared-annexure-card textarea,.annexure-work-card textarea{min-height:88px}
+ .shared-annexure-card .groups details>summary,.annexure-work-card .entry-group-title{
+   font-size:14px!important;line-height:1.5;font-weight:800;padding-top:14px;padding-bottom:14px
+ }
+ .shared-annexure-card .workspace-entry-heading h3,.annexure-work-card .table-toolbar b{font-size:19px!important;line-height:1.35}
+ .shared-annexure-card .workspace-entry-heading p,.shared-annexure-card .help,
+ .annexure-work-card .entry-help,.annexure-work-card .grid-foot{font-size:13px!important;line-height:1.6}
+ .shared-annexure-card button,.annexure-work-card button{font-size:14px!important;min-height:42px}
+ .n-grid-intro strong{font-size:16px!important}.n-grid-intro small{font-size:13px!important;line-height:1.5}
+ .n-grid-intro>span{font-size:12px!important}
+ .n-grid thead tr:first-child th{font-size:14px!important}
+ .n-grid thead tr:nth-child(2) th{font-size:12px!important;line-height:1.55}
+ .n-grid tbody .n-level{font-size:14px!important}
+ .n-grid td input{font-size:15px!important;min-height:44px}
+ .n-grid-meta label,.n-grid-remarks label{font-size:13px!important}
+ .n-grid-meta input,.n-grid-remarks input{font-size:15px!important;min-height:46px}
+}
+@media(max-width:700px){
+ .shared-annexure-card input,.shared-annexure-card select,.shared-annexure-card textarea,
+ .annexure-work-card input,.annexure-work-card select,.annexure-work-card textarea{font-size:16px!important}
+ .n-grid thead tr:nth-child(2) th{font-size:12px!important}
+}
+
 </style>
 </head>
 <body>
