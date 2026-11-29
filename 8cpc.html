@@ -272,7 +272,7 @@ main{max-width:1600px;margin:22px auto;padding:0 clamp(12px,2vw,28px)}.hero{back
 .compile-office-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}.compile-office-card{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;padding:12px 14px;border:1px solid #d7e4ef;border-radius:11px;background:linear-gradient(135deg,#f8fbff,#f1f8f8)}.compile-office-card strong{font-size:13px;color:#17416b}.compile-office-card b{grid-row:span 2;font-size:24px;color:#087e80}.compile-office-card small{font-size:11px;color:#71849b}.data-table td{vertical-align:top}.compile-office-summary+ .notice{margin-top:12px}
 
 .compile-section-title{margin:18px 0 5px;color:#173f69;font-size:17px}.compile-section-title+.sub{margin:0 0 10px;font-size:13px}
-</style>
+.three-row-fields{display:grid!important;grid-template-columns:none!important;grid-template-rows:repeat(3,minmax(0,auto))!important;grid-auto-flow:column!important;grid-auto-columns:minmax(190px,1fr)!important;align-items:start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin}.three-row-fields>.field,.three-row-fields>.entry-data-field{min-width:0}</style>
 </head>
 <body>
 <header><div class="head">
@@ -430,7 +430,7 @@ function renderAllAnnexureCards(){
 }
 function renderFieldGroup(title,fields,row,locked,extraClass=''){
  if(!fields.length)return '';
- return '<section class="entry-field-group '+extraClass+'"><div class="entry-group-title"><span class="entry-group-name">'+esc(title)+'</span><span class="entry-group-count">'+fields.length+' field(s)</span></div><div class="entry-field-grid">'+fields.map(f=>'<div class="entry-data-field"><label><span class="entry-field-label">'+esc(displayLabel(f))+'</span>'+(f.required?'<i class="required-chip">Required</i>':'')+'</label>'+fieldInput(f,row[f.key]??'',locked)+'</div>').join('')+'</div></section>';
+ return '<section class="entry-field-group '+extraClass+'"><div class="entry-group-title"><span class="entry-group-name">'+esc(title)+'</span><span class="entry-group-count">'+fields.length+' field(s)</span></div><div class="entry-field-grid three-row-fields">'+fields.map(f=>'<div class="entry-data-field"><label><span class="entry-field-label">'+esc(displayLabel(f))+'</span>'+(f.required?'<i class="required-chip">Required</i>':'')+'</label>'+fieldInput(f,row[f.key]??'',locked)+'</div>').join('')+'</div></section>';
 }
 function renderRecordLayout(a,fields,row,locked){
  const grouped={};fields.forEach(f=>(grouped[f.group||'Annexure fields']??=[]).push(f));
