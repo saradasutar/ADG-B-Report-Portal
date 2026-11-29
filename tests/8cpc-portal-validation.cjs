@@ -156,13 +156,13 @@ assert.match(shared, /data-action=\"view-audit-history\"/, 'Central administrato
 assert.match(shared, /action:'cpcSharedAuditHistory'/, 'Audit-history viewer must call the dedicated backend action.');
 assert.match(shared, /chronological record of saves, submissions and parent-office decisions/, 'Audit-history panel must explain the event timeline.');
 
-assert.match(shared, /Karnataka — Mysuru \(44\)/, 'Annexure Q must use the exact Karnataka Mysuru heading and PDF column number 44.');
-assert.match(shared, /Karnataka — Mangaluru \(45\)/, 'Annexure Q must use the exact Karnataka Mangaluru heading and PDF column number 45.');
-assert.match(shared, /Karnataka — Kalaburagi \(46\)/, 'Annexure Q must use the exact Karnataka Kalaburagi heading and PDF column number 46.');
-assert.match(shared, /Karnataka — Hubli-Dharwad \(47\)/, 'Annexure Q must use the exact Karnataka Hubli-Dharwad heading and PDF column number 47.');
-assert.match(shared, /Karnataka — Belagavi \(48\)/, 'Annexure Q must use the exact Karnataka Belagavi heading and PDF column number 48.');
-assert.match(shared, /Karnataka — Other than these cities \(49\)/, 'Annexure Q must use the exact Karnataka other-cities heading and PDF column number 49.');
-assert.match(shared, /Karnataka — Sum of Column \(44\) to \(49\) \(50\)/, 'Annexure Q column 50 must show the official Karnataka sum heading.');
+assert(shared.includes("name:'Mysuru (44)',short:'Mysuru',no:44"), 'Annexure Q must preserve the exact Karnataka Mysuru heading and column 44.');
+assert(shared.includes("name:'Mangaluru (45)',short:'Mangaluru',no:45"), 'Annexure Q must preserve the exact Karnataka Mangaluru heading and column 45.');
+assert(shared.includes("name:'Kalaburagi (46)',short:'Kalaburagi',no:46"), 'Annexure Q must preserve the exact Karnataka Kalaburagi heading and column 46.');
+assert(shared.includes("name:'Hubli-Dharwad (47)',short:'Hubli-Dharwad',no:47"), 'Annexure Q must preserve the exact Karnataka Hubli-Dharwad heading and column 47.');
+assert(shared.includes("name:'Belagavi (48)',short:'Belagavi',no:48"), 'Annexure Q must preserve the exact Karnataka Belagavi heading and column 48.');
+assert(shared.includes("name:'Other than these cities (49)',short:'Other than these cities',no:49"), 'Annexure Q must preserve the exact Karnataka other-cities heading and column 49.');
+assert(shared.includes("name:'(Sum of Column (44) to (49)) (50)',short:'Karnataka Total',no:50"), 'Annexure Q must preserve the exact PDF total heading and column 50.');
 
 assert.match(shared, /function renderSharedPGrid/, 'Annexure P must render a Karnataka-specific Pay Level matrix.');
 assert.match(shared, /if\(a==='P'\)\{return \[\.\.\.card\.querySelectorAll\('\[data-p-level\]\[data-p-field\]'\)\]/, 'Annexure P matrix values must serialize to the existing backend field keys.');
@@ -174,7 +174,7 @@ assert.match(shared, /data-p-level=.*data-p-field=/, 'Annexure P must expose edi
 assert(shared.includes("<th colspan=\"7\">Karnataka</th>"), 'Annexure Q must show Karnataka as the grouped heading spanning columns 44–50, matching the PDF.');
 assert(shared.includes("name:'(Sum of Column (44) to (49)) (50)'"), 'Annexure Q column 50 heading must match the PDF wording exactly.');
 assert(shared.includes("function renderSharedQPrintTable(rows)"), 'Annexure Q print output must preserve the Karnataka grouped heading and columns 44–50.');
-assert(shared.includes("a==='Q'?renderSharedQPrintTable(rows):renderOfficialAnnexureTable(a,rows,fields)"), 'Annexure Q print must use its PDF-aligned table.');
+assert(shared.includes("a==='P'?renderSharedPPrintTable(collectSharedRecords('P')):a==='Q'?renderSharedQPrintTable(collectSharedRecords('Q')):renderOfficialAnnexureTable(a,rows,fields)"), 'Annexure P and Q print must use their Karnataka PDF-aligned tables.');
 
 assert.match(shared, /function renderSharedPPrintTable\(rows\)/, 'Annexure P print must use the Karnataka Bengaluru-only PDF columns.');
 assert.match(shared, /a==='P'\?renderSharedPPrintTable\(collectSharedRecords\('P'\)\)/, 'Annexure P print must not fall back to the national HRA-X city schema.');
