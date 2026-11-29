@@ -151,3 +151,7 @@ assert.match(shared, /<th>Submitted at<\/th>/, 'Monitoring compilation must disp
 assert.match(shared, /<th>Latest Review Remark<\/th>/, 'Printed monitoring compilation must include the latest review remark.');
 
 assert.match(shared, /@page\{size:A4 landscape;margin:10mm\}/, 'The six-annexure compilation print view must use compact A4 landscape pages.');
+
+assert.match(shared, /data-action=\"view-audit-history\"/, 'Central administrator submissions must provide an audit-history action.');
+assert.match(shared, /action:'cpcSharedAuditHistory'/, 'Audit-history viewer must call the dedicated backend action.');
+assert.match(shared, /chronological record of saves, submissions and parent-office decisions/, 'Audit-history panel must explain the event timeline.');
