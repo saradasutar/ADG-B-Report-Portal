@@ -163,7 +163,10 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const valueField=(fields||[]).find(f=>/hra|employee|number|count/i.test(String(f.key||'')+' '+String(f.label||''))&&f.key!==levelKey&&f.key!==locField?.key);
   const locKey=locField?.key||'location',valueKey=valueField?.key||'employeesDrawingHra';
   const allLocations=[...(locField?.options||[]).map(v=>String(v)),...rows.map(r=>String(r?.[locKey]||''))].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
-  const locations=isAdgbBengaluruWorkspace()?allLocations.filter(isAdgbQLocation):allLocations;
+  const adgbCityNames=['Bengaluru','Mysore','Hubli','Gubbi','Challakere','Kalaburgi','Gomti'];
+  const locations=isAdgbBengaluruWorkspace()
+   ?adgbCityNames.map(name=>allLocations.find(v=>isAdgbQLocation(v)&&({bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i}[name.toLowerCase()]||/$a/.test(v)))||name)
+   :allLocations;
   const chunks=[];if(locations.length){chunks.push(locations.slice(0,13));for(let i=13;i<locations.length;i+=14)chunks.push(locations.slice(i,i+14));}
   const blocks=chunks.map((part,idx)=>{
    const first=allLocations.indexOf(part[0])+1,last=allLocations.indexOf(part[part.length-1])+1;
@@ -171,8 +174,9 @@ function renderOfficialAnnexureTable(a,rows,fields){
    const body=levels.map(level=>{
     const matching=rows.filter(r=>String(r?.[levelKey]||r?.payLevel||'')===level);
     return '<tr><th>'+esc(level)+'</th>'+part.map(loc=>{
-     const item=matching.find(r=>String(r?.[locKey]||'')===loc);
-     return '<td>'+esc(item&&item[valueKey]!==undefined&&item[valueKey]!==null&&String(item[valueKey])!==''?item[valueKey]:'')+'</td>';
+     const total=matching.filter(r=>String(r?.[locKey]||'')===loc).reduce((sum,item)=>sum+(Number(item?.[valueKey])||0),0);
+     const hasValue=matching.some(r=>String(r?.[locKey]||'')===loc&&String(r?.[valueKey]??'').trim()!=='');
+     return '<td>'+esc(hasValue?total:'')+'</td>';
     }).join('')+'</tr>';
    }).join('');
    const label=isAdgbBengaluruWorkspace()?'Annexure Q — ADG(B) local city extract':idx<12?'Annexure Q ('+(idx+1)+'/12)':'Annexure Q (cont.)';
@@ -291,19 +295,16 @@ function renderEntryCompilationResult(compilation,generated,selectedOffice='__AL
  const workspaces=selectedOffice==='__ALL__'?allWorkspaces:allWorkspaces.filter(x=>String(x.subOffice||'')===selectedOffice);
  const offices=compilation.offices||[],annexures=compilation.annexures||[];
  const total=annexures.reduce((n,a)=>n+getMergedAnnexureRecords(workspaces,a.id).length,0);
- const officeLabel=selectedOffice==='__ALL__'?'All CE(B) offices':selectedOffice;
+ const officeLabel='Main Office — Consolidated Return';
  const contributed=[...new Set(workspaces.filter(x=>(x.rows||[]).length).map(x=>String(x.subOffice||'')))].filter(Boolean).length;
  const sections=annexures.map(a=>{
   const fields=getOfficialSharedFields(a.fields||[]),rows=getMergedAnnexureRecords(workspaces,a.id);
-  const records=rows.map((row,index)=>renderCompiledReadOnlyRecord(a.id,row,index,fields)).join('');
-  const submitted=workspaces.filter(x=>x.annexure===a.id&&getMergedAnnexureRecords([x],a.id).length>0).length;
-  const empty=selectedOffice==='__ALL__'?'No saved records have been received for this annexure yet.':'No saved records from '+esc(officeLabel)+' have been received for this annexure yet.';
-  return '<details class="compiled-annexure compiled-form-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+rows.length+' record(s) · '+submitted+'/'+(selectedOffice==='__ALL__'?offices.length:1)+' reporting unit(s) contributed</span></summary><div class="compiled-annexure-body"><section class="compiled-master-office"><div class="compiled-master-office-heading"><strong>'+esc(officeLabel)+' — '+(selectedOffice==='__ALL__'?'Consolidated Main Office Return':'Reporting Unit Return')+'</strong><span>'+rows.length+' record(s)</span></div><div class="shared-record-list">'+(records||'<div class="empty">'+empty+'</div>')+'</div></section></div></details>';
+  const table=renderOfficialAnnexureTable(a.id,rows,fields);
+  const empty='<div class="empty">No saved records have been received for this annexure yet. The complete official table structure is shown above.</div>';
+  return '<details class="compiled-annexure compiled-form-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+rows.length+' source record(s)</span></summary><div class="compiled-annexure-body"><section class="compiled-master-office"><div class="compiled-master-office-heading"><strong>'+esc(officeLabel)+'</strong><span>'+rows.length+' source record(s)</span></div>'+table+(rows.length?'':empty)+'</section></div></details>';
  }).join('');
- const select='<div class="field" style="min-width:240px;flex:1"><label for="entryPrintOfficeSelect">View / print reporting unit</label><select id="entryPrintOfficeSelect"><option value="__ALL__">All CE(B) offices — complete consolidated return</option>'+offices.map(o=>'<option value="'+esc(o.name)+'" '+(o.name===selectedOffice?'selected':'')+'>'+esc(o.name)+'</option>').join('')+'</select></div>';
- host.innerHTML='<div class="notice '+(total?'success':'')+'">'+esc(officeLabel)+' compilation · '+(selectedOffice==='__ALL__'?offices.length+' reporting units configured':'Selected reporting unit')+' · '+annexures.length+' annexures · '+total+' saved record(s)'+(selectedOffice==='__ALL__'?' · '+contributed+' reporting units contributed.':' · '+(total?'Saved data for this reporting unit.':'No data has been submitted by this reporting unit yet.'))+'</div><div class="compiled-all-actions" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">'+select+'<button type="button" class="btn secondary" id="entryPrintCompiledBtn">Print selected office / Save PDF</button></div>'+sections;
- $('#entryPrintOfficeSelect').onchange=()=>renderEntryCompilationResult(compilation,generated,$('#entryPrintOfficeSelect').value);
- $('#entryPrintCompiledBtn').onclick=()=>printEntryCombinedCompilation(compilation,generated,selectedOffice);
+ host.innerHTML='<div class="notice '+(total?'success':'')+'">'+esc(officeLabel)+' · '+offices.length+' reporting units configured · '+annexures.length+' annexures · '+total+' saved source record(s) · '+contributed+' contributing reporting unit(s). Sub-office-specific printing is available only from Data Entry.</div><div class="compiled-all-actions" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><button type="button" class="btn secondary" id="entryPrintCompiledBtn">Print main-office consolidated return / Save PDF</button></div>'+sections;
+ $('#entryPrintCompiledBtn').onclick=()=>printEntryCombinedCompilation(compilation,generated,'__ALL__');
 }
 let entryCompilationRequestInFlight=false;
 async function loadEntryCombinedCompilation(options={}){
@@ -374,7 +375,7 @@ function isAdgbBengaluruWorkspace(){
 function isAdgbQLocation(value){
  const v=String(value||'').trim();
  // Annexure Q cities applicable to the ADG(B) return.
- return /^(?:Bengaluru|Bangalore|Mysore|Mysuru|Hubli|Hubballi|Gubbi|Challekere|Challakere)$/i.test(v);
+ return /^(?:Bengaluru|Bangalore|Mysore|Mysuru|Hubli|Hubballi|Gubbi|Challekere|Challakere|Kalaburgi|Kalaburagi|Gulbarga|Gomti)$/i.test(v);
 }
 function officialQLocationOptions(field){
  const options=(field?.options||[]).map(v=>String(v));
