@@ -188,3 +188,4 @@ assert.match(shared, /const blank=inputs\\.filter\\(el=>String\\(el\\.value\\)\\
 assert.match(shared, /Complete every Karnataka matrix cell/, 'Formal submission must instruct offices to enter zero for nil cells.');
 assert.match(shared, /if\(submit&&!validateSharedMatrixForSubmit\(a\)\)return;/, 'Invalid Annexure P/Q numeric values must block formal submission before the backend request.');
 assert.match(shared, /Enter a whole number zero or greater\./, 'Matrix validation must clearly explain the permitted numeric format.');
+// Karnataka matrix completeness regression coverage is intentionally strict: blank is not nil; zero is nil.
