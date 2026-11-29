@@ -61,4 +61,53 @@ assert.match(shared, /kalaburgi:\/kalaburgi\|kalaburagi\|gulbarga\/i/, 'Annexure
 assert.match(shared, /Annexure Q \(cont\.\)/, 'Shared Annexure Q must retain the continuation sheet.');
 assert.match(shared, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Shared Annexure R must use the official inclusive 30-years-or-more threshold.');
 
+
+assert.match(admin, /function xlsxZipStore\(files\)/, 'The Excel export must package a genuine Open XML ZIP workbook.');
+assert.match(admin, /application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet/, 'The workbook must use the official XLSX MIME type.');
+assert.match(admin, /ADGB_8CPC_All_Six_Annexures_Consolidated\.xlsx/, 'The consolidated workbook must be downloaded with an .xlsx extension.');
+assert.doesNotMatch(admin, /ADGB_8CPC_All_Six_Annexures_Consolidated\.xls['"]/, 'The old XML Spreadsheet .xls export must not remain.');
+assert.match(admin, /function printCompilation\(\)\{\s*if\(!state\.compile\)return;/, 'Selected-annexure printing must allow a blank working copy.');
+assert.doesNotMatch(admin, /function printCompilation\(\)\{if\(!state\.compile\|\|!state\.compile\.records\?\.length\)/, 'Printing must not be blocked when an annexure has no saved rows.');
+assert.match(admin, /Designation: <span class="designation-blank"><\/span>/, 'The printed designation field must remain blank for manual completion.');
+assert.match(shared, /Designation: <span class="designation-blank"><\/span>/, 'Shared office print copies must leave designation blank.');
+assert.match(admin, /else\{chunks\.push\(\[\]\);\}/, 'Annexure Q must still render a printable table when no location options or records are available.');
+
+// Execute the XLSX package builder with six synthetic annexures and inspect the ZIP entries.
+const vm = require('node:vm');
+const builderStart = admin.indexOf('function xlsxColumnName(');
+const builderEnd = admin.indexOf('async function exportAllAnnexuresExcel()', builderStart);
+assert(builderStart >= 0 && builderEnd > builderStart, 'XLSX builder source must be available for a runtime package test.');
+const builderContext = {
+  TextEncoder, DataView, Uint8Array,
+  xmlEscape: value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'),
+  buildCompilationTotals: () => [{ payLevel: 'Level 1', amount: 12 }]
+};
+vm.runInNewContext(admin.slice(builderStart, builderEnd), builderContext);
+const sampleResults = ['L','N','O','P','Q','R'].map(annexure => ({
+  annexure,
+  fields: [{ key: 'amount', label: 'Amount', type: 'number' }],
+  records: [{ parentOffice: 'ADG(B)', subOffice: 'Bengaluru', amount: 12 }]
+}));
+const xlsxBytes = builderContext.buildAllAnnexuresExcelWorkbook(sampleResults);
+assert.equal(xlsxBytes[0], 0x50, 'XLSX archive must start with ZIP signature P.');
+assert.equal(xlsxBytes[1], 0x4b, 'XLSX archive must start with ZIP signature K.');
+let zipOffset = 0;
+const zipEntries = new Map();
+while (zipOffset + 30 < xlsxBytes.length) {
+  const view = new DataView(xlsxBytes.buffer, xlsxBytes.byteOffset + zipOffset);
+  if (view.getUint32(0, true) !== 0x04034b50) break;
+  const nameLength = view.getUint16(26, true), extraLength = view.getUint16(28, true);
+  const size = view.getUint32(18, true);
+  const name = new TextDecoder().decode(xlsxBytes.slice(zipOffset + 30, zipOffset + 30 + nameLength));
+  const dataStart = zipOffset + 30 + nameLength + extraLength;
+  zipEntries.set(name, new TextDecoder().decode(xlsxBytes.slice(dataStart, dataStart + size)));
+  zipOffset = dataStart + size;
+}
+assert(zipEntries.has('[Content_Types].xml'), 'XLSX must contain its content-type manifest.');
+assert(zipEntries.has('xl/workbook.xml'), 'XLSX must contain a workbook definition.');
+assert(zipEntries.has('xl/styles.xml'), 'XLSX must contain workbook styles.');
+for (let i = 1; i <= 6; i++) assert(zipEntries.has('xl/worksheets/sheet' + i + '.xml'), 'XLSX must contain worksheet ' + i + '.');
+assert.match(zipEntries.get('xl/workbook.xml'), /Annexure L[\s\S]*Annexure R/, 'XLSX workbook must contain all six annexure tabs in order.');
+assert.match(zipEntries.get('xl/worksheets/sheet1.xml'), /Parent Office/, 'XLSX worksheets must preserve office grouping columns.');
+
 console.log('8th CPC portal validation passed: placement, six-annexure integration, session handling, form-style compilation, quality checks, exports, print layout and shared-entry validation.');
