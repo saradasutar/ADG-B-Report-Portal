@@ -161,16 +161,19 @@ async function loadEntryCombinedCompilation(){
    return '<details class="compiled-annexure compiled-form-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+rows.length+' consolidated record(s) · '+submitted+'/'+offices.length+' offices contributed</span></summary><div class="compiled-annexure-body"><section class="compiled-master-office"><div class="compiled-master-office-heading"><strong>CE(B) — Consolidated Main Office Return</strong><span>'+rows.length+' combined record(s)</span></div><div class="shared-record-list">'+records+'</div></section></div></details>';
   }).join('');
   const generated=new Date().toLocaleString('en-IN');
-  host.innerHTML='<div class="notice success">CE(B) consolidated compilation · '+offices.length+' source offices combined · '+annexures.length+' annexures · '+total+' saved record(s). Office-wise sections have been merged into one main-office return. Source office names are not repeated in the compiled form.</div><div class="compiled-all-actions"><button type="button" class="btn secondary" id="entryPrintCompiledBtn">Print / Save complete report as PDF</button></div>'+sections;
-  $('#entryPrintCompiledBtn').onclick=()=>printEntryCombinedCompilation(r,generated);
+  host.innerHTML='<div class="notice success">CE(B) consolidated compilation · '+offices.length+' source offices combined · '+annexures.length+' annexures · '+total+' saved record(s). Office-wise sections have been merged into one main-office return. Source office names are not repeated in the compiled form.</div><div class="compiled-all-actions" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div class="field" style="min-width:240px;flex:1"><label for="entryPrintOfficeSelect">Print data for</label><select id="entryPrintOfficeSelect"><option value="__ALL__">All CE(B) offices — complete consolidated return</option>'+offices.map(o=>'<option value="'+esc(o.name)+'">'+esc(o.name)+'</option>').join('')+'</select></div><button type="button" class="btn secondary" id="entryPrintCompiledBtn">Print selected office / Save PDF</button></div>'+sections;
+  $('#entryPrintCompiledBtn').onclick=()=>printEntryCombinedCompilation(r,generated,$('#entryPrintOfficeSelect').value);
  }catch(e){
   host.innerHTML='<div class="notice error">Compilation could not be completed. '+esc(e.message)+'</div>';
  }finally{
   button.disabled=false;button.textContent='View Compiled Data';
  }
 }
-function printEntryCombinedCompilation(compilation,generated){
- const annexures=compilation.annexures||[],workspaces=compilation.workspaces||[];
+function printEntryCombinedCompilation(compilation,generated,selectedOffice='__ALL__'){
+ const annexures=compilation.annexures||[],allWorkspaces=compilation.workspaces||[];
+ const workspaces=selectedOffice==='__ALL__'?allWorkspaces:allWorkspaces.filter(x=>String(x.subOffice||'')===selectedOffice);
+ const officeLabel=selectedOffice==='__ALL__'?'All CE(B) offices':selectedOffice;
+ if(selectedOffice!=='__ALL__'&&!workspaces.some(x=>(x.rows||[]).length)){say('No saved records were found for '+selectedOffice+'. Nothing was sent to print.','error');return;}
  const sections=annexures.map((a,index)=>{
   const fields=a.fields||[];
   let rows=getMergedAnnexureRecords(workspaces,a.id);
@@ -180,11 +183,11 @@ function printEntryCombinedCompilation(compilation,generated){
    const groupHtml=Object.entries(groups).map(([group,items])=>'<div class="group"><h4>'+esc(group)+'</h4><div class="fields">'+items.map(f=>'<div class="field"><label>'+esc(f.label)+(f.required?' *':'')+'</label><div class="value">'+esc(row[f.key]===undefined||row[f.key]===null||row[f.key]===''?'—':row[f.key])+'</div></div>').join('')+'</div></div>').join('');
    return '<div class="record"><h4>Record '+(ri+1)+'</h4>'+groupHtml+'</div>';
   }).join('');
-  return '<section class="annexure '+(index?'page-break':'')+'"><h2>'+esc(a.title||('Annexure '+a.id))+' — CE(B) Consolidated Return</h2>'+records+'</section>';
+  return '<section class="annexure '+(index?'page-break':'')+'"><h2>'+esc(a.title||('Annexure '+a.id))+' — '+esc(officeLabel)+' Return</h2>'+(records||'<p class="empty">No saved records for this office in Annexure '+esc(a.id)+'.</p>')+'</section>';
  }).join('');
  const w=window.open('','_blank');
  if(!w){say('Allow pop-ups to open the complete report print view.','error');return;}
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>CE(B) Consolidated 8th CPC Return</title><style>body{font:10px Arial;color:#18364d;margin:12mm}h1{font-size:19px}h2{font-size:15px;border-bottom:2px solid #234;padding-bottom:6px}.meta{margin-bottom:18px}.record{padding:10px;border:1px solid #dce5ec;margin:10px 0;break-inside:avoid}.record>h4{margin:0 0 8px}.group{border:1px solid #d5e1e9;border-radius:6px;margin:8px 0;break-inside:avoid}.group>h4{margin:0;padding:7px;background:#f0f5f8}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}.field label{display:block;font-weight:bold;font-size:8px;margin-bottom:4px}.value{min-height:18px;padding:5px;border:1px solid #d3dfe8;border-radius:4px;overflow-wrap:anywhere}.page-break{break-before:page;page-break-before:always}.sign{margin-top:35px;display:flex;justify-content:space-between}.sign div{width:30%;border-top:1px solid #333;padding-top:6px;text-align:center}@page{size:A4 portrait;margin:10mm}</style></head><body><h1>CE(B) — Consolidated 8th Central Pay Commission Return</h1><p class="meta">All reporting-office submissions combined into one main-office return · '+annexures.length+' annexures · Generated '+esc(generated)+'</p>'+sections+'<div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div></body></html>');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>CE(B) '+esc(officeLabel)+' 8th CPC Return</title><style>body{font:10px Arial;color:#18364d;margin:12mm}h1{font-size:19px}h2{font-size:15px;border-bottom:2px solid #234;padding-bottom:6px}.meta{margin-bottom:18px}.record{padding:10px;border:1px solid #dce5ec;margin:10px 0;break-inside:avoid}.record>h4{margin:0 0 8px}.group{border:1px solid #d5e1e9;border-radius:6px;margin:8px 0;break-inside:avoid}.group>h4{margin:0;padding:7px;background:#f0f5f8}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}.field label{display:block;font-weight:bold;font-size:8px;margin-bottom:4px}.value{min-height:18px;padding:5px;border:1px solid #d3dfe8;border-radius:4px;overflow-wrap:anywhere}.page-break{break-before:page;page-break-before:always}.sign{margin-top:35px;display:flex;justify-content:space-between}.sign div{width:30%;border-top:1px solid #333;padding-top:6px;text-align:center}@page{size:A4 portrait;margin:10mm}</style></head><body><h1>CE(B) — Consolidated 8th Central Pay Commission Return</h1><p class="meta">'+esc(officeLabel)+' · '+(selectedOffice==='__ALL__'?'All reporting-office submissions combined':'Only records entered by the selected sub-office')+' · '+annexures.length+' annexures · Generated '+esc(generated)+'</p>'+sections+'<div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div></body></html>');
  w.document.close();
 }
 function sharedNLevels(){return ['Level 1','Level 2','Level 3','Level 4','Level 5','Level 5A','Level 6','Level 7','Level 8','Level 9','Level 10','Level 10A','Level 10B','Level 11','Level 12','Level 12A','Level 12B','Level 13','Level 13A','Level 13B','Level 14','Level 15','Level 16','Level 17','Level 18'];}
