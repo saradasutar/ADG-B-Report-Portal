@@ -249,6 +249,15 @@ function renderSharedQPrintTable(rows){
  const body=levels.map(level=>{let total=0;const cells=Q_KARNATAKA_COLUMNS.map(c=>{if(c.no===50)return '<td>'+esc(total)+'</td>';const value=map.get(level+'|'+c.no)||0;total+=value;return '<td>'+esc(value)+'</td>';}).join('');return '<tr><th>'+esc(level)+'</th>'+cells+'</tr>';}).join('');
  return '<div class="table-wrap"><table class="official-annexure-table annexure-Q"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
 }
+function renderSharedPPrintTable(rows){
+ const levels=sharedNLevels();
+ const cols=[{key:'city5_position',label:'Person in Position in Bengaluru (11)'},{key:'city5_hra',label:'No. of Person drawing HRA in Bengaluru (12)'}];
+ const map=new Map();
+ (rows||[]).forEach(r=>{const level=String(r.payLevel||'');if(!levels.includes(level))return;const current=map.get(level)||{};cols.forEach(c=>{const raw=String(r[c.key]??'').trim();if(raw!==''&&Number.isFinite(Number(raw))&&Number.isInteger(Number(raw))&&Number(raw)>=0)current[c.key]=(Number(current[c.key])||0)+Number(raw);});map.set(level,current);});
+ const head='<tr><th>HRA-X cities</th>'+cols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr>';
+ const body=levels.map(level=>{const row=map.get(level)||{};return '<tr><th>'+esc(level)+'</th>'+cols.map(c=>'<td>'+esc(row[c.key]===undefined?'':row[c.key])+'</td>').join('')+'</tr>';}).join('');
+ return '<div class="table-wrap"><table class="official-annexure-table annexure-P"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+}
 function printSharedEntryReturn(annexureId){
  const subOffice=$('#subOffice')?.value||'';
  if(!subOffice){say('Select your sub-office before printing.','error');return;}
@@ -257,7 +266,7 @@ function printSharedEntryReturn(annexureId){
   const schema=ctx.schemas?.[a];if(!schema)return '';
   const rows=collectSharedRecords(a).filter(row=>hasOfficialSharedData(row,a));
   const fields=getOfficialSharedFields(schema.fields||[],a);
-  const body=a==='Q'?renderSharedQPrintTable(rows):renderOfficialAnnexureTable(a,rows,fields);
+  const body=a==='P'?renderSharedPPrintTable(collectSharedRecords('P')):a==='Q'?renderSharedQPrintTable(collectSharedRecords('Q')):renderOfficialAnnexureTable(a,rows,fields);
   return '<section class="annexure '+(index?'page-break':'')+'"><h2>Annexure '+esc(a)+' — '+esc(schema.title||('Annexure '+a))+'</h2><div class="office-caption">'+esc(subOffice)+' · '+rows.length+' record(s)</div>'+body+'</section>';
  }).join('');
  const w=window.open('','_blank');
