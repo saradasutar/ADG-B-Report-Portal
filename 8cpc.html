@@ -527,7 +527,7 @@ function printOfficialCpc(data,scopeTitle){
   pages.push(makePage(table(th,tr,'matrix'),'Pay-level-wise official proforma'));
  }else if(a==='Q'){
   const matrix={};records.forEach(r=>{const loc=String(r.location||'').trim(),lev=String(r.payLevel||'').trim();if(!loc||!lev)return;if(!matrix[loc])matrix[loc]={};matrix[loc][lev]=(Number(matrix[loc][lev])||0)+(Number(r.employeesDrawingHra)||0);});
-  const locs=Object.keys(matrix);for(let i=0;i<locs.length;i+=14){const part=locs.slice(i,i+14);const th='<tr><th>Pay Level</th>'+part.map(l=>'<th>'+escv(l)+'</th>').join('')+'</tr>';const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'qmatrix'),'Location-wise matrix · Columns '+(i+1)+'–'+(i+part.length)));}
+  const locationField=fields.find(f=>f.key==='location');const locs=(locationField&&Array.isArray(locationField.options)&&locationField.options.length?locationField.options:Object.keys(matrix)).map(x=>String(x));for(let i=0;i<locs.length;i+=14){const part=locs.slice(i,i+14);const th='<tr><th>Pay Level</th>'+part.map(l=>'<th>'+escv(l)+'</th>').join('')+'</tr>';const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'qmatrix'),'Location-wise matrix · Columns '+(i+1)+'–'+(i+part.length)));}
  }else{
   const th='<tr><th>S. No.</th>'+fields.map((f,i)=>'<th>'+escv(f.label)+' ('+(i+1)+')</th>').join('')+'</tr>';
   const tr=records.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+fields.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');
