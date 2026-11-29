@@ -34,7 +34,7 @@ assert.match(html, /adgb8cpc-signatures/, 'The print report must include verific
 
 
 const admin = fs.readFileSync('8cpc.html', 'utf8');
-const adminScript = [...admin.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x => x[1]).filter(x => x.trim());
+const adminScript = [...admin.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1]).filter(x => x.trim());
 assert(adminScript.length > 0, 'Administrator form script must be present.');
 for (const source of adminScript) new Function(source);
 assert.match(admin, /const chunks=\[fs\.slice\(0,9\),fs\.slice\(9,18\)\]/, 'Annexure N must print official 9 + 9 data-column pages.');
