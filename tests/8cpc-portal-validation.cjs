@@ -155,3 +155,11 @@ assert.match(shared, /@page\{size:A4 landscape;margin:10mm\}/, 'The six-annexure
 assert.match(shared, /data-action=\"view-audit-history\"/, 'Central administrator submissions must provide an audit-history action.');
 assert.match(shared, /action:'cpcSharedAuditHistory'/, 'Audit-history viewer must call the dedicated backend action.');
 assert.match(shared, /chronological record of saves, submissions and parent-office decisions/, 'Audit-history panel must explain the event timeline.');
+
+assert.match(shared, /Karnataka — Mysuru \(44\)/, 'Annexure Q must use the exact Karnataka Mysuru heading and PDF column number 44.');
+assert.match(shared, /Karnataka — Mangaluru \(45\)/, 'Annexure Q must use the exact Karnataka Mangaluru heading and PDF column number 45.');
+assert.match(shared, /Karnataka — Kalaburagi \(46\)/, 'Annexure Q must use the exact Karnataka Kalaburagi heading and PDF column number 46.');
+assert.match(shared, /Karnataka — Hubli-Dharwad \(47\)/, 'Annexure Q must use the exact Karnataka Hubli-Dharwad heading and PDF column number 47.');
+assert.match(shared, /Karnataka — Belagavi \(48\)/, 'Annexure Q must use the exact Karnataka Belagavi heading and PDF column number 48.');
+assert.match(shared, /Karnataka — Other than these cities \(49\)/, 'Annexure Q must use the exact Karnataka other-cities heading and PDF column number 49.');
+assert.match(shared, /Karnataka — Sum of Column \(44\) to \(49\) \(50\)/, 'Annexure Q column 50 must show the official Karnataka sum heading.');
