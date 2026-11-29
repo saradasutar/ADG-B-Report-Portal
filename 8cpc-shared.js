@@ -413,10 +413,11 @@ function renderSharedRecordCard(a,record,index,schema,locked){
 function renderSharedAnnexure(a){
  const w=sharedWorkspace[a]||{rows:[{}],submission:null,error:''},schema=ctx.schemas[a];let rows=w.rows&&w.rows.length?w.rows:[{}];if(a==='N'){const ng=renderSharedNGrid(rows,false);rows=ng.rows;w.rows=rows;}
  const locked=false;
- const status=w.submission?w.submission.status:'NOT SAVED';
+ const status=w.submission?String(w.submission.status||'LIVE'):'NOT SAVED';
  const heading=schema.title||('Annexure '+a),officialFieldCount=getOfficialSharedFields(schema.fields||[],a).length+(a==='L'?1:0);
- let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+officialFieldCount+' official fields · '+rows.length+' record(s) · Status: '+esc(w.submission?'LIVE · auto-saved':status)+'</p></div><span class="workspace-secure-pill">'+'Automatic saving'+'</span></div>';
+ let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+officialFieldCount+' official fields · '+rows.length+' record(s) · Status: '+esc(status)+(w.submission?.submittedAt?' · Submitted '+esc(date(w.submission.submittedAt)):'')+'</p></div><span class="workspace-secure-pill">'+'Automatic saving'+'</span></div>';
  if(w.error)html+='<div class="notice error">'+esc(w.error)+'</div>';
+ if(w.submission?.reviewRemark)html+='<div class="notice '+(status==='RETURNED'?'error':'')+'"><strong>Previous parent-office review · '+esc(w.submission.status||'')+'</strong><div>'+esc(w.submission.reviewRemark)+'</div><small>Reviewed '+esc(date(w.submission.reviewedAt))+' · '+esc(w.submission.reviewedBy||'Parent office')+'</small></div>';
  html+='<div class="shared-status-stack"><div class="notice shared-autosave-status" data-autosave-status><strong>Auto-save</strong><span>Changes are saved automatically after you pause typing.</span></div>';
  html+='<div class="notice shared-quality-status" data-quality-status role="status" aria-live="polite">Checking required fields…</div></div>';
  html+=a==='N'?renderSharedNGrid(rows,locked).html:'<div class="shared-record-list">'+rows.map((r,i)=>renderSharedRecordCard(a,r,i,schema,locked)).join('')+'</div>';
@@ -502,7 +503,7 @@ async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
   w.rows=rows;w.submission={...(w.submission||{}),submissionId:r.submissionId,status:r.status||(submit?'SUBMITTED':'LIVE'),version:r.version,updatedAt:new Date().toISOString(),submittedAt:submit?new Date().toISOString():(w.submission?.submittedAt||'')};sharedWorkspace[a]=w;
   if(note){note.className='notice'+(submit?' success':'');note.textContent=submit?'✓ Submitted for parent-office review · Version '+r.version+'.':'✓ Saved automatically · Version '+r.version+' · Parent office and ADG(B) compilation updated.';}
   const version=card?.querySelector('[data-version-label]');if(version)version.textContent='Version '+r.version+' · '+(submit?'Submitted':'Live');
-  const heading=card?.querySelector('.workspace-entry-heading p');if(heading)heading.textContent=getOfficialSharedFields(ctx.schemas[a].fields||[],a).length+' official fields · '+rows.length+' record(s) · '+(submit?'SUBMITTED · awaiting review':'LIVE · auto-saved');
+  const heading=card?.querySelector('.workspace-entry-heading p');if(heading)heading.textContent=getOfficialSharedFields(ctx.schemas[a].fields||[],a).length+' official fields · '+rows.length+' record(s) · '+(submit?'SUBMITTED · awaiting review':(w.submission?.status||'LIVE')+' · saved');
   if(!silent)say(submit?'Annexure '+a+' submitted for review.':'Annexure '+a+' saved and shared compilation updated.','success');
  }catch(e){if(note){note.className='notice error';note.textContent='Not saved: '+e.message+'. Your entries remain on screen; use Save now to retry.';}if(!silent)say(e.message,'error');}
  finally{sharedSaving[a]=false;if(sharedSaveAgain[a]){const again=sharedSaveAgain[a];delete sharedSaveAgain[a];saveSharedAnnexure(a,!!again.submit,!!again.silent,!!again.allowEmpty);}}
