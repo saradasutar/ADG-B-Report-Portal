@@ -6,6 +6,7 @@ const app = fs.readFileSync('adgb-8cpc-consolidated.js', 'utf8');
 const sharedHtml = fs.readFileSync('8cpc-shared.html', 'utf8');
 const shared = fs.readFileSync('8cpc-shared.js', 'utf8');
 const admin = fs.readFileSync('8cpc.html', 'utf8');
+assert.match(admin, /jsonp\('cpcBootstrap',\{sessionToken:state\.token\}\)/, '8th CPC session bootstrap must use read-only JSONP rather than the iframe POST receipt transport.');
 
 function count(source, pattern) {
   return (source.match(pattern) || []).length;
