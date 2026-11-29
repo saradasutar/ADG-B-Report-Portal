@@ -517,11 +517,13 @@ function printOfficialCpc(data,scopeTitle){
   const chunks=[fields.slice(0,11),fields.slice(11,22),fields.slice(22)];
   let offset=0;
   chunks.forEach((fs)=>{const th='<tr><th>S. No.</th>'+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(offset+i+1)+')</th>').join('')+'</tr>';const tr=records.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+fs.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'lmatrix'),'Official columns '+(offset+1)+'–'+(offset+fs.length)));offset+=fs.length;});
- }else if(['N','O','P','R'].includes(a)){
+ }else if(a==='N'){
+  const fs=fields.filter(f=>f.key!=='payLevel'),rows=sumRows(records,fields);
+  ['FY 2023-24','FY 2024-25'].forEach(fy=>{const cols=fs.filter(f=>f.group===fy);const th='<tr><th>Pay Level</th>'+cols.map(f=>'<th>'+escv(f.label.replace(' '+fy,''))+'</th>').join('')+'</tr>';const tr=rows.map(r=>'<tr><th>'+escv(r.payLevel)+'</th>'+cols.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'matrix'),'Number of Employee-Months · '+fy));});
+ }else if(['O','P','R'].includes(a)){
   const fs=fields.filter(f=>f.key!=='payLevel'),rows=sumRows(records,fields);
   let th='';
-  if(a==='N'){const one=fs.filter(f=>f.group==='FY 2023-24'),two=fs.filter(f=>f.group==='FY 2024-25');th='<tr><th rowspan="2">Pay Level</th><th colspan="'+one.length+'">Number of Employee-Months — FY 2023-24</th><th colspan="'+two.length+'">Number of Employee-Months — FY 2024-25</th></tr><tr>'+fs.map(f=>'<th>'+escv(f.label.replace(/ FY \d{4}-\d{2}/,''))+'</th>').join('')+'</tr>';}
-  else if(a==='P'){const groups=[...new Set(fs.map(f=>f.group))];th='<tr><th rowspan="2">Pay Level</th>'+groups.map(g=>'<th colspan="2">'+escv(g)+'</th>').join('')+'</tr><tr>'+fs.map(f=>'<th>'+escv(f.label.replace(f.group+' — ',''))+'</th>').join('')+'</tr>';}
+  if(a==='P'){const groups=[...new Set(fs.map(f=>f.group))];th='<tr><th rowspan="2">Pay Level</th>'+groups.map(g=>'<th colspan="2">'+escv(g)+'</th>').join('')+'</tr><tr>'+fs.map(f=>'<th>'+escv(f.label.replace(f.group+' — ',''))+'</th>').join('')+'</tr>';}
   else{th='<tr><th>Pay Level</th>'+fs.map((f,i)=>'<th>'+escv(f.label)+' ('+(i+2)+')</th>').join('')+'</tr>';}
   const tr=rows.map(r=>'<tr><th>'+escv(r.payLevel)+'</th>'+fs.map(f=>'<td>'+escv(r[f.key]??0)+'</td>').join('')+'</tr>').join('');
   pages.push(makePage(table(th,tr,'matrix'),'Pay-level-wise official proforma'));
