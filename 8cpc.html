@@ -386,7 +386,7 @@ function initEntry(){
 function fillEntrySubs(){const p=$('entryParent').value;const subs=activeEntryAccess().filter(a=>a.parentOfficeId===p).map(a=>({value:a.subOffice,label:a.subOffice}));fillSelect($('entrySub'),subs,subs.length?'Select sub-office':'No assigned sub-office');if(subs.length===1)$('entrySub').value=subs[0].value;}
 function fieldInput(f,value='',locked=false){
  const val=value??'',disabled=locked?'disabled':'';
- if(f.type==='select')return '<select data-field="'+esc(f.key)+'" '+disabled+'><option value="">Select…</option>'+(f.options||[]).map(o=>'<option value="'+esc(o)+'" '+(String(val)===String(o)?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+ if(f.type==='select'){const opts=(f.options||[]).slice();if(val&&!opts.includes(String(val)))opts.unshift(String(val));return '<select data-field="'+esc(f.key)+'" '+disabled+'><option value="">Select…</option>'+opts.map(o=>'<option value="'+esc(o)+'" '+(String(val)===String(o)?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';}
  if(f.type==='number')return '<input data-field="'+esc(f.key)+'" type="number" min="0" step="1" value="'+esc(val)+'" placeholder="Enter 0 if nil" '+disabled+'>';
  if(f.label.toLowerCase().includes('remarks')||f.label.length>65||f.label.toLowerCase().includes('qualification')||f.label.toLowerCase().includes('experience'))return '<textarea data-field="'+esc(f.key)+'" placeholder="'+esc(f.label)+'" '+disabled+'>'+esc(val)+'</textarea>';
  return '<input data-field="'+esc(f.key)+'" type="text" value="'+esc(val)+'" placeholder="'+esc(f.label)+'" '+disabled+'>';
