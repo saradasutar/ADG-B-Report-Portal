@@ -441,6 +441,59 @@ main{margin:12px auto;padding:0 16px 26px}
  .workspace-controls{grid-template-columns:1fr!important}
  .workspace-controls>.workspace-status-inline{grid-column:auto}
 }
+
+/* DATA-FIRST MODE: minimise header/setup chrome so annexure fields occupy the viewport */
+@media screen and (min-width:761px){
+ .top{padding:5px 18px!important;min-height:42px!important}
+ .top-inner{min-height:32px!important;gap:8px!important}
+ .mark{width:29px!important;height:29px!important;flex-basis:29px!important;border-radius:7px!important;font-size:9px!important}
+ .top h1{font-size:15px!important;line-height:1.15!important}
+ .top-subtitle{display:inline!important;font-size:9px!important}
+ .version{padding:3px 7px!important;font-size:9px!important}
+ main{margin:5px auto!important;padding:0 10px 16px!important}
+ .workspace-hero{padding:6px 13px!important;min-height:37px!important;margin:0 0 5px!important;border-radius:0 0 8px 8px!important;box-shadow:none!important}
+ .workspace-hero-title{gap:7px!important}
+ .workspace-hero-kicker{padding:3px 6px!important;font-size:8px!important}
+ .workspace-hero h2{font-size:16px!important}
+ .workspace-hero-help{font-size:9px!important;line-height:1.2!important}
+ .entry-main-tabs{margin:4px 0 4px!important;padding:0 0 4px!important;gap:5px!important}
+ .entry-main-tab{min-height:29px!important;padding:4px 11px!important;font-size:11px!important;border-radius:7px!important}
+ .workspace-steps{display:none!important}
+ .workspace-setup{padding:6px 9px!important;margin:0 0 6px!important;border-radius:9px!important;box-shadow:none!important}
+ .workspace-setup>.workspace-section-label{display:none!important}
+ .workspace-controls{grid-template-columns:minmax(145px,.85fr) minmax(190px,1.1fr) minmax(180px,1fr) minmax(250px,1.4fr)!important;gap:6px!important;align-items:center!important}
+ .workspace-controls>.field{gap:2px!important}
+ .workspace-controls>.field label{font-size:9px!important;line-height:1.1!important;margin:0!important}
+ .workspace-controls>.field:first-child input{min-height:30px!important;height:30px!important;padding:4px 8px!important;font-size:14px!important;font-weight:900!important}
+ .workspace-controls>.field:nth-child(2) select{min-height:30px!important;height:30px!important;padding:4px 8px!important;font-size:11px!important}
+ .workspace-controls>.field:nth-child(3) .workspace-info{min-height:30px!important;height:30px!important;padding:3px 7px!important;display:flex;align-items:center;gap:5px}
+ .workspace-controls>.field:nth-child(3) .workspace-info b{font-size:10px!important;white-space:nowrap}
+ .workspace-controls>.field:nth-child(3) .workspace-info small{font-size:8px!important;margin:0!important;white-space:nowrap}
+ .workspace-status-inline{min-height:30px!important;height:30px!important;margin:0!important;padding:3px 7px!important;font-size:9px!important;line-height:1.15!important;white-space:normal}
+ .workspace-status-inline:before{width:15px!important;height:15px!important;flex-basis:15px!important}
+ #allAnnexures>.notice{margin:5px 0!important;padding:7px 10px!important}
+ .shared-annexure-card{margin:5px 0!important;border-radius:9px!important}
+ .shared-annexure-card>.workspace-entry-heading{padding:6px 11px 5px!important}
+ .shared-annexure-card .workspace-entry-heading h3{font-size:16px!important;line-height:1.2!important}
+ .shared-annexure-card .workspace-entry-heading p{font-size:9px!important;line-height:1.2!important}
+ .shared-annexure-card .shared-record-list{padding:0 7px!important}
+ .shared-annexure-card .record-card{margin:4px 0 5px!important}
+ .shared-annexure-card .record-title{padding:4px 8px!important;min-height:27px!important}
+ .shared-annexure-card .groups{gap:5px!important;padding:5px!important}
+ .shared-annexure-card .groups summary{min-height:27px!important;padding:4px 7px!important;font-size:10px!important}
+ .shared-annexure-card .fields{gap:5px 7px!important;padding:6px!important}
+ .shared-annexure-card .shared-input-field{padding:3px 5px!important}
+ .shared-annexure-card .shared-input-field label{font-size:10px!important;line-height:1.15!important}
+ .shared-annexure-card .field input,.shared-annexure-card .field select,.shared-annexure-card .shared-input-field input,.shared-annexure-card .shared-input-field select{min-height:31px!important;height:31px!important;padding:4px 7px!important;font-size:12px!important;line-height:1.2!important}
+ .shared-annexure-card .shared-input-field label:after{font-size:8px!important}
+ .shared-annexure-card .shared-status-stack{margin:4px 7px 3px!important;gap:3px!important}
+ .shared-annexure-card .shared-status-stack>.notice,.shared-annexure-card .shared-quality-status{min-height:23px!important;padding:3px 7px!important;font-size:9px!important}
+}
+@media(max-width:760px){
+ .workspace-steps{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .workspace-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .workspace-status-inline{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -449,5 +502,5 @@ main{margin:12px auto;padding:0 16px 26px}
   <section id="status" class="notice">Loading secure collection workspace…</section>
   <section id="app" class="hidden"></section>
 </main>
-<script src="8cpc-shared.js?v=17.16.15"></script>
+<script src="8cpc-shared.js?v=17.16.16"></script>
 </body></html>
