@@ -380,6 +380,24 @@ main{margin:12px auto;padding:0 16px 26px}
  .workspace-controls>.field:first-child,.workspace-controls>.field:last-child{grid-column:auto}
  .shared-annexure-card .fields{grid-template-columns:1fr!important}
 }
+
+/* Two tidy status lines: auto-save first, completion second */
+@media screen{
+ .shared-status-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:7px 12px 5px}
+ .shared-annexure-card .shared-status-stack>.notice{display:flex;align-items:center;gap:9px;min-height:29px;margin:0!important;padding:5px 10px!important;border-radius:7px;font-size:11px!important;line-height:1.3!important;border-left-width:3px!important}
+ .shared-autosave-status{background:#edf6fc!important;border-color:#d4e7f3!important;border-left-color:#2479a8!important;color:#315a73!important}
+ .shared-autosave-status strong{flex:0 0 auto;color:#1d638e;font-size:10px;letter-spacing:.02em}
+ .shared-autosave-status span{min-width:0}
+ .shared-annexure-card .shared-quality-status{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:31px;margin:0!important;padding:5px 10px!important;border-radius:7px;font-size:11px!important;line-height:1.3!important}
+ .shared-quality-status strong{font-size:11px}
+ .shared-quality-status .quality-warning{font-size:11px}
+}
+@media(max-width:600px){
+ .shared-status-stack{margin:6px 9px 4px;gap:4px}
+ .shared-annexure-card .shared-status-stack>.notice{align-items:flex-start;font-size:10px!important}
+ .shared-autosave-status strong{font-size:9px}
+ .shared-annexure-card .shared-quality-status{font-size:10px!important}
+}
 </style>
 </head>
 <body>
@@ -388,5 +406,5 @@ main{margin:12px auto;padding:0 16px 26px}
   <section id="status" class="notice">Loading secure collection workspace…</section>
   <section id="app" class="hidden"></section>
 </main>
-<script src="8cpc-shared.js?v=17.16.12"></script>
+<script src="8cpc-shared.js?v=17.16.13"></script>
 </body></html>
