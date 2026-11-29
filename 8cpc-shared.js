@@ -219,6 +219,14 @@ function renderOfficialAnnexureTable(a,rows,fields){
   }).join('');
   return '<div class="annexure-N-parts">'+blocks+'</div>';
  }
+ if(a==='P'){
+  const pCols=[{key:'city5_position',label:'Karnataka — Bengaluru — Persons in Position (11)'},{key:'city5_hra',label:'Karnataka — Bengaluru — Persons Drawing HRA (12)'}];
+  const byLevel=new Map();
+  rows.forEach(r=>{const level=String(r?.[levelKey]||r?.payLevel||'');if(!level)return;const obj=byLevel.get(level)||{};pCols.forEach(c=>{const v=r?.[c.key];if(v!==undefined&&v!==null&&String(v).trim()!=='')obj[c.key]=(Number(obj[c.key])||0)+(Number(v)||0);});byLevel.set(level,obj);});
+  const head='<tr><th>Pay Level</th>'+pCols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr>';
+  const body=levels.map(level=>{const row=byLevel.get(level)||{};return '<tr><th>'+esc(level)+'</th>'+pCols.map(c=>'<td>'+esc(row[c.key]===undefined?'':row[c.key])+'</td>').join('')+'</tr>';}).join('');
+  return '<div class="table-wrap"><table class="official-annexure-table annexure-P"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+ }
  const firstHead=a==='P'?'HRA-X cities':a==='R'?'Pay Level':'Level';
  const head='<tr><th>'+firstHead+'</th>'+cols.map(f=>'<th>'+esc(cpcOfficialLabel(a,f))+'</th>').join('')+'</tr>';
  let body='';
