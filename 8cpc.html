@@ -423,22 +423,22 @@ function renderRecordLayout(a,fields,row,locked){
  const grouped={};fields.forEach(f=>(grouped[f.group||'Annexure fields']??=[]).push(f));
  if(a==='N'){
   return ['FY 2023-24','FY 2024-25'].map(fy=>{
-   const fs=grouped[fy]||[];
+   const fs=(grouped[fy]||[]).filter(f=>f.key!=='remarks');
    return '<div class="entry-year-panel"><div class="entry-year-heading">'+esc(fy)+'<small>Employee-months · enter 0 where nil</small></div><div class="entry-region-grid">'+['R1','R2','R3'].map(region=>renderFieldGroup(region+' zone',fs.filter(f=>f.key.toUpperCase().startsWith(region.toUpperCase())),row,locked,'compact')).join('')+'</div></div>';
-  }).join('')+renderFieldGroup('Remarks',grouped.Other||[],row,locked);
+  }).join('');
  }
  if(a==='O'){
-  const years=fields.filter(f=>/^y20/.test(f.key)),first=years.filter(f=>Number(f.key.slice(1))<=2030),second=years.filter(f=>Number(f.key.slice(1))>2030);
+  const years=fields.filter(f=>/^y20/.test(f.key)&&f.key!=='remarks'),first=years.filter(f=>Number(f.key.slice(1))<=2030),second=years.filter(f=>Number(f.key.slice(1))>2030);
   return renderFieldGroup('Pay Level',fields.filter(f=>f.key==='payLevel'),row,locked,'paylevel-group')+
    '<div class="entry-year-panel"><div class="entry-year-heading">2026–2030<small>First five retirement years</small></div>'+renderFieldGroup('Annual retirement counts',first,row,locked,'year-grid five')+'</div>'+
    '<div class="entry-year-panel"><div class="entry-year-heading">2031–2036<small>Following six retirement years</small></div>'+renderFieldGroup('Annual retirement counts',second,row,locked,'year-grid six')+'</div>'+
-   renderFieldGroup('Remarks',grouped.Other||[],row,locked);
+   '';
  }
  if(a==='P'){
   const cities=Object.keys(grouped).filter(g=>g!=='Pay Level'&&g!=='Other');
   return renderFieldGroup('Pay Level',grouped['Pay Level']||[],row,locked,'paylevel-group')+
    '<div class="entry-city-grid">'+cities.map(city=>renderFieldGroup(city,grouped[city],row,locked,'city-pair')).join('')+'</div>'+
-   renderFieldGroup('Remarks',grouped.Other||[],row,locked);
+   '';
  }
  return Object.entries(grouped).map(([g,fs])=>renderFieldGroup(g,fs,row,locked,(a==='L'?'cadre-group':a==='R'?'service-group':''))).join('');
 }
@@ -531,7 +531,7 @@ function printOfficialCpc(data,scopeTitle,fragmentOnly){
   pages.push(makePage(table(th,tr,'matrix'),'Annexure '+a));
  }else if(a==='Q'){
   const matrix={};records.forEach(r=>{const loc=String(r.location||'').trim(),lev=String(r.payLevel||'').trim();if(!loc||!lev)return;if(!matrix[loc])matrix[loc]={};matrix[loc][lev]=(Number(matrix[loc][lev])||0)+(Number(r.employeesDrawingHra)||0);});
-  const locationField=fields.find(f=>f.key==='location');const locs=(locationField&&Array.isArray(locationField.options)&&locationField.options.length?locationField.options:Object.keys(matrix)).map(x=>String(x));locs.forEach(l=>{if(!matrix[l])matrix[l]={};});let offset=0,limit=13;while(offset<locs.length){const part=locs.slice(offset,offset+limit);const th='<tr><th>Location</th>'+part.map(l=>'<th>'+escv(l)+'</th>').join('')+'</tr>';const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'qmatrix'),'Annexure Q ('+(pages.length+1)+'/12)'));offset+=limit;limit=14;}
+  const locationField=fields.find(f=>f.key==='location');const locs=(locationField&&Array.isArray(locationField.options)&&locationField.options.length?locationField.options:Object.keys(matrix)).map(x=>String(x));locs.forEach(l=>{if(!matrix[l])matrix[l]={};});let offset=0,limit=13;while(offset<locs.length){const part=locs.slice(offset,offset+limit);const th='<tr><th>Location / City (official column number)</th>'+part.map(l=>'<th>'+escv(l)+' ('+(locs.indexOf(l)+1)+')</th>').join('')+'</tr>';const tr=levels.map(l=>'<tr><th>'+escv(l)+'</th>'+part.map(c=>'<td>'+escv(matrix[c][l]??0)+'</td>').join('')+'</tr>').join('');pages.push(makePage(table(th,tr,'qmatrix'),'Annexure Q ('+(pages.length+1)+'/12)'));offset+=limit;limit=14;}
  }else{
   const th='<tr><th>S. No.</th>'+fields.map((f,i)=>'<th>'+escv(f.label)+' ('+(i+1)+')</th>').join('')+'</tr>';
   const tr=records.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+fields.map(f=>'<td>'+escv(r[f.key])+'</td>').join('')+'</tr>').join('');
@@ -631,7 +631,7 @@ const autoTimers={};document.addEventListener('input',e=>{const card=e.target.cl
  previousReviewYear:'If no, indicate the last Cadre review year immediately preceding the Latest Cadre Review Year (32)'
  },
  N:{"r1h1_2324":"Number of Employee-Months for Which R1H1 Allowance Was Paid - FY 2023-24 (1)","r1h1_2425":"Number of Employee-Months for Which R1H1 Allowance Was Paid - FY 2024-25 (10)","r1h2_2324":"Number of Employee-Months for Which R1H2 Allowance Was Paid - FY 2023-24 (2)","r1h2_2425":"Number of Employee-Months for Which R1H2 Allowance Was Paid - FY 2024-25 (11)","r1h3_2324":"Number of Employee-Months for Which R1H3 Allowance Was Paid - FY 2023-24 (3)","r1h3_2425":"Number of Employee-Months for Which R1H3 Allowance Was Paid - FY 2024-25 (12)","r2h1_2324":"Number of Employee-Months for Which R2H1 Allowance Was Paid - FY 2023-24 (4)","r2h1_2425":"Number of Employee-Months for Which R2H1 Allowance Was Paid - FY 2024-25 (13)","r2h2_2324":"Number of Employee-Months for Which R2H2 Allowance Was Paid - FY 2023-24 (5)","r2h2_2425":"Number of Employee-Months for Which R2H2 Allowance Was Paid - FY 2024-25 (14)","r2h3_2324":"Number of Employee-Months for Which R2H3 Allowance Was Paid - FY 2023-24 (6)","r2h3_2425":"Number of Employee-Months for Which R2H3 Allowance Was Paid - FY 2024-25 (15)","r3h1_2324":"Number of Employee-Months for Which R3H1 Allowance Was Paid - FY 2023-24 (7)","r3h1_2425":"Number of Employee-Months for Which R3H1 Allowance Was Paid - FY 2024-25 (16)","r3h2_2324":"Number of Employee-Months for Which R3H2 Allowance Was Paid - FY 2023-24 (8)","r3h2_2425":"Number of Employee-Months for Which R3H2 Allowance Was Paid - FY 2024-25 (17)","r3h3_2324":"Number of Employee-Months for Which R3H3 Allowance Was Paid - FY 2023-24 (9)","r3h3_2425":"Number of Employee-Months for Which R3H3 Allowance Was Paid - FY 2024-25 (18)"},
- O:{y2026:'No. of OPS employees retiring in 2026 (1)',y2027:'No. of OPS employees retiring in 2027 (2)',y2028:'No. of OPS employees retiring in 2028 (3)',y2029:'No. of OPS employees retiring in 2029 (4)',y2030:'No. of OPS employees retiring in 2030 (5)',y2031:'No. of OPS employees retiring in 2031 (6)',y2032:'No. of OPS employees retiring in 2032 (7)',y2033:'No. of OPS employees retiring in 2033 (8)',y2034:'No. of OPS employees retiring in 2034 (9)',y2035:'No. of OPS employees retiring in 2035 (10)',y2036:'No. of OPS employees retiring in 2036 (11)'},
+ O:{y2026:'No. of OPS employees retiring in 2026(1)',y2027:'No. of OPS employees retiring in 2027(2)',y2028:'No. of OPS employees retiring in 2028(3)',y2029:'No. of OPS employees retiring in 2029(4)',y2030:'No. of OPS employees retiring in 2030(5)',y2031:'No. of OPS employees retiring in 2031(6)',y2032:'No. of OPS employees retiring in 2032(7)',y2033:'No. of OPS employees retiring in 2033(8)',y2034:'No. of OPS employees retiring in 2034(9)',y2035:'No. of OPS employees retiring in 2035(10)',y2036:'No. of OPS employees retiring in 2036(11)'},
  P:{
  city0_position:'Person in Position in Delhi (1)',city0_hra:'No. of Person drawing HRA in Delhi (2)',
  city1_position:'Person in Position in Greater Mumbai (3)',city1_hra:'No. of Person drawing HRA in Greater Mumbai (4)',
