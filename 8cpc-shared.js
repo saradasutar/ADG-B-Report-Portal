@@ -172,7 +172,7 @@ function renderOfficialAnnexureTable(a,rows,fields){
     const matching=rows.filter(r=>String(r?.[levelKey]||r?.payLevel||'')===level);
     return '<tr><th>'+esc(level)+'</th>'+part.map(loc=>{
      const item=matching.find(r=>String(r?.[locKey]||'')===loc);
-     return '<td>'+esc(item&&item[valueKey]!==undefined&&item[valueKey]!==null&&String(item[valueKey])!==''?item[valueKey]:'—')+'</td>';
+     return '<td>'+esc(item&&item[valueKey]!==undefined&&item[valueKey]!==null&&String(item[valueKey])!==''?item[valueKey]:'')+'</td>';
     }).join('')+'</tr>';
    }).join('');
    const label=idx<12?'Annexure Q ('+(idx+1)+'/12)':'Annexure Q (cont.)';
