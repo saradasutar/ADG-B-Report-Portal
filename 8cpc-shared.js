@@ -206,13 +206,13 @@ function renderEntryCompilationResult(compilation,generated,selectedOffice='__AL
  const host=$('#entryCompiledResult'),allWorkspaces=compilation.workspaces||[];
  const workspaces=selectedOffice==='__ALL__'?allWorkspaces:allWorkspaces.filter(x=>String(x.subOffice||'')===selectedOffice);
  const offices=compilation.offices||[],annexures=compilation.annexures||[];
- const total=workspaces.reduce((n,x)=>n+(x.rows||[]).length,0);
+ const total=annexures.reduce((n,a)=>n+getMergedAnnexureRecords(workspaces,a.id).length,0);
  const officeLabel=selectedOffice==='__ALL__'?'All CE(B) offices':selectedOffice;
  const contributed=[...new Set(workspaces.filter(x=>(x.rows||[]).length).map(x=>String(x.subOffice||'')))].filter(Boolean).length;
  const sections=annexures.map(a=>{
-  const fields=a.fields||[],rows=getMergedAnnexureRecords(workspaces,a.id);
+  const fields=getOfficialSharedFields(a.fields||[]),rows=getMergedAnnexureRecords(workspaces,a.id);
   const records=rows.map((row,index)=>renderCompiledReadOnlyRecord(a.id,row,index,fields)).join('');
-  const submitted=workspaces.filter(x=>x.annexure===a.id&&(x.hasSubmission||(x.rows||[]).length)).length;
+  const submitted=workspaces.filter(x=>x.annexure===a.id&&getMergedAnnexureRecords([x],a.id).length>0).length;
   const empty=selectedOffice==='__ALL__'?'No saved records have been received for this annexure yet.':'No saved records from '+esc(officeLabel)+' have been received for this annexure yet.';
   return '<details class="compiled-annexure compiled-form-annexure" open><summary><strong>'+esc(a.title||('Annexure '+a.id))+'</strong><span>'+rows.length+' record(s) · '+submitted+'/'+(selectedOffice==='__ALL__'?offices.length:1)+' reporting unit(s) contributed</span></summary><div class="compiled-annexure-body"><section class="compiled-master-office"><div class="compiled-master-office-heading"><strong>'+esc(officeLabel)+' — '+(selectedOffice==='__ALL__'?'Consolidated Main Office Return':'Reporting Unit Return')+'</strong><span>'+rows.length+' record(s)</span></div><div class="shared-record-list">'+(records||'<div class="empty">'+empty+'</div>')+'</div></section></div></details>';
  }).join('');
@@ -305,8 +305,8 @@ function renderSharedAnnexure(a){
  const w=sharedWorkspace[a]||{rows:[{}],submission:null,error:''},schema=ctx.schemas[a];let rows=w.rows&&w.rows.length?w.rows:[{}];if(a==='N'){const ng=renderSharedNGrid(rows,false);rows=ng.rows;w.rows=rows;}
  const locked=false;
  const status=w.submission?w.submission.status:'NOT SAVED';
- const heading=schema.title||('Annexure '+a);
- let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+schema.fields.length+' official fields · '+rows.length+' record(s) · Status: '+esc(w.submission?'LIVE · auto-saved':status)+'</p></div><span class="workspace-secure-pill">'+'Automatic saving'+'</span></div>';
+ const heading=schema.title||('Annexure '+a),officialFieldCount=getOfficialSharedFields(schema.fields||[]).length;
+ let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+officialFieldCount+' official fields · '+rows.length+' record(s) · Status: '+esc(w.submission?'LIVE · auto-saved':status)+'</p></div><span class="workspace-secure-pill">'+'Automatic saving'+'</span></div>';
  if(w.error)html+='<div class="notice error">'+esc(w.error)+'</div>';
  html+='<div class="shared-status-stack"><div class="notice shared-autosave-status" data-autosave-status><strong>Auto-save</strong><span>Changes are saved automatically after you pause typing.</span></div>';
  html+='<div class="notice shared-quality-status" data-quality-status role="status" aria-live="polite">Checking required fields…</div></div>';
@@ -354,7 +354,7 @@ function updateSharedFieldStates(a){
 }
 function updateSharedQuality(a){
  const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card||!ctx?.schemas?.[a])return;
- const fields=ctx.schemas[a].fields||[],rows=collectSharedRecords(a),note=card.querySelector('[data-quality-status]');
+ const fields=getOfficialSharedFields(ctx.schemas[a].fields||[]),rows=collectSharedRecords(a),note=card.querySelector('[data-quality-status]');
  let missing=0,invalidNumbers=0,invalidOptions=0;
  rows.forEach(row=>fields.forEach(f=>{
   const value=row?.[f.key],empty=value===undefined||value===null||String(value).trim()==='';
@@ -386,7 +386,7 @@ async function saveSharedAnnexure(a,submit,silent=false){
   w.rows=rows;w.submission={...(w.submission||{}),submissionId:r.submissionId,status:'LIVE',version:r.version,updatedAt:new Date().toISOString()};sharedWorkspace[a]=w;
   if(note){note.className='notice';note.textContent='✓ Saved automatically · Version '+r.version+' · Parent office and ADG(B) compilation updated.';}
   const version=card?.querySelector('[data-version-label]');if(version)version.textContent='Version '+r.version+' · Live';
-  const heading=card?.querySelector('.workspace-entry-heading p');if(heading)heading.textContent=ctx.schemas[a].fields.length+' official fields · '+rows.length+' record(s) · LIVE · auto-saved';
+  const heading=card?.querySelector('.workspace-entry-heading p');if(heading)heading.textContent=getOfficialSharedFields(ctx.schemas[a].fields||[]).length+' official fields · '+rows.length+' record(s) · LIVE · auto-saved';
   if(!silent)say('Annexure '+a+' saved and shared compilation updated.','success');
  }catch(e){if(note){note.className='notice error';note.textContent='Not saved: '+e.message+'. Your entries remain on screen; use Save now to retry.';}if(!silent)say(e.message,'error');}
  finally{sharedSaving[a]=false;if(sharedSaveAgain[a]){const again=sharedSaveAgain[a];delete sharedSaveAgain[a];saveSharedAnnexure(a,false,again.silent);}}
