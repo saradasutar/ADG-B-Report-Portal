@@ -215,18 +215,33 @@ function renderEntryCompilationResult(compilation,generated,selectedOffice='__AL
  $('#entryPrintOfficeSelect').onchange=()=>renderEntryCompilationResult(compilation,generated,$('#entryPrintOfficeSelect').value);
  $('#entryPrintCompiledBtn').onclick=()=>printEntryCombinedCompilation(compilation,generated,selectedOffice);
 }
-async function loadEntryCombinedCompilation(){
+let entryCompilationRequestInFlight=false;
+async function loadEntryCombinedCompilation(options={}){
  const host=$('#entryCompiledResult'),button=$('#entryRefreshCompilationBtn');
- if(!host)return;
+ if(!host||entryCompilationRequestInFlight)return;
+ const silent=!!options.silent;
+ const hasRendered=!!host.querySelector('.compiled-all-actions');
+ const selectedOffice=$('#entryPrintOfficeSelect')?.value||'__ALL__';
+ entryCompilationRequestInFlight=true;
  if(button){button.disabled=true;button.textContent='Loading…';}
- host.innerHTML='<div class="notice">Loading latest saved office-wide compilation…</div>';
+ // Keep the last successful report and its print controls visible during background refresh.
+ if(!silent||!hasRendered)host.innerHTML='<div class="notice">Loading latest saved office-wide compilation…</div>';
  try{
   const r=await post({action:'cpcSharedParentWorkspaceCompilation',token});
   if(!r?.ok)throw new Error(r?.message||'Could not load the parent-office compilation.');
   if(!(r.offices||[]).length)throw new Error('No reporting units are configured for this parent office.');
-  renderEntryCompilationResult(r,new Date().toLocaleString('en-IN'),'__ALL__');
- }catch(e){host.innerHTML='<div class="notice error">Compilation could not be completed. '+esc(e.message)+'</div>';}
- finally{if(button){button.disabled=false;button.textContent='↻ Refresh';}}
+  renderEntryCompilationResult(r,new Date().toLocaleString('en-IN'),selectedOffice);
+ }catch(e){
+  if(!silent||!hasRendered)host.innerHTML='<div class="notice error">Compilation could not be completed. '+esc(e.message)+'</div>';
+  else {
+   let warning=host.querySelector('[data-compile-refresh-warning]');
+   if(!warning){warning=document.createElement('div');warning.dataset.compileRefreshWarning='1';warning.className='notice error';host.prepend(warning);}
+   warning.textContent='Background refresh failed; the last successfully loaded compilation is still displayed. '+e.message;
+  }
+ }finally{
+  entryCompilationRequestInFlight=false;
+  if(button){button.disabled=false;button.textContent='↻ Refresh';}
+ }
 }
 function printEntryCombinedCompilation(compilation,generated,selectedOffice='__ALL__'){
  const annexures=compilation.annexures||[],allWorkspaces=compilation.workspaces||[];
@@ -414,5 +429,5 @@ document.addEventListener('input',e=>{const card=e.target.closest('[data-shared-
 document.addEventListener('change',e=>{const card=e.target.closest('[data-shared-annexure]');if(card&&e.target.matches('input,select,textarea')){updateSharedQuality(card.dataset.sharedAnnexure);scheduleSharedAutosave(card.dataset.sharedAnnexure);}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='create-entry')createLink('ENTRY',b.dataset.office);else if(a==='create-manage')createLink('MANAGE',b.dataset.office);else if(a==='revoke')revokeLink(b.dataset.link);else if(a==='copy-existing'){const t=getStoredLinkToken(b.dataset.link);if(!t){say('This link token is not saved in this browser.','error');return;}const u=new URL('8cpc-shared.html',location.href);u.search='';u.searchParams.set('t',t);navigator.clipboard.writeText(u.href).then(()=>say('Active link copied.','success')).catch(()=>{const x=document.createElement('textarea');x.value=u.href;document.body.append(x);x.select();document.execCommand('copy');x.remove();say('Active link copied.','success');});}else if(a==='refresh')adminMode?initAdmin():refreshManager();else if(a==='central-compile')compile(true);else if(a==='office-compile')compile(false);else if(a==='mark-signed-sent')markSignedCopySent();else if(a==='admin-parent-compile')loadAdminParentCompilation();else if(a==='admin-parent-print')printAdminParentCompilation();else if(a==='central-all-view')loadAllAnnexureCompilation(true);else if(a==='central-all-print')printAllAnnexures(true);else if(a==='admin-parent-all-view')loadAllAnnexureCompilation(false);else if(a==='admin-parent-all-print')printAllAnnexures(false);else if(a==='shared-add-record'){const a=b.dataset.annexure;const rows=collectSharedRecords(a);rows.push({});sharedWorkspace[a].rows=rows;renderAllSharedAnnexures();}else if(a==='shared-remove-record'){const a=b.dataset.annexure;const rows=collectSharedRecords(a);rows.splice(Number(b.dataset.index),1);if(!rows.length)rows.push({});sharedWorkspace[a].rows=rows;renderAllSharedAnnexures();}else if(a==='shared-save')saveSharedAnnexure(b.dataset.annexure,false,false);else if(a==='view-submission')viewSubmission(b.dataset.id);else if(a==='close-detail')$('#detailPanel')?.remove();});
 init();
-setInterval(()=>{if(!ctx)return;if(ctx.kind==='MANAGE'&&!adminMode){const editing=!!document.activeElement?.closest?.('[data-shared-annexure]');const pending=Object.keys(sharedSaveTimers).length>0||Object.keys(sharedSaving).length>0;if(!editing&&!pending)refreshManager();}else if(ctx.kind==='ENTRY'&&!$('#entryCompilationPanel')?.classList.contains('hidden'))loadEntryCombinedCompilation();else if(adminMode)initAdmin();},20000);
+setInterval(()=>{if(!ctx)return;if(ctx.kind==='MANAGE'&&!adminMode){const editing=!!document.activeElement?.closest?.('[data-shared-annexure]');const pending=Object.keys(sharedSaveTimers).length>0||Object.keys(sharedSaving).length>0;if(!editing&&!pending)refreshManager();}else if(ctx.kind==='ENTRY'&&!$('#entryCompilationPanel')?.classList.contains('hidden'))loadEntryCombinedCompilation({silent:true});else if(adminMode)initAdmin();},20000);
 })();
