@@ -167,7 +167,7 @@ function renderOfficialAnnexureTable(a,rows,fields){
   if(isAdgbBengaluruWorkspace())adgbCityNames.forEach(name=>{const patterns={bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,mangalore:/mangalore|mangaluru/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i};if(!allLocations.some(v=>patterns[name.toLowerCase()]?.test(v)))allLocations.push(name);});
   const adgbCityPatterns={bengaluru:/bengaluru|bangalore/i,mysore:/mysore|mysuru/i,hubli:/hubli|hubballi/i,gubbi:/^gubbi$/i,challakere:/chall?akere|challekere/i,mangalore:/mangalore|mangaluru/i,kalaburgi:/kalaburgi|kalaburagi|gulbarga/i,gomti:/^gomti$/i};
   const locations=isAdgbBengaluruWorkspace()
-   ?[...adgbCityNames.map(name=>allLocations.find(v=>isAdgbQLocation(v)&&adgbCityPatterns[name.toLowerCase()].test(v))||name),...allLocations.filter(v=>!isAdgbQLocation(v)&&!/^other \(specify city\)$/i.test(v))]
+   ?[...adgbCityNames.map(name=>allLocations.find(v=>isAdgbQLocation(v)&&adgbCityPatterns[name.toLowerCase()]?.test(v))||name),...allLocations.filter(v=>!isAdgbQLocation(v)&&!/^other \(specify city\)$/i.test(v))]
    :allLocations;
   const chunks=[];if(locations.length){chunks.push(locations.slice(0,13));for(let i=13;i<locations.length;i+=14)chunks.push(locations.slice(i,i+14));}
   const blocks=chunks.map((part,idx)=>{
