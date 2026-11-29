@@ -184,5 +184,7 @@ assert(shared.includes("name:'Karnataka (Sum of Column (44) to (49)) (50)'"), 'A
 assert.match(shared, /class="q-matrix-input q-total-input" type="text" readonly/, 'Annexure Q column 50 must use the same visible input style as the other columns while remaining calculated and read-only.');
 assert.match(shared, /el\.value=v===undefined\?'':String\(v\)/, 'Annexure Q column 50 must update as a visible field when source counts change.');
 assert.match(shared, /function validateSharedMatrixForSubmit\(a\)/, 'Annexures P and Q must validate numeric matrix cells before formal submission.');
+assert.match(shared, /const blank=inputs\\.filter\\(el=>String\\(el\\.value\\)\\.trim\\(\\)===''\\)/, 'Formal submission must reject blank Karnataka matrix cells.');
+assert.match(shared, /Complete every Karnataka matrix cell/, 'Formal submission must instruct offices to enter zero for nil cells.');
 assert.match(shared, /if\(submit&&!validateSharedMatrixForSubmit\(a\)\)return;/, 'Invalid Annexure P/Q numeric values must block formal submission before the backend request.');
 assert.match(shared, /Enter a whole number zero or greater\./, 'Matrix validation must clearly explain the permitted numeric format.');
