@@ -28,6 +28,14 @@ assert.match(app, /function exportFieldGuide/, 'Official field-guide export must
 assert.match(app, /function printReport/, 'Complete PDF print action must be present.');
 assert.match(app, /if\(\/\^\[\\u0000-\\u0020\]\*\[=\+\\-@\]\/\.test\(s\)\)/, 'CSV formula protection must be present.');
 assert.match(shared, /function updateSharedQuality/, 'The shared entry link must show live completeness feedback.');
+const portalIndex = fs.readFileSync('index.html', 'utf8');
+const fallbackOfficeBlock = portalIndex.match(/const FALLBACK_OFFICES=\[([\s\S]*?)\];/);
+assert(fallbackOfficeBlock, 'Portal fallback office registry must exist.');
+const fallbackOfficeIds = [...fallbackOfficeBlock[1].matchAll(/id:'([^']+)'/g)].map(x => x[1]);
+assert.deepEqual(fallbackOfficeIds, ['CEB','CEHAL','SEPD','SEMYSORE','SEHUBLI'], 'The currently published portal fallback registry must retain its five configured office IDs in order.');
+assert.match(admin, /\['L','N','O','P','Q','R'\]/, 'Admin compilation and complete export must retain all six annexures.');
+assert.match(admin, /parentOfficeId:selectedOffice==='ALL'\?'':selectedOffice/, 'Admin compilation must send the selected office scope to the authenticated backend.');
+assert.match(admin, /if\(state\.boot\?\.user\?\.role!=='ADMIN'\)/, 'All-office Excel export must be restricted to administrators.');
 assert.match(shared, /aria-required="true"/, 'Required fields must be exposed to assistive technology.');
 assert.match(sharedHtml, /\.shared-quality-status\.quality-review/, 'The shared-link quality state must be styled.');
 assert.match(html, /adgb8cpc-signatures/, 'The print report must include verification/signature fields.');
