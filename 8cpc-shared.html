@@ -639,6 +639,14 @@ main{margin:12px auto;padding:0 16px 26px}
  .entry-main-tab{min-width:0;min-height:44px!important;padding:9px 8px!important;font-size:13px!important}
 }
 
+
+/* V17.15.1 — distinct, high-contrast Data Entry and Compilation tabs */
+.entry-main-tab[data-entry-tab="data"]{background:linear-gradient(115deg,#e3f1ff,#cfe6ff);border-color:#a9ccec;color:#174d83}
+.entry-main-tab[data-entry-tab="compilation"]{background:linear-gradient(115deg,#fff1d9,#ffe2ad);border-color:#edca83;color:#80530b}
+.entry-main-tab[data-entry-tab="data"].active{background:linear-gradient(115deg,#1769bd,#328fe0);border-color:#1769bd;color:#fff;box-shadow:0 4px 12px #1769bd30}
+.entry-main-tab[data-entry-tab="compilation"].active{background:linear-gradient(115deg,#a96808,#dfa52b);border-color:#a96808;color:#fff;box-shadow:0 4px 12px #a9680830}
+.entry-main-tab:focus-visible{outline:3px solid #f0bd54;outline-offset:2px}
+
 </style>
 </head>
 <body>
