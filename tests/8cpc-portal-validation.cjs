@@ -123,3 +123,10 @@ assert.match(zipEntries.get('xl/workbook.xml'), /Annexure L[\s\S]*Annexure R/, '
 assert.match(zipEntries.get('xl/worksheets/sheet1.xml'), /Parent Office/, 'XLSX worksheets must preserve office grouping columns.');
 
 console.log('8th CPC portal validation passed: placement, six-annexure integration, session handling, form-style compilation, quality checks, exports, print layout and shared-entry validation.');
+
+assert.match(shared, /Official: verified only/, 'Administrator must have a separate official verified-only compilation action.');
+assert.match(shared, /Monitoring: all statuses/, 'Administrator must retain an all-status monitoring compilation action.');
+assert.match(shared, /verifiedOnly\}/, 'Compilation requests must pass the explicit verified-only filter to the backend.');
+assert.match(shared, /submissionStatus\|\|'LIVE'/, 'Monitoring compilation must expose each submission status.');
+assert.match(shared, /OFFICIAL VERIFIED COMPILATION/, 'Verified-only reports must be explicitly labelled as official verified compilation.');
+assert.match(shared, /No \'\+\(verifiedOnly\?\'verified\':\'saved\'\)\+\' records/, 'Empty annexures must retain printable headings in verified-only mode.');
