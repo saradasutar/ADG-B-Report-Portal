@@ -171,7 +171,7 @@ assert(shared.includes("label:'Person in Position in Bengaluru (11)'"), 'Annexur
 assert(shared.includes("label:'No. of Person drawing HRA in Bengaluru (12)'"), 'Annexure P must retain the exact official PDF wording for Bengaluru column 12.');
 assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
 assert.match(shared, /data-p-level=.*data-p-field=/, 'Annexure P must expose editable Pay Level matrix cells.');
-assert(shared.includes("<th rowspan="2">Pay Level</th><th colspan="7">Karnataka</th></tr><tr>'+Q_KARNATAKA_COLUMNS.map(c=>'<th>'+esc(c.name)+'</th>').join('')"), 'Annexure Q must show each full PDF heading as an individual column, including Karnataka in columns 44–50.');
+assert(shared.includes(`<th rowspan="2">Pay Level</th><th colspan="7">Karnataka</th></tr><tr>'+Q_KARNATAKA_COLUMNS.map(c=>'<th>'+esc(c.name)+'</th>').join('')`), 'Annexure Q must show the PDF grouped Karnataka heading and all seven individual Karnataka column headings.');
 assert(shared.includes("name:'Karnataka (Sum of Column (44) to (49)) (50)'"), 'Annexure Q column 50 heading must match the PDF wording exactly.');
 assert(shared.includes("function renderSharedQPrintTable(rows)"), 'Annexure Q print output must preserve the Karnataka grouped heading and columns 44–50.');
 assert(shared.includes("a==='P'?renderSharedPPrintTable(collectSharedRecords('P')):a==='Q'?renderSharedQPrintTable(collectSharedRecords('Q')):renderOfficialAnnexureTable(a,rows,fields)"), 'Annexure P and Q print must use their Karnataka PDF-aligned tables.');
