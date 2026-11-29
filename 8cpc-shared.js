@@ -41,7 +41,7 @@ function renderSharedNGrid(rows,locked){
  const fields=ctx.schemas.N.fields,cols=['2324','2425'].flatMap((fy,yi)=>codes.map((code,ki)=>({key:code+'_'+fy,zone:code.slice(0,2).toUpperCase(),half:code.slice(2).toUpperCase(),year:yi?'2024-25':'2023-24',number:yi*9+ki+1})));
  let html='<div class="n-grid-intro"><div><strong>Pay Level-wise hardship allowance employee-months</strong><small>Enter employee-months for each region and half-year. Column descriptions follow the official PDF.</small></div><span>Official Pay Level schedule</span></div><div class="n-grid-scroll"><table class="n-grid"><thead><tr><th class="n-level-head" rowspan="2">Pay Level</th><th colspan="9">FY 2023-24</th><th colspan="9">FY 2024-25</th></tr><tr>'+cols.map(c=>'<th title="'+esc('Number of Employee-Months for Which '+c.zone+c.half+' Allowance Was Paid - FY '+c.year+' ('+c.number+')')+'"><span>Number of Employee-Months for Which '+c.zone+c.half+' Allowance Was Paid - FY '+c.year+' ('+c.number+')</span></th>').join('')+'</tr></thead><tbody>';
  ordered.forEach((r,i)=>{html+='<tr data-paylevel-row="'+i+'" data-paylevel="'+esc(r.payLevel)+'"><th class="n-level">'+esc(r.payLevel)+'</th>'+cols.map(c=>'<td><input data-key="'+c.key+'" type="number" min="0" step="1" '+(locked?'disabled':'')+' value="'+esc(r[c.key]??'')+'" placeholder="0 if nil"></td>').join('')+'</tr>';});
- html+='</tbody></table></div><div class="n-grid-remarks" data-paylevel-row="0"><label>Remarks</label><input data-key="remarks" type="text" '+(locked?'disabled':'')+' value="'+esc(ordered[0]?.remarks||'')+'" placeholder="Enter remarks, if any"></div>';
+ html+='</tbody></table></div><div class="n-grid-remarks"><label>Remarks</label><input data-key="remarks" type="text" '+(locked?'disabled':'')+' value="'+esc(ordered[0]?.remarks||'')+'" placeholder="Enter remarks, if any"></div>';
  return {html,rows:ordered};
 }
 function renderSharedRecordCard(a,record,index,schema,locked){
@@ -69,7 +69,7 @@ function renderSharedAnnexure(a){
  if(w.error)html+='<div class="notice error">'+esc(w.error)+'</div>';
  if(locked)html+='<div class="notice">This annexure has been submitted and is locked. Contact the parent office if correction is required.</div>';
  html+=a==='N'?renderSharedNGrid(rows,locked).html:'<div class="shared-record-list">'+rows.map((r,i)=>renderSharedRecordCard(a,r,i,schema,locked)).join('')+'</div>';
- html+='<div class="actions no-print shared-annexure-actions">'+(locked?'':'<button type="button" class="btn secondary" data-action="shared-add-record" data-annexure="'+a+'">+ Add Record</button>')+'<span style="flex:1"></span><span class="small muted">'+(w.submission?'Version '+esc(w.submission.version||'1'):'Not saved yet')+'</span><button type="button" class="btn secondary" data-action="shared-save" data-annexure="'+a+'" '+(locked?'disabled':'')+'>Save Draft</button><button type="button" class="btn teal" data-action="shared-submit" data-annexure="'+a+'" '+(locked?'disabled':'')+'>Submit Annexure '+a+'</button></div></section>';
+ html+='<div class="actions no-print shared-annexure-actions">'+(locked||a==='N'?'':'<button type="button" class="btn secondary" data-action="shared-add-record" data-annexure="'+a+'">+ Add Record</button>')+'<span style="flex:1"></span><span class="small muted">'+(w.submission?'Version '+esc(w.submission.version||'1'):'Not saved yet')+'</span><button type="button" class="btn secondary" data-action="shared-save" data-annexure="'+a+'" '+(locked?'disabled':'')+'>Save Draft</button><button type="button" class="btn teal" data-action="shared-submit" data-annexure="'+a+'" '+(locked?'disabled':'')+'>Submit Annexure '+a+'</button></div></section>';
  return html;
 }
 function renderAllSharedAnnexures(){
@@ -97,7 +97,7 @@ async function loadOwn(){
 }
 function collectSharedRecords(a){
  const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(!card)return [];
- if(a==='N'){const rows=[...card.querySelectorAll('[data-paylevel-row]')].map(row=>{const obj={payLevel:row.dataset.paylevel};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});return rows;}
+ if(a==='N'){const rows=[...card.querySelectorAll('tbody [data-paylevel-row]')].map(row=>{const obj={payLevel:row.dataset.paylevel};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});const remarks=card.querySelector('.n-grid-remarks [data-key="remarks"]');if(rows[0]&&remarks)rows[0].remarks=remarks.value;return rows;}
  return [...card.querySelectorAll('[data-record]')].map(row=>{const obj={};row.querySelectorAll('[data-key]').forEach(el=>obj[el.dataset.key]=el.value);return obj;});
 }
 async function saveSharedAnnexure(a,submit){
