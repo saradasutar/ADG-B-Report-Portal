@@ -29,6 +29,8 @@ assert.match(app, /function exportFieldGuide/, 'Official field-guide export must
 assert.match(app, /function printReport/, 'Complete PDF print action must be present.');
 assert.match(app, /if\(\/\^\[\\u0000-\\u0020\]\*\[=\+\\-@\]\/\.test\(s\)\)/, 'CSV formula protection must be present.');
 assert.match(shared, /function updateSharedQuality/, 'The shared entry link must show live completeness feedback.');
+assert.match(shared, /action:submit\?'cpcSharedSubmit':'cpcSharedSaveDraft'/, 'Shared entry must support formal submission separately from autosave.');
+assert.match(shared, /data-action=\"shared-submit\"/, 'Each shared annexure must provide an explicit Submit for review action.');
 assert.match(shared, /function getOfficialSharedFields\(fields,annexureId\)[\s\S]*annexureId==='P'\?visible\.filter\(f=>\['city5_position','city5_hra'\]/, 'Shared entry, print and compilation must show only Bengaluru HRA-X fields for Karnataka.');
 assert.match(shared, /Person in Position in Bengaluru \(11\)/, 'Shared Annexure P must retain official Bengaluru column 11.');
 assert.match(shared, /No\. of Person drawing HRA in Bengaluru \(12\)/, 'Shared Annexure P must retain official Bengaluru column 12.');
