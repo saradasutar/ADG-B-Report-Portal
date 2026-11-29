@@ -162,12 +162,12 @@ function renderOfficialAnnexureTable(a,rows,fields){
   const locField=(fields||[]).find(f=>/location|city/i.test(String(f.key||'')+' '+String(f.label||'')));
   const valueField=(fields||[]).find(f=>/hra|employee|number|count/i.test(String(f.key||'')+' '+String(f.label||''))&&f.key!==levelKey&&f.key!==locField?.key);
   const locKey=locField?.key||'location',valueKey=valueField?.key||'employeesDrawingHra';
-  const baseLocations=isAdgbBengaluruWorkspace()?officialQLocationOptions(locField):[...(locField?.options||[]).map(v=>String(v))];
-  const locations=[...baseLocations,...rows.map(r=>String(r?.[locKey]||''))].filter((v,i,arr)=>v&&(!isAdgbBengaluruWorkspace()||isAdgbQLocation(v))&&arr.indexOf(v)===i);
+  const allLocations=[...(locField?.options||[]).map(v=>String(v)),...rows.map(r=>String(r?.[locKey]||''))].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
+  const locations=isAdgbBengaluruWorkspace()?allLocations.filter(isAdgbQLocation):allLocations;
   const chunks=[];if(locations.length){chunks.push(locations.slice(0,13));for(let i=13;i<locations.length;i+=14)chunks.push(locations.slice(i,i+14));}
   const blocks=chunks.map((part,idx)=>{
    const first=idx===0?1:14+(idx-1)*14;
-   const head='<tr><th>Location</th>'+part.map(loc=>'<th>'+esc(loc)+' ('+(locations.indexOf(loc)+1)+')</th>').join('')+'</tr>';
+   const head='<tr><th>Location</th>'+part.map(loc=>'<th>'+esc(loc)+' ('+(allLocations.indexOf(loc)+1)+')</th>').join('')+'</tr>';
    const body=levels.map(level=>{
     const matching=rows.filter(r=>String(r?.[levelKey]||r?.payLevel||'')===level);
     return '<tr><th>'+esc(level)+'</th>'+part.map(loc=>{
