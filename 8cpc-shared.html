@@ -305,6 +305,81 @@ main{margin:12px auto;padding:0 16px 26px}
  .top{padding:10px 12px}.top-inner{align-items:center;flex-direction:row}.brand{gap:8px}.mark{width:32px;height:32px;flex-basis:32px}.top h1{white-space:normal;font-size:15px;line-height:1.2}.top-subtitle{display:block;margin-top:2px;font-size:9px;line-height:1.25}.version{font-size:9px;white-space:normal;text-align:center;max-width:112px}
  .workspace-hero{align-items:flex-start;flex-direction:column;gap:6px;padding:10px 13px}.workspace-hero-title{gap:8px;white-space:normal}.workspace-hero-kicker{font-size:8px;padding:4px 6px}.workspace-hero h2{font-size:17px}.workspace-hero-help{text-align:left;font-size:10px}
 }
+
+/* Dense, readable data-entry mode — override earlier large-touch typography */
+@media screen{
+ main{margin:8px auto!important;padding:0 14px 22px!important}
+ .workspace-steps{margin:0 0 7px!important;border-radius:10px}
+ .workspace-step{padding:7px 11px!important;gap:8px}
+ .workspace-step>span{width:28px;height:28px;font-size:11px}
+ .workspace-step b{font-size:11px}.workspace-step small{font-size:9px;margin-top:0}
+ .workspace-setup{padding:10px 14px!important;margin:0 0 8px!important;border-radius:12px}
+ .workspace-section-label{margin-bottom:5px!important;font-size:9px}
+ .workspace-controls{gap:9px!important}
+ .workspace-controls .field{gap:3px}
+ .workspace-controls .field label{font-size:11px!important}
+ .workspace-controls input,.workspace-controls select,.workspace-info{min-height:36px!important;padding:6px 9px!important;font-size:12px!important}
+ .workspace-info b{font-size:12px}.workspace-info small{font-size:9px}
+ .workspace-status{margin-top:7px!important;padding:6px 9px!important;font-size:11px!important;min-height:30px}
+ .workspace-status:before{width:17px;height:17px;flex-basis:17px}
+ .shared-annexure-card{margin:7px 0!important;border-radius:11px!important}
+ .shared-annexure-card:before{height:3px!important}
+ .shared-annexure-card>.workspace-entry-heading{padding:9px 14px 7px!important;margin:0!important}
+ .shared-annexure-card .workspace-section-label{font-size:9px!important;margin-bottom:2px!important}
+ .shared-annexure-card .workspace-entry-heading h3{font-size:17px!important;line-height:1.25!important}
+ .shared-annexure-card .workspace-entry-heading p{font-size:10px!important;line-height:1.3!important;margin-top:2px!important}
+ .shared-annexure-card .workspace-secure-pill{padding:5px 8px!important;font-size:9px!important}
+ .shared-annexure-card .notice{margin:6px 12px 0!important;padding:6px 9px!important;font-size:10px!important;line-height:1.35!important}
+ .shared-annexure-card .shared-quality-status{margin:5px 12px 6px!important;padding:6px 9px!important;font-size:10px!important;line-height:1.35!important}
+ .shared-annexure-card .shared-record-list{padding:0 10px!important}
+ .shared-annexure-card .record-card{margin:6px 0 8px!important;border-radius:9px!important}
+ .shared-annexure-card .record-title{padding:6px 10px!important;min-height:34px}
+ .shared-annexure-card .record-title strong{font-size:11px!important}
+ .shared-annexure-card .record-title:before{width:6px;height:6px}
+ .shared-annexure-card .record-title .btn{min-height:27px!important;padding:4px 8px!important;font-size:10px!important}
+ .shared-annexure-card .groups{gap:6px!important;padding:7px!important}
+ .shared-annexure-card .groups details{border-radius:8px}
+ .shared-annexure-card .groups summary{min-height:32px!important;padding:6px 9px!important;font-size:10px!important;line-height:1.25!important}
+ .shared-annexure-card .groups summary:after{width:17px;height:17px;font-size:12px}
+ .shared-annexure-card .fields{gap:5px 8px!important;padding:7px!important}
+ .shared-annexure-card .shared-input-field{padding:4px 6px!important;border-radius:7px!important}
+ .shared-annexure-card .shared-input-field label{font-size:10px!important;line-height:1.25!important;min-height:13px!important}
+ .shared-annexure-card .shared-input-field input,.shared-annexure-card .shared-input-field select,
+ .shared-annexure-card .field input,.shared-annexure-card .field select{
+   min-height:34px!important;height:34px;padding:5px 8px!important;font-size:12px!important;line-height:1.25!important;border-radius:7px!important
+ }
+ .shared-annexure-card textarea{min-height:58px!important;height:auto;padding:6px 8px!important;font-size:12px!important}
+ .shared-annexure-card .shared-input-field label:after{font-size:8px!important;padding:1px 5px!important}
+ .shared-annexure-card .entry-actions,.shared-annexure-actions{margin-top:7px!important;padding:7px 10px!important;gap:6px!important}
+ .shared-annexure-card .entry-actions .btn,.shared-annexure-actions .btn{min-height:30px!important;padding:5px 10px!important;font-size:10px!important}
+ /* restrained field colour coding for quick scanning */
+ .shared-annexure-card .shared-input-field.field-empty{background:#fff8e9!important;border-color:#eed7a8!important}
+ .shared-annexure-card .shared-input-field.field-filled{background:#eef8f2!important;border-color:#c9e4d3!important}
+ .shared-annexure-card .shared-input-field.field-empty label{color:#80571d!important}
+ .shared-annexure-card .shared-input-field.field-filled label{color:#246448!important}
+ .shared-annexure-card .shared-input-field.field-empty input,.shared-annexure-card .shared-input-field.field-empty select{background:#fffdf8!important;border-color:#e5cb94!important}
+ .shared-annexure-card .shared-input-field.field-filled input,.shared-annexure-card .shared-input-field.field-filled select{background:#fbfffc!important;border-color:#b8d9c5!important}
+ .shared-annexure-card .groups details:nth-child(3n+1) summary{background:#edf5fb!important;color:#205477!important}
+ .shared-annexure-card .groups details:nth-child(3n+2) summary{background:#edf8f5!important;color:#17675d!important}
+ .shared-annexure-card .groups details:nth-child(3n) summary{background:#f5f2fb!important;color:#5a4a7b!important}
+}
+@media(max-width:760px){
+ .workspace-steps{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .workspace-step{padding:6px 5px!important;gap:5px;align-items:center}
+ .workspace-step small{display:none}
+ .workspace-step b{font-size:9px!important;line-height:1.2}
+ .workspace-step>span{width:24px;height:24px;flex-basis:24px;font-size:10px}
+ .workspace-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .workspace-controls>.field:first-child{grid-column:1/-1}
+ .workspace-controls>.field:last-child{grid-column:1/-1}
+ .shared-annexure-card .groups{grid-template-columns:1fr!important}
+ .shared-annexure-card .fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:480px){
+ .workspace-controls{grid-template-columns:1fr!important}
+ .workspace-controls>.field:first-child,.workspace-controls>.field:last-child{grid-column:auto}
+ .shared-annexure-card .fields{grid-template-columns:1fr!important}
+}
 </style>
 </head>
 <body>
@@ -313,5 +388,5 @@ main{margin:12px auto;padding:0 16px 26px}
   <section id="status" class="notice">Loading secure collection workspace…</section>
   <section id="app" class="hidden"></section>
 </main>
-<script src="8cpc-shared.js?v=17.16.11"></script>
+<script src="8cpc-shared.js?v=17.16.12"></script>
 </body></html>
