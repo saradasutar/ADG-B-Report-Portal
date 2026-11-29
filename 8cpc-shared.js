@@ -374,7 +374,7 @@ function isAdgbBengaluruWorkspace(){
 function isAdgbQLocation(value){
  const v=String(value||'').trim();
  // Annexure Q cities applicable to the ADG(B) return.
- return /^(?:Bengaluru|Bangalore|Mysore|Mysuru|Hubli|Hubballi|Challekere|Challakere)$/i.test(v);
+ return /^(?:Bengaluru|Bangalore|Mysore|Mysuru|Hubli|Hubballi|Gubbi|Challekere|Challakere)$/i.test(v);
 }
 function officialQLocationOptions(field){
  const options=(field?.options||[]).map(v=>String(v));
