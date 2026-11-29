@@ -26,7 +26,7 @@ assert.match(app, /Potential duplicate rows/, 'The quality panel must flag poten
 assert.match(app, /function exportCsv/, 'Detailed CSV export must be present.');
 assert.match(app, /function exportFieldGuide/, 'Official field-guide export must be present.');
 assert.match(app, /function printReport/, 'Complete PDF print action must be present.');
-assert(app.includes('if(/^[\u0000-\u0020]*[=+\-@]/.test(s))'), 'CSV formula protection must be present.');
+assert.match(app, /if\(\/\^\[\\u0000-\\u0020\]\*\[=\+\\-@\]\/\.test\(s\)\)/, 'CSV formula protection must be present.');
 assert.match(shared, /function updateSharedQuality/, 'The shared entry link must show live completeness feedback.');
 assert.match(shared, /aria-required="true"/, 'Required fields must be exposed to assistive technology.');
 assert.match(sharedHtml, /\.shared-quality-status\.quality-review/, 'The shared-link quality state must be styled.');
