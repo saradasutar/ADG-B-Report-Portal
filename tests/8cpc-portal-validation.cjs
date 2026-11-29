@@ -175,3 +175,6 @@ assert.match(shared, /function validateKarnatakaMatrixForSubmit\(a,card\)/, 'Kar
 assert.match(shared, /Complete all '\+inputs\.length\+' Karnataka count cells/, 'Formal submission must require every Karnataka matrix cell to be completed.');
 assert.match(shared, /whole-number employee counts only/, 'Karnataka matrix submission must reject decimal employee counts.');
 assert.match(shared, /validateKarnatakaMatrixForSubmit\(a,card\)/, 'Formal submission must invoke the Karnataka matrix validation before saving.');
+
+assert.match(shared, /city5_position/, 'Karnataka Annexure P must retain Bengaluru persons-in-position backend field key.');
+assert.match(shared, /city5_hra/, 'Karnataka Annexure P must retain Bengaluru persons-drawing-HRA backend field key.');
