@@ -171,3 +171,10 @@ assert(shared.includes("label:'Person in Position in Bengaluru (11)'"), 'Annexur
 assert(shared.includes("label:'No. of Person drawing HRA in Bengaluru (12)'"), 'Annexure P must retain the exact official PDF wording for Bengaluru column 12.');
 assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
 assert.match(shared, /data-p-level=.*data-p-field=/, 'Annexure P must expose editable Pay Level matrix cells.');
+assert.match(shared, /function validateKarnatakaMatrixForSubmit\(a,card\)/, 'Karnataka P and Q must have a dedicated formal-submission completeness check.');
+assert.match(shared, /Complete all '\+inputs\.length\+' Karnataka count cells/, 'Formal submission must require every Karnataka matrix cell to be completed.');
+assert.match(shared, /whole-number employee counts only/, 'Karnataka matrix submission must reject decimal employee counts.');
+assert.match(shared, /validateKarnatakaMatrixForSubmit\(a,card\)/, 'Formal submission must invoke the Karnataka matrix validation before saving.');
+
+assert.match(shared, /city5_position/, 'Karnataka Annexure P must retain Bengaluru persons-in-position backend field key.');
+assert.match(shared, /city5_hra/, 'Karnataka Annexure P must retain Bengaluru persons-drawing-HRA backend field key.');
