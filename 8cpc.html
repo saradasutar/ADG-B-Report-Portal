@@ -392,7 +392,7 @@ function renderAnnexureNGrid(rows,locked){
  const cols=fyKeys.flatMap((fy,yi)=>keys.map((k,ki)=>({key:k+'_'+fy,year:yi?'2024-25':'2023-24',number:yi*9+ki+1,zone:k.slice(0,2).toUpperCase(),half:k.slice(2).toUpperCase()})));
  let html='<div class="n-grid-intro"><div><strong>Pay Level-wise hardship allowance employee-months</strong><small>Enter the number of employee-months for each region and half-year. The column headings follow the official PDF.</small></div><span>25 Pay Levels</span></div><div class="n-grid-scroll"><table class="n-grid"><thead><tr><th class="n-level-head" rowspan="2">Pay Level</th><th colspan="9">FY 2023-24</th><th colspan="9">FY 2024-25</th></tr><tr>'+cols.map(c=>'<th title="'+esc('Number of Employee-Months for Which '+c.zone+c.half+' Allowance Was Paid - FY '+c.year+' ('+c.number+')')+'"><span>Number of Employee-Months for Which '+c.zone+c.half+' Allowance Was Paid - FY '+c.year+' ('+c.number+')</span></th>').join('')+'</tr></thead><tbody>';
  ordered.forEach((row,i)=>{html+='<tr data-row="'+i+'"><th class="n-level">'+esc(row.payLevel||'')+'</th>'+cols.map(c=>'<td>'+fieldInput(fields.find(f=>f.key===c.key),row[c.key]??'',locked)+'</td>').join('')+'</tr>';});
- html+='</tbody></table></div><div class="n-grid-remarks"><label>Remarks</label>'+fieldInput(fields.find(f=>f.key==='remarks'),ordered[0]?.remarks||'',locked)+'</div>';
+ html+='</tbody></table></div><div class="n-grid-remarks" data-row="0"><label>Remarks</label>'+fieldInput(fields.find(f=>f.key==='remarks'),ordered[0]?.remarks||'',locked)+'</div>';
  return {html,rows:ordered};
 }
 function renderAnnexureCard(a){
