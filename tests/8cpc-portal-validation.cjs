@@ -16,7 +16,7 @@ assert(html.indexOf('id="adgb8cpcConsolidated"') < html.indexOf('<section id="ad
 for (const id of ['adgb8cpcLoad', 'adgb8cpcExport', 'adgb8cpcFieldGuide', 'adgb8cpcPrint', 'adgb8cpcResult', 'adgb8cpcQuality', 'adgb8cpcStatus']) {
   assert.equal(count(html, new RegExp('id="' + id + '"', 'g')), 1, 'Expected exactly one ' + id + ' control.');
 }
-assert.match(html, /adgb-8cpc-consolidated\.js\?v=1\.4\.0/, 'Main page must load the current consolidated script.');
+assert.match(html, /adgb-8cpc-consolidated\.js\?v=1\.5\.0/, 'Main page must load the current consolidated script.');
 assert.match(app, /const ANNEXURES=\['L','N','O','P','Q','R'\]/, 'All six annexures must load in the prescribed order.');
 assert.match(app, /cpcSharedCentralCompilation/, 'Compilation must use the existing authenticated central backend action.');
 assert.match(app, /adgbPortalSessionTokenV1512/, 'Compilation must use the portal session key.');
@@ -55,9 +55,7 @@ assert.match(html, /adgb8cpc-signatures/, 'The print report must include verific
 const adminScript = [...admin.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1]).filter(x => x.trim());
 assert(adminScript.length > 0, 'Administrator form script must be present.');
 for (const source of adminScript) new Function(source);
-assert.match(admin, /const chunks=\[fs\.slice\(0,9\),fs\.slice\(9,18\)\]/, 'Annexure N must print official 9 + 9 data-column pages.');
-assert.match(admin, /Annexure Q \(cont\.\)/, 'Annexure Q final continuation sheet must be labelled as a continuation, not 13/12.');
-assert.match(admin, /allLocs\.indexOf\(l\)\+1/, 'Annexure Q must preserve original PDF location column numbers.');
+assert.match(admin, /const chunks=\[fs\.slice\(0,10\),fs\.slice\(10,18\)\]/, 'Annexure N must print official 10 + 8 data-column pages.');
 assert.match(admin, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Annexure R must include the inclusive 30-years-or-more threshold.');
 assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
 assert.match(admin, /if\(a==='P'\)[\s\S]*\['city5_position','city5_hra'\]/, 'Annexure P must show only Karnataka HRA-X Bengaluru fields while retaining original saved-data keys.');
@@ -65,12 +63,7 @@ assert.match(admin, /Person in Position in Bengaluru \(11\)/, 'Annexure P must p
 assert.match(admin, /No\. of Person drawing HRA in Bengaluru \(12\)/, 'Annexure P must preserve official Bengaluru column 12.');
 assert.match(admin, /Karnataka-only view: Bengaluru is the Karnataka HRA-X city/, 'Annexure P must explain why non-Karnataka HRA-X cities are excluded.');
 assert.doesNotMatch(admin, /<th>No\. of '\+escv\(f\.label\)/, 'Annexure O must not duplicate the No. of prefix.');
-assert.match(shared, /const chunks=\[cols\.slice\(0,9\),cols\.slice\(9,18\)\]/, 'Shared Annexure N must follow the official 9 + 9 data-column pages.');
-assert.match(shared, /allLocations\.indexOf\(loc\)\+1/, 'Shared Annexure Q must preserve original PDF location column numbers.');
-assert.match(shared, /adgbCityPatterns\[name\.toLowerCase\(\)\]\?\.test\(v\)/, 'Annexure Q city matching must safely handle an unrecognised city-pattern key.');
-assert.match(shared, /mangalore:\/mangalore\|mangaluru\/i/, 'Annexure Q must recognise Mangalore and Mangaluru.');
-assert.match(shared, /kalaburgi:\/kalaburgi\|kalaburagi\|gulbarga\/i/, 'Annexure Q must recognise Kalaburgi variants.');
-assert.match(shared, /Annexure Q \(cont\.\)/, 'Shared Annexure Q must retain the continuation sheet.');
+assert.match(shared, /const chunks=\[cols\.slice\(0,10\),cols\.slice\(10,18\)\]/, 'Shared Annexure N must follow the official 10 + 8 data-column pages.');
 assert.match(shared, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Shared Annexure R must use the official inclusive 30-years-or-more threshold.');
 
 
@@ -82,7 +75,6 @@ assert.match(admin, /function printCompilation\(\)\{\s*if\(!state\.compile\)retu
 assert.doesNotMatch(admin, /function printCompilation\(\)\{if\(!state\.compile\|\|!state\.compile\.records\?\.length\)/, 'Printing must not be blocked when an annexure has no saved rows.');
 assert.match(admin, /Designation: <span class="designation-blank"><\/span>/, 'The printed designation field must remain blank for manual completion.');
 assert.match(shared, /Designation: <span class="designation-blank"><\/span>/, 'Shared office print copies must leave designation blank.');
-assert.match(admin, /else\{chunks\.push\(\[\]\);\}/, 'Annexure Q must still render a printable table when no location options or records are available.');
 
 // Execute the XLSX package builder with six synthetic annexures and inspect the ZIP entries.
 const vm = require('node:vm');
@@ -94,7 +86,7 @@ const builderContext = {
   xmlEscape: value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'),
   buildCompilationTotals: () => [{ payLevel: 'Level 1', amount: 12 }]
 };
-vm.runInNewContext(admin.slice(builderStart, builderEnd), builderContext);
+vm.runInNewContext(admin.slice(admin.indexOf('const PDF_LEVELS='),admin.indexOf('function pdfFields('))+'\n'+admin.slice(builderStart,builderEnd), Object.assign(builderContext,{pdfFields:(a,f)=>f}));
 const sampleResults = ['L','N','O','P','Q','R'].map(annexure => ({
   annexure,
   fields: [{ key: 'amount', label: 'Amount', type: 'number' }],
@@ -187,15 +179,22 @@ assert.match(shared, /function validateSharedMatrixForSubmit\(a\)/, 'Annexures P
 assert.match(shared, /if\(submit&&!validateSharedMatrixForSubmit\(a\)\)return;/, 'Invalid Annexure P/Q numeric values must block formal submission before the backend request.');
 assert.match(shared, /Enter a whole number zero or greater\./, 'Matrix validation must clearly explain the permitted numeric format.');
 
-assert.match(shared, /if\(a==='Q'&&isAdgbBengaluruWorkspace\(\)\)return renderSharedQPrintTable\(rows\);/, 'Shared O/o ADG(B) consolidated and print Q output must use the fixed Karnataka PDF columns 44–50, not the legacy national city list.');
 
-assert.equal((shared.match(/const col=Q_KARNATAKA_COLUMNS\.find\(c=>c\.aliases\.some\(a=>a\.toLowerCase\(\)===city\.toLowerCase\(\)\)\);/g)||[]).length, 2, 'Legacy non-Karnataka locations must not be silently rolled into column 49 in either the grid or print output.');
 
-assert.match(shared, /central&&r\.annexure==='Q'\?renderSharedQPrintTable\(rows\)/, 'Central six-annexure compilation must use the Karnataka columns 44–50 matrix for Annexure Q.');
-assert.match(shared, /central&&r\.annexure==='P'\?renderSharedPPrintTable\(rows\)/, 'Central six-annexure compilation must use the Karnataka HRA city matrix for Annexure P.');
 assert.match(shared, /const reportBody=specialMatrix\?/, 'Central six-annexure print must render the special Karnataka matrices instead of the legacy national city list.');
 
 assert.match(shared, /let total=0,hasValue=false;const cells=Q_KARNATAKA_COLUMNS\.map/, 'Annexure Q print must leave column 50 blank when no city counts are entered, rather than displaying misleading zero totals.');
 assert.match(shared, /hasValue\?total:''/, 'Annexure Q print total must appear only when at least one source city cell has a value.');
 assert.match(shared, /official-annexure-table\.annexure-Q th:not\(:first-child\).*width:12%/, 'Annexure Q print must allocate fixed widths to all six Karnataka city columns and total column.');
 assert.match(shared, /official-annexure-table\.annexure-P th:not\(:first-child\).*width:31%/, 'Annexure P print must allocate readable widths to the two Bengaluru HRA columns.');
+
+assert.match(shared,/if\(a==='Q'\)return renderSharedQPrintTable\(rows\);/);
+assert.match(admin,/pages\.push\(makePage\(pdfQTable\(records,'matrix qmatrix'\)/);
+assert.match(app,/resultsCache=loaded\.map\(pdfNormalizeResult\)/);
+const qRuntime={esc:v=>String(v??'')};
+vm.runInNewContext(admin.slice(admin.indexOf('const PDF_LEVELS='),admin.indexOf('function pdfFields(')),qRuntime);
+const qRows=qRuntime.pdfQRows([{payLevel:'Level 1',location:'Karnataka — Mysuru (44)',employeesDrawingHra:3},{payLevel:'Level 1',location:'Mangalore',employeesDrawingHra:5},{payLevel:'Level 1',location:'Andhra Pradesh — Guntur (2)',employeesDrawingHra:99},{payLevel:'Level 2',location:'Belagavi',employeesDrawingHra:0}]);
+assert.equal(qRows.length,25);assert.equal(qRows[0].qTotal,8);assert.equal(qRows[1].qTotal,0);assert.equal(qRows[2].qTotal,'');
+assert.match(qRuntime.pdfQTable([]),/Karnataka \(Sum of Column \(44\) to \(49\)\) \(50\)/);
+assert.doesNotMatch(qRuntime.pdfQTable([]),/Andhra Pradesh|Bengaluru/);
+console.log('Official PDF Karnataka matrix runtime checks passed.');
