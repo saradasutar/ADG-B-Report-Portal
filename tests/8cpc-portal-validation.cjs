@@ -228,3 +228,12 @@ const progressReviewer=progressModel({...progressBoot,user:{role:'OFFICE'},acces
 assert.equal(progressReviewer.expected,6);
 assert.equal(progressReviewer.saved,1);
 assert.equal(progressReviewer.unmatched,0);
+
+assert.match(admin, /if\(tab==='projects'\)loadProjectWorkspace\(\)/,'Project Centre must load when opened.');
+assert.match(admin, /projectFeatures=r\.features\|\|\{\}/,'Project features must be capability gated for old backends.');
+assert.match(admin, /projectFormProvisionStorage/,'Dedicated project provisioning action must be available.');
+assert.match(admin, /p\.status==='ARCHIVED'\?'ACTIVE':'ARCHIVED'/,'Project lifecycle must support reactivation.');
+assert.match(admin, /if\(projectSaving\|\|projectLoading\)return/,'Duplicate project saves must be blocked while a save is in flight.');
+assert.match(admin, /request!==projectRecordRequest\|\|\$\('pfProjectSelect'\)\.value!==p/,'Project records must not cross project selections.');
+assert.match(admin, /projectId:\$\('pfProjectSelect'\)\.value,recordId:id/,'Project-specific review must use the dedicated storage identity.');
+assert.match(admin, /if\(allSaved&&!projectFeatures\.allSavedExport\)return/,'Expanded export must not run against unsupported backend.');
