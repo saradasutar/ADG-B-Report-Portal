@@ -30,8 +30,9 @@ assert.match(app, /function printReport/, 'Complete PDF print action must be pre
 assert.match(app, /if\(\/\^\[\\u0000-\\u0020\]\*\[=\+\\-@\]\/\.test\(s\)\)/, 'CSV formula protection must be present.');
 assert.match(shared, /function updateSharedQuality/, 'The shared entry link must show live completeness feedback.');
 assert.match(shared, /action:submit\?'cpcSharedSubmit':'cpcSharedSaveDraft'/, 'Shared entry must support formal submission separately from autosave.');
-assert.match(shared, /data-action=\"shared-submit\"/, 'Each shared annexure must provide an explicit Submit for review action.');
-assert.match(shared, /if\(submit&&sharedSaveTimers\[a\]\)\{clearTimeout\(sharedSaveTimers\[a\]\);delete sharedSaveTimers\[a\];\}/, 'Formal submission must cancel a pending autosave timer before sending the submission.');
+assert.match(shared, /data-action="shared-save"/, 'Shared annexures provide Save now without requiring verification.');
+assert.doesNotMatch(shared, />Submit for review<\/button>/, 'CPC shared forms must not require a separate review action.');
+assert.match(shared, /if\(sharedSaveTimers\[a\]\)\{clearTimeout\(sharedSaveTimers\[a\]\);delete sharedSaveTimers\[a\];\}/, 'Any explicit save cancels its pending autosave timer before sending data.');
 assert.match(shared, /sharedSaveAgain\[a\]=\{silent:silent,submit:submit,allowEmpty:allowEmpty\}/, 'A submission queued behind an in-flight save must retain its submit intent.');
 assert.match(shared, /saveSharedAnnexure\(a,!!again\.submit,!!again\.silent,!!again\.allowEmpty\)/, 'Queued saves must replay with their original action and flags.');
 assert.match(shared, /function getOfficialSharedFields\(fields,annexureId\)[\s\S]*annexureId==='P'\?visible\.filter\(f=>\['city5_position','city5_hra'\]/, 'Shared entry, print and compilation must show only Bengaluru HRA-X fields for Karnataka.');
@@ -58,7 +59,7 @@ for (const source of adminScript) new Function(source);
 assert.match(admin, /const chunks=\[fs\.slice\(0,9\),fs\.slice\(9,18\)\]/, 'Annexure N must print official 9 + 9 data-column pages.');
 assert(admin.includes('Annexure Q — Karnataka'), 'Authenticated print must use Karnataka-only Annexure Q.');
 assert(admin.includes('Karnataka Mysuru (44)') && admin.includes('Karnataka (Sum of Column (44) to (49)) (50)'), 'Official Karnataka column numbers must be retained.');
-assert.match(admin, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Annexure R must include the inclusive 30-years-or-more threshold.');
+assert.match(admin, /No\. of Employees ≥30 Years\\' Qualifying Service \(11\)/, 'Annexure R must include the inclusive 30-years-or-more threshold.');
 assert(shared.includes('<th>HRA-X cities</th>'), 'Annexure P must retain the official first-column heading.');
 assert(admin.includes("['payLevel','city5_position','city5_hra']"), 'Annexure P must retain the pay-level key and only Bengaluru count fields.');
 assert.match(admin, /Person in Position in Bengaluru \(11\)/, 'Annexure P must preserve official Bengaluru column 11.');
@@ -71,12 +72,12 @@ assert.match(shared, /adgbCityPatterns\[name\.toLowerCase\(\)\]\?\.test\(v\)/, '
 assert.match(shared, /mangalore:\/mangalore\|mangaluru\/i/, 'Annexure Q must recognise Mangalore and Mangaluru.');
 assert.match(shared, /kalaburgi:\/kalaburgi\|kalaburagi\|gulbarga\/i/, 'Annexure Q must recognise Kalaburgi variants.');
 assert.match(shared, /Annexure Q \(cont\.\)/, 'Shared Annexure Q must retain the continuation sheet.');
-assert.match(shared, /No\. of Employee ≥30 Years\\' Qualifying Service \(11\)/, 'Shared Annexure R must use the official inclusive 30-years-or-more threshold.');
+assert.match(shared, /No\. of Employees ≥30 Years\\' Qualifying Service \(11\)/, 'Shared Annexure R must use the official inclusive 30-years-or-more threshold.');
 
 
 assert.match(admin, /function xlsxZipStore\(files\)/, 'The Excel export must package a genuine Open XML ZIP workbook.');
 assert.match(admin, /application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet/, 'The workbook must use the official XLSX MIME type.');
-assert.match(admin, /ADGB_8CPC_All_Six_Annexures_Consolidated\.xlsx/, 'The consolidated workbook must be downloaded with an .xlsx extension.');
+assert.match(admin, /ADGB_8CPC_All_Six_Annexures_Official\.xlsx/, 'The consolidated workbook must be downloaded with an .xlsx extension.');
 assert.doesNotMatch(admin, /ADGB_8CPC_All_Six_Annexures_Consolidated\.xls['"]/, 'The old XML Spreadsheet .xls export must not remain.');
 assert.match(admin, /function printCompilation\(\)\{\s*if\(!state\.compile\|\|!state\.boot\?\.user\)return;/, 'Print requires authenticated state but permits empty records.');
 assert.doesNotMatch(admin, /function printCompilation\(\)\{if\(!state\.compile\|\|!state\.compile\.records\?\.length\)/, 'Printing must not be blocked when an annexure has no saved rows.');
@@ -93,13 +94,15 @@ const builderContext = {
   TextEncoder, DataView, Uint8Array,
   buildCompilationTotals: () => [{ payLevel: 'Level 1', amount: 12 }]
 };
-vm.runInNewContext(admin.slice(builderStart, builderEnd), builderContext);
+const officialLabelsStart=admin.indexOf('const OFFICIAL_FIELD_LABELS');
+const officialLabelsEnd=admin.indexOf('};',officialLabelsStart)+2;
+vm.runInNewContext(admin.slice(officialLabelsStart,officialLabelsEnd)+'\n'+admin.slice(builderStart, builderEnd), builderContext);
 const sampleResults = ['L','N','O','P','Q','R'].map(annexure => ({
   annexure,
   fields: [{ key: 'amount', label: 'Amount', type: 'number' },{key:'label',label:'Description',type:'text'}],
   records: [{ parentOffice: 'ADG(B)', subOffice: 'Bengaluru', amount: 12,label:'Pay Level 12 & <office> – Karnataka'}, {parentOffice:'CE(B)',subOffice:'Unit 2',amount:0,label:'=1+1'}, {parentOffice:'CE(B)',subOffice:'Unit 3',amount:'',label:'blank'}]
 }));
-const xlsxBytes = builderContext.buildAllAnnexuresExcelWorkbook(sampleResults);
+const xlsxBytes = builderContext.buildAllAnnexuresExcelWorkbook(sampleResults,false);
 assert.equal(xlsxBytes[0], 0x50, 'XLSX archive must start with ZIP signature P.');
 assert.equal(xlsxBytes[1], 0x4b, 'XLSX archive must start with ZIP signature K.');
 let zipOffset = 0;
@@ -258,3 +261,53 @@ const lRows=[{cadreName:'Engineering',postName:'AE',payLevel:'Level 7',rrYear:'2
 const lMerged=lConsolidate(lRows,lFields);assert.equal(lMerged.length,2);assert.equal(lMerged[0].sanctionedStrength,7);assert.equal(lMerged[0].inPosition,2);assert.equal(lMerged[0].vacantOver5Years,undefined);assert.equal(lMerged[1].sanctionedStrength,5);
 assert(shared.includes("print.dataset.action=data?'shared-print-all':'entry-print-consolidated'"),'Toolbar must print the visible workspace.');
 assert(shared.includes('const records=entryConsolidatedTable(a.id,rows,fields)'),'Main office print and view must share the same consolidation.');
+
+const officialSamples=[
+ {annexure:'L',fields:[],records:[{cadreName:'Engineering',postName:'AE',payLevel:'Level 7',sanctionedStrength:3,inPosition:0},{cadreName:'Engineering',postName:'AE',payLevel:'Level 7',sanctionedStrength:4,inPosition:2}]},
+ {annexure:'N',fields:[],records:[{payLevel:'Level 1',r1h1_2324:2,r1h1_2425:0},{payLevel:'Level 1',r1h1_2324:3}]},
+ {annexure:'O',fields:[],records:[]},
+ {annexure:'P',fields:[],records:[{payLevel:'Level 1',city5_position:4,city5_hra:2,city0_hra:100}]},
+ {annexure:'Q',fields:[],records:[{payLevel:'Level 1',location:'Mysuru',employeesDrawingHra:4},{payLevel:'Level 1',location:'Mysore',employeesDrawingHra:3},{payLevel:'Level 1',location:'Belagavi',employeesDrawingHra:0},{payLevel:'Level 1',location:'Other than these cities',employeesDrawingHra:2}]},
+ {annexure:'R',fields:[],records:[{payLevel:'Level 1','20to30Macp1':3,'20to30Macp2':1}]}
+];
+const officialModel=officialSamples.map(x=>builderContext.officialExcelLayout(x));
+assert.deepEqual(Array.from(officialModel,x=>x.columns.length),[32,19,12,3,8,13]);
+assert.equal(officialModel[0].rows[0].sanctionedStrength,7);
+assert.equal(officialModel[0].rows[0].inPosition,2);
+assert.equal(officialModel[1].rows[0].r1h1_2324,5);
+assert.equal(officialModel[2].rows.length,25);
+assert.equal(officialModel[4].rows[0].q0,7);
+assert.equal(officialModel[4].rows[0].q4,0);
+assert.equal(officialModel[4].rows[0].qTotal,9);
+assert.equal(officialModel[4].rows[1].qTotal,undefined);
+assert(officialModel[5].columns[9].label.includes('2nd MACP (9)'));
+assert(officialModel[5].columns[10].label.includes('3rd MACP (10)'));
+assert.throws(()=>builderContext.officialExcelLayout({annexure:'Q',records:[{payLevel:'Level 1',location:'Unknown',employeesDrawingHra:4}]}),/unmapped/);
+if(process.env.CPC_XLSX_TEST_FILE)fs.writeFileSync(process.env.CPC_XLSX_TEST_FILE.replace(/\.xlsx$/,'-official.xlsx'),builderContext.buildAllAnnexuresExcelWorkbook(officialSamples));
+
+assert.match(shared,/generation!==sharedLoadGeneration\|\|\$\('#subOffice'\)\?\.value!==sub/,'Stale office loads must be ignored.');
+assert.match(shared,/w\.office!==sub\|\|sub!==sharedOffice\|\|w\.error/,'Saves must use the loaded office identity and block unreadable forms.');
+assert.match(shared,/if\(sharedBusy\(\)\)\{selector\.value=sharedOffice/,'Switching offices while a save is in flight must be blocked.');
+assert.match(shared,/window\.addEventListener\('beforeunload'/,'Pending edits must warn before leaving.');
+
+async function testSharedOfficeRace(){
+ const start=shared.indexOf('async function loadOwn()'),end=shared.indexOf('function collectSharedRecords(',start);
+ const factory=new Function('assert',`
+  const selector={value:'Unit A'},status={},host={};
+  const nodes={'#subOffice':selector,'#currentStatus':status,'#allAnnexures':host};
+  let sharedLoadGeneration=0,sharedOffice='',sharedWorkspace={},sharedDirty={},rendered=[];
+  const $=x=>nodes[x],ctx={schemas:{L:{}}},token='synthetic';
+  const requests=[];const post=payload=>new Promise(resolve=>requests.push({payload,resolve}));
+  const sharedBusy=()=>false,sharedUnsaved=()=>false,confirm=()=>true,say=()=>{};
+  const renderAllSharedAnnexures=()=>rendered.push(sharedWorkspace.L.office);
+ `+shared.slice(start,end)+`
+ return async function(){
+  const a=loadOwn();selector.value='Unit B';const b=loadOwn();
+  requests[1].resolve({ok:true,submission:{rows:[{cadreName:'B'}]}});await b;
+  requests[0].resolve({ok:true,submission:{rows:[{cadreName:'A'}]}});await a;
+  assert.deepEqual(rendered,['Unit B']);assert.equal(sharedWorkspace.L.rows[0].cadreName,'B');
+ };
+ `);
+ await factory(assert)();
+}
+testSharedOfficeRace().then(()=>console.log('Shared office race simulation passed.')).catch(e=>{console.error(e);process.exitCode=1;});

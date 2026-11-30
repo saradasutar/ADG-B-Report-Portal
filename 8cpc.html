@@ -315,7 +315,7 @@ main{max-width:1600px;margin:22px auto;padding:0 clamp(12px,2vw,28px)}.hero{back
     </section>
     <section id="compilePanel" class="panel hidden">
       <h3>Automatic compilation</h3><p class="sub">All saved sub-office records are included automatically. Administrator sees the consolidated Bengaluru regional return; parent offices see their own compilation.</p>
-      <div class="toolbar"><div class="control" id="compileOfficeControl"><label>Compilation scope</label><select id="compileOffice"><option value="ALL">ADG(B) — All six main offices</option></select></div><div class="control"><label>Select annexure</label><select id="compileAnnexure"><option value="L">Annexure L</option><option value="N">Annexure N</option><option value="O">Annexure O</option><option value="P">Annexure P</option><option value="Q">Annexure Q</option><option value="R">Annexure R</option></select></div><div class="control"><label>Print reporting unit</label><select id="compilePrintSubOffice"><option value="ALL">All reporting units</option></select></div><button class="btn success" id="viewAllFormsBtn" disabled>View all six annexures</button><button class="btn success hidden" id="exportAllExcelBtn" type="button">Export genuine Excel (.xlsx)</button><button class="btn secondary" id="csvBtn" disabled>Export CSV</button><button class="btn secondary" id="printBtn" disabled>Print selected annexure</button></div>
+      <div class="toolbar"><div class="control" id="compileOfficeControl"><label>Compilation scope</label><select id="compileOffice"><option value="ALL">ADG(B) — All six main offices</option></select></div><div class="control"><label>Select annexure</label><select id="compileAnnexure"><option value="L">Annexure L</option><option value="N">Annexure N</option><option value="O">Annexure O</option><option value="P">Annexure P</option><option value="Q">Annexure Q</option><option value="R">Annexure R</option></select></div><div class="control"><label>Print reporting unit</label><select id="compilePrintSubOffice"><option value="ALL">All reporting units</option></select></div><button class="btn success" id="viewAllFormsBtn" disabled>View all six annexures</button><button class="btn success hidden" id="exportAllExcelBtn" type="button">Export official Excel (.xlsx)</button><button class="btn secondary" id="csvBtn" disabled>Export CSV</button><button class="btn secondary" id="printBtn" disabled>Print selected annexure</button></div>
       <div id="compileSummary" class="notice">Compilation loads automatically. Select a reporting scope and annexure; use the print selector when you need one sub-office only.</div><div id="compileTable"></div>
     </section>
     <section id="progressPanel" class="panel hidden">
@@ -358,9 +358,9 @@ const OFFICIAL_FIELD_LABELS={
  experience:'Mandatory Experience as per RR (13)',directRecruitment:'Direct Recruitment (%) (14)',
  seniorityPromotion:'Seniority Cum Fitness/Promotion (%) (15)',departmentalExam:'Departmental Exam (%) (16)',deputation:'Deputation (%) (17)',
  othersRecruitment:'Others, If any specify (%) (18)',feederPost:'Feeder Post Name (19)',feederPayLevel:'Feeder Pay Level (20)',
- feederResidency:'Mandatory Residency Period in Feeder Post (in years) (21)',feederSanctioned:'Feeder Post Sanctioned Strength (22)',
+ feederResidency:'Mandatory Residency Period in Feeder Post (in years) (21)',feederSanctioned:'Sanctioned Strength (22)',
  promotionalPost:'Promotional Post Name (23)',promotionalPayLevel:'Promotional Pay Level (24)',
- presentResidency:'Mandatory Residency Period in present Post (in years) (25)',presentSanctioned:'Sanctioned Strength present post (26)',
+ presentResidency:'Mandatory Residency Period in present Post (in years) (25)',presentSanctioned:'Sanctioned Strength (26)',
  latestCadreReview:'Year of Latest Cadre Review (27)',review2020_25:'During 2020-25 (Yes/No) (28)',
  review2015_20:'During 2015-20 (Yes/No) (29)',review2010_15:'During 2010-15 (Yes/No) (30)',
  review2005_10:'During 2005-10 (Yes/No) (31)',
@@ -372,18 +372,18 @@ const OFFICIAL_FIELD_LABELS={
  city5_position:'Person in Position in Bengaluru (11)',city5_hra:'No. of Person drawing HRA in Bengaluru (12)'
  },
  R:{
- personsInPosition:'Person-in-Position (1)',
- under10:'No. of Employee <10 Years\' Qualifying Service (2)',
- under10RegularPromotion:'No. of Employee <10 Years\' Service with at least 1 Regular Promotion (3)',
- '10to20':'No. of Employee 10-<20 Years\' Qualifying Service (4)',
- '10to20Macp1':'No. of Employee 10-<20 Years\' Service Who Have Received 1st MACP (5)',
- '10to20Macp2':'No. of Employee 10-<20 Years\' Service Who Have Received 2nd MACP (6)',
- '10to20Macp3':'No. of Employee 10-<20 Years\' Service Who Have Received 3rd MACP (7)',
- '20to30':'No. of Employee 20-<30 Years\' Qualifying Service (8)',
- '20to30Macp1':'No. of Employee 20-<30 Years\' Service Who Have Received 1st MACP (9)',
- '20to30Macp2':'No. of Employee 20-<30 Years\' Service Who Have Received 2nd MACP (10)',
- over30:'No. of Employee ≥30 Years\' Qualifying Service (11)',
- over30Macp3:'No. of Employee ≥30 Years\' Service Who Have Received 3rd MACP (12)'
+ personsInPosition:'Person-In-Position (1)',
+ under10:'No. of Employees <10 Years\' Qualifying Service (2)',
+ under10RegularPromotion:'No. of Employees <10 Years\' Service with at least 1 Regular Promotion (3)',
+ '10to20':'No. of Employees 10–<20 Years\' Qualifying Service (4)',
+ '10to20Macp1':'No. of Employees 10–<20 Years\' Service Who Have Received 1st MACP (5)',
+ '10to20Macp2':'No. of Employees 10–<20 Years\' Service Who Have Received 2nd MACP (6)',
+ '10to20Macp3':'No. of Employees 10–<20 Years\' Service Who Have Received 3rd MACP (7)',
+ '20to30':'No. of Employees 20–<30 Years\' Qualifying Service (8)',
+ '20to30Macp1':'No. of Employees 20–<30 Years\' Service Who Have Received 2nd MACP (9)',
+ '20to30Macp2':'No. of Employees 20–<30 Years\' Service Who Have Received 3rd MACP (10)',
+ over30:'No. of Employees ≥30 Years\' Qualifying Service (11)',
+ over30Macp3:'No. of Employees ≥30 Years\' Service Who Have Received 3rd MACP (12)'
  }
 };
 
@@ -398,7 +398,7 @@ const OFFICIAL_COLUMN_NUMBERS={"L":{"cadreName":2,"postName":3,"postPertains":4,
 const ANNEXURE_SOURCE_NOTES={
  P:"Karnataka-only view: Bengaluru is the Karnataka HRA-X city in the official proforma, retained at columns (11) and (12). Other Karnataka locations are reported separately in Annexure Q.",
  Q:"Karnataka locations in the official Annexure Q are Mysuru (44), Mangaluru (45), Kalaburagi (46), Hubli-Dharwad (47), Belagavi (48), Other than these cities (49), and Karnataka total (50). The official Annexure Q is a 12-page location-wise matrix plus its continuation sheet for columns 168–171.",
- R:"This grid follows the 12 numbered columns in the official Annexure R table (PDF page 22). The 20–30 year group has 1st and 2nd MACP columns; the ≥30 year group has the qualifying-service count and 3rd MACP count."
+ R:"This grid follows the 12 numbered columns in the official Annexure R table (PDF page 22). The 20–<30 year group has 2nd and 3rd MACP columns (9) and (10); the ≥30 year group has the qualifying-service count and 3rd MACP count. Review any R figures saved under the earlier labels before certifying."
 };;
 function applyOfficialColumnNumbers(){if(!state.boot?.schemas)return;Object.keys(state.boot.schemas).forEach(a=>{state.boot.schemas[a].fields=state.boot.schemas[a].fields.filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key));if(a==='P'){state.boot.schemas[a].fields=state.boot.schemas[a].fields.filter(f=>['payLevel','city5_position','city5_hra'].includes(f.key));}state.boot.schemas[a].fields.forEach(f=>{const official=(OFFICIAL_FIELD_LABELS[a]||{})[f.key];if(official)f.label=official;else{const n=(OFFICIAL_COLUMN_NUMBERS[a]||{})[f.key];const base=String(f.label||'').replace(/\\s*\\(\\d+\\)\\s*$/,'').trim();if(n)f.label=base+' ('+n+')';}f.displayLabel=f.label;});});}
 function displayLabel(f){return f.displayLabel||f.label;}
@@ -653,22 +653,72 @@ function xlsxZipStore(files){
  for(const part of centralParts){output.set(part,offset);offset+=part.length;}
  output.set(end,offset);return output;
 }
-function buildAllAnnexuresExcelWorkbook(results){
+const OFFICIAL_EXCEL_LEVELS=['Level 1','Level 2','Level 3','Level 4','Level 5','Level 5A','Level 6','Level 7','Level 8','Level 9','Level 10','Level 10A','Level 10B','Level 11','Level 12','Level 12A','Level 12B','Level 13','Level 13A','Level 13B','Level 14','Level 15','Level 16','Level 17','Level 18'];
+const OFFICIAL_EXCEL_Q=[['Karnataka Mysuru (44)',['Mysore','Mysuru']],['Karnataka Mangaluru (45)',['Mangalore','Mangaluru']],['Karnataka Kalaburagi (46)',['Kalaburgi','Kalaburagi','Gulbarga']],['Karnataka Hubli-Dharwad (47)',['Hubli','Hubballi','Hubli-Dharwad','Dharwad','Hubballi-Dharwad']],['Karnataka Belagavi (48)',['Belgaum','Belagavi']],['Karnataka Other than these cities (49)',['Other','Other than these cities']]];
+function officialExcelLayout(item){
+ const a=item.annexure,records=item.records||[],fields=item.fields||[],byKey=new Map(fields.map(f=>[f.key,f]));
+ const nonblank=v=>v!==undefined&&v!==null&&String(v).trim()!=='';
+ const checkedNumber=(v,where)=>{if(!nonblank(v))return undefined;const n=Number(v);if(!Number.isSafeInteger(n)||n<0)throw new Error('Invalid employee count in Annexure '+a+' ('+where+'). Review the saved record before exporting.');return n;};
+ const sum=(target,key,v,where)=>{const n=checkedNumber(v,where);if(n===undefined)return;const next=(target[key]??0)+n;if(!Number.isSafeInteger(next))throw new Error('Count exceeds the safe integer limit in Annexure '+a);target[key]=next;};
+ const order=Object.entries(OFFICIAL_FIELD_LABELS[a]||{}).sort((x,y)=>Number(x[1].match(/\((\d+)\)$/)?.[1])-Number(y[1].match(/\((\d+)\)$/)?.[1]));
+ const col=(key,label,type,width)=>({key,label,type,width});
+ const numbered=order.map(([key,label])=>col(key,label,a==='L'?(byKey.get(key)?.type||'text'):'number',a==='L'?24:22));
+ let columns,rows=[];
+ if(a==='L'){
+  const counts=new Set(['sanctionedStrength','inPosition','vacantOver5Years','feederSanctioned','presentSanctioned']);
+  for(const c of numbered)if(counts.has(c.key))c.type='number';
+  columns=[col('__serial','S. No. (1)','number',9),...numbered];
+  const dimensions=numbered.map(c=>c.key).filter(k=>!counts.has(k)),groups=new Map();
+  for(const r of records){
+   if(!numbered.some(c=>nonblank(r[c.key])))continue;
+   const identity=JSON.stringify(dimensions.map(k=>String(r[k]??'').trim()));
+   const canMerge=nonblank(r.cadreName)&&nonblank(r.postName);
+   let row=canMerge?groups.get(identity):null;
+   if(!row){row={...r};for(const k of counts)delete row[k];rows.push(row);if(canMerge)groups.set(identity,row);}
+   for(const k of counts)sum(row,k,r[k],k);
+  }
+  rows=rows.map((r,i)=>({...r,__serial:i+1}));
+  if(!rows.length)rows=[{}];
+ }else{
+  const first=a==='N'?'Risk and Hardship Allowance Level':a==='O'?'Level':a==='P'?'HRA-X cities':'Pay Level';
+  columns=[col('payLevel',first,'text',22),...(a==='Q'?[...OFFICIAL_EXCEL_Q.map(([label],i)=>col('q'+i,label,'number',24)),col('qTotal','Karnataka (Sum of Column (44) to (49)) (50)','number',29)]:numbered)];
+  const byLevel=new Map(OFFICIAL_EXCEL_LEVELS.map(level=>[level,{payLevel:level}]));
+  for(const r of records){
+   const level=String(r.payLevel??'').trim(),row=byLevel.get(level);
+   if(a==='Q'){
+    if(!nonblank(r.employeesDrawingHra))continue;
+    const city=String(r.location??'').trim().toLowerCase(),i=OFFICIAL_EXCEL_Q.findIndex(c=>c[1].some(alias=>alias.toLowerCase()===city));
+    if(!row||i<0)throw new Error('Annexure Q contains an unmapped pay level or Karnataka location: '+level+' / '+String(r.location??'')+'. Review the source data before exporting.');
+    sum(row,'q'+i,r.employeesDrawingHra,level+' / '+String(r.location??''));
+   }else{
+    if(!numbered.some(c=>nonblank(r[c.key])))continue;
+    if(!row)throw new Error('Annexure '+a+' contains an invalid pay level: '+level+'. Review the source data before exporting.');
+    for(const c of numbered)sum(row,c.key,r[c.key],level+' / '+c.label);
+   }
+  }
+  rows=[...byLevel.values()];
+  if(a==='Q')for(const row of rows)for(let i=0;i<6;i++)if(row['q'+i]!==undefined)sum(row,'qTotal',row['q'+i],row.payLevel);
+ }
+ return {columns,rows};
+}
+function buildAllAnnexuresExcelWorkbook(results,officialFormat=true){
  if(!Array.isArray(results)||results.length!==6)throw new Error('A complete workbook requires all six annexures (L, N, O, P, Q and R).');
  const ids=['L','N','O','P','Q','R'];
  if(ids.some((id,index)=>results[index]?.annexure!==id))throw new Error('Annexure data is incomplete or out of order. Refresh compilation and retry.');
  const workbookSheets=results.map((item,index)=>{
   const fields=item.fields||[],records=item.records||[],a=item.annexure;
-  const columns=[{label:'S. No.',key:'__serial',width:9},{label:'Parent Office',key:'parentOffice',width:28},{label:'Sub-office / Unit',key:'subOffice',width:28},...fields.map(f=>({label:f.label,key:f.key,type:f.type,width:20}))];
+  let columns=[{label:'S. No.',key:'__serial',width:9},{label:'Parent Office',key:'parentOffice',width:28},{label:'Sub-office / Unit',key:'subOffice',width:28},...fields.map(f=>({label:f.label,key:f.key,type:f.type,width:20}))];
   const rows=[];
   const add=(values,style,types)=>rows.push({values,style:style||0,types:types||[]});
   add(['8th Central Pay Commission — ADG(B) Consolidated Data'],1);
   add(['Annexure '+a+' · All six parent-office groups'],2);
-  add(['Generated: '+new Date().toLocaleString('en-IN')+' · Source: latest saved compilation']);
+  add(['Generated: '+new Date().toLocaleString('en-IN')+' · Source: latest saved compilation · '+records.length+' source record(s)']);
   add(['Saved source records: '+records.length]);
+  let mainEnd;
+  if(officialFormat){const layout=officialExcelLayout(item);columns=layout.columns; if(a==='Q')rows[3]={values:['','Karnataka'],style:3,types:[]};add(columns.map(c=>c.label),3);layout.rows.forEach(row=>add(columns.map(c=>row[c.key]??''),5,columns));mainEnd=rows.length;}else{
   add(columns.map(c=>c.label),3);
   records.forEach((record,i)=>add([i+1,record.parentOffice||'',record.subOffice||'',...fields.map(f=>record[f.key]??'')],0,[null,null,null,...fields]));
-  const mainEnd=rows.length;
+  mainEnd=rows.length;
   if(['N','O','P','Q','R'].includes(a)){
    const totals=buildCompilationTotals(a,records,fields).map(row=>({...row,parentOffice:'ADG(B) — All six offices',subOffice:'Consolidated total'}));
    add([]);
@@ -676,19 +726,20 @@ function buildAllAnnexuresExcelWorkbook(results){
    add(columns.map(c=>c.label),3);
    totals.forEach((record,i)=>add([i+1,record.parentOffice,record.subOffice,...fields.map(f=>record[f.key]??'')],0,[null,null,null,...fields]));
   }
+  }
   const lastCol=xlsxColumnName(columns.length),lastRow=rows.length;
   const rowXml=rows.map((row,rowIndex)=>{
    const cells=row.values.map((value,colIndex)=>{
     const ref=xlsxColumnName(colIndex+1)+(rowIndex+1),style=row.style?' s="'+row.style+'"':'';
     const field=row.types[colIndex],numeric=field&&field.type==='number'&&value!==null&&value!==undefined&&String(value).trim()!==''&&Number.isFinite(Number(value));
     if(numeric)return '<c r="'+ref+'"'+style+' t="n"><v>'+Number(value)+'</v></c>';
-    if((value===null||value===undefined||String(value)==='')&&!row.style)return '<c r="'+ref+'"/>';
+    if((value===null||value===undefined||String(value)==='')&&(!row.style||row.style===5))return '<c r="'+ref+'"'+style+'/>';
     return '<c r="'+ref+'" t="inlineStr"'+style+'><is><t xml:space="preserve">'+xmlEscape(value==null?'':String(value))+'</t></is></c>';
    }).join('');
-   return '<row r="'+(rowIndex+1)+'">'+cells+'</row>';
+   const height=officialFormat&&rowIndex===4?' ht="'+(a==='N'||a==='R'?96:a==='L'?88:64)+'" customHeight="1"':officialFormat&&rowIndex>=5&&a==='L'?' ht="42" customHeight="1"':'';return '<row r="'+(rowIndex+1)+'"'+height+'>'+cells+'</row>';
   }).join('');
   const colXml=columns.map((c,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(c.width||18)+'" customWidth="1"/>').join('');
-  const merges='<mergeCells count="2"><mergeCell ref="A1:'+lastCol+'1"/><mergeCell ref="A2:'+lastCol+'2"/></mergeCells>';
+  const qGroup=officialFormat&&a==='Q';const merges='<mergeCells count="'+(qGroup?3:2)+'"><mergeCell ref="A1:'+lastCol+'1"/><mergeCell ref="A2:'+lastCol+'2"/>'+(qGroup?'<mergeCell ref="B4:H4"/>':'')+'</mergeCells>';
   const filter='<autoFilter ref="A5:'+lastCol+Math.max(5,mainEnd)+'"/>';
   const sheetXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:'+lastCol+lastRow+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A6" sqref="A6"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="19"/><cols>'+colXml+'</cols><sheetData>'+rowXml+'</sheetData>'+filter+merges+'<pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/></worksheet>';
   return {name:'Annexure '+a,xml:sheetXml};
@@ -697,7 +748,7 @@ function buildAllAnnexuresExcelWorkbook(results){
  const rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>';
  const workbookXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+workbookSheets.map((x,i)=>'<sheet name="'+x.name+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
  const workbookRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+workbookSheets.map((x,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId7" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
- const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF17365D"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FF28718A"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF17365D"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEAF4"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE8B2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFB8C8D6"/></left><right style="thin"><color rgb="FFB8C8D6"/></right><top style="thin"><color rgb="FFB8C8D6"/></top><bottom style="thin"><color rgb="FFB8C8D6"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF17365D"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FF28718A"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF17365D"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEAF4"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE8B2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFB8C8D6"/></left><right style="thin"><color rgb="FFB8C8D6"/></right><top style="thin"><color rgb="FFB8C8D6"/></top><bottom style="thin"><color rgb="FFB8C8D6"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
  const core='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>ADG(B) 8th CPC — All Six Annexures</dc:title><dc:creator>ADG(B) Report Portal</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">'+new Date().toISOString()+'</dcterms:created></cp:coreProperties>';
  const app='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>ADG(B) Report Portal</Application><TitlesOfParts><vt:vector size="6" baseType="lpstr">'+workbookSheets.map(x=>'<vt:lpstr>'+x.name+'</vt:lpstr>').join('')+'</vt:vector></TitlesOfParts></Properties>';
  const files=[{name:'[Content_Types].xml',content:contentTypes},{name:'_rels/.rels',content:rootRels},{name:'xl/workbook.xml',content:workbookXml},{name:'xl/_rels/workbook.xml.rels',content:workbookRels},{name:'xl/styles.xml',content:styles},{name:'docProps/core.xml',content:core},{name:'docProps/app.xml',content:app},...workbookSheets.map((x,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml',content:x.xml}))];
@@ -725,10 +776,10 @@ async function exportAllAnnexuresExcel(){
   const results=all.map(response=>({annexure:response.annexure,fields:(response.fields||[]).filter(f=>!['reportingOfficer','contactEmail','remarks'].includes(f.key)&&(response.annexure!=='P'||['payLevel','city5_position','city5_hra'].includes(f.key))),records:response.records||[]}));
   const bytes=buildAllAnnexuresExcelWorkbook(results);
   const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ADGB_8CPC_All_Six_Annexures_Consolidated.xlsx';
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ADGB_8CPC_All_Six_Annexures_Official.xlsx';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
   const count=results.reduce((n,x)=>n+x.records.length,0);
-  showMessage('Genuine .xlsx workbook prepared: 6 annexure sheets, '+count+' saved source records.','ok');
+  showMessage('Official .xlsx workbook prepared: 6 annexure sheets, '+count+' saved source records.','ok');
  }catch(e){showMessage('Excel export failed: '+e.message,'error');}
  finally{btn.disabled=false;btn.textContent=original;}
 }

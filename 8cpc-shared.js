@@ -7,10 +7,10 @@ const statusBox=$('#status'), app=$('#app');
 const params=new URLSearchParams(location.search);
 const token=params.get('t')||'';
 const adminMode=params.get('admin')==='1';
-let ctx=null, currentSubmission=null, records=[{}], links=[], sharedWorkspace={},sharedSaveTimers={},sharedSaving={},sharedSaveAgain={};
+let ctx=null, currentSubmission=null, records=[{}], links=[], sharedWorkspace={},sharedSaveTimers={},sharedSaving={},sharedSaveAgain={},sharedDirty={},sharedOffice='',sharedLoadGeneration=0;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
-const say=(message,type='')=>{statusBox.className='notice '+type;statusBox.textContent=message;};
+const say=(message,type='')=>{statusBox.className=message?'notice '+type:'notice hidden';statusBox.textContent=message;};
 function jsonp(action,extra={}){return new Promise((resolve,reject)=>{const cb='cpc_cb_'+Math.random().toString(36).slice(2);const sc=document.createElement('script');const timer=setTimeout(()=>done(new Error('Backend request timed out.')),25000);function done(err,data){clearTimeout(timer);try{delete window[cb]}catch{}sc.remove();err?reject(err):resolve(data)}window[cb]=d=>done(null,d);sc.onerror=()=>done(new Error('Could not connect to the Apps Script backend.'));const q=new URLSearchParams({...extra,action,callback:cb,_:Date.now()});sc.src=API+'?'+q.toString();document.head.appendChild(sc);});}
 function nonce(){return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));}
 function post(payload){return new Promise((resolve,reject)=>{const n=nonce();payload.nonce=n;const frame=document.createElement('iframe'),form=document.createElement('form'),field=document.createElement('textarea');frame.name='cpc_frame_'+n.replace(/[^a-z0-9]/gi,'');frame.style.display='none';form.method='POST';form.action=API;form.target=frame.name;form.style.display='none';field.name='payload';field.value=JSON.stringify(payload);form.appendChild(field);let finished=false,poll=null;const timeout=setTimeout(()=>finish(new Error('The request could not be confirmed. Refresh and check the saved status.')),60000);function finish(err,data){if(finished)return;finished=true;clearTimeout(timeout);if(poll)clearTimeout(poll);window.removeEventListener('message',onMessage);setTimeout(()=>{frame.remove();form.remove()},0);err?reject(err):resolve(data)}function onMessage(e){const d=e.data;if(d?.source==='ADGB_PORTAL'&&d?.data?.nonce===n){d.data.ok?finish(null,d.data):finish(new Error(d.data.message||'Request failed.'));}}async function receipt(){if(finished)return;try{const r=await jsonp('receipt',{nonce:n});if(r&&!r.pending){r.ok?finish(null,r):finish(new Error(r.message||'Request failed.'));return}}catch{}if(!finished)poll=setTimeout(receipt,1500)}window.addEventListener('message',onMessage);document.body.append(frame,form);form.submit();poll=setTimeout(receipt,1300);});}
@@ -35,9 +35,9 @@ const CPC_OFFICIAL_FIELD_LABELS={
  experience:'Mandatory Experience as per RR (13)',directRecruitment:'Direct Recruitment (%) (14)',
  seniorityPromotion:'Seniority Cum Fitness/Promotion (%) (15)',departmentalExam:'Departmental Exam (%) (16)',deputation:'Deputation (%) (17)',
  othersRecruitment:'Others, If any specify (%) (18)',feederPost:'Feeder Post Name (19)',feederPayLevel:'Feeder Pay Level (20)',
- feederResidency:'Mandatory Residency Period in Feeder Post (in years) (21)',feederSanctioned:'Feeder Post Sanctioned Strength (22)',
+ feederResidency:'Mandatory Residency Period in Feeder Post (in years) (21)',feederSanctioned:'Sanctioned Strength (22)',
  promotionalPost:'Promotional Post Name (23)',promotionalPayLevel:'Promotional Pay Level (24)',
- presentResidency:'Mandatory Residency Period in present Post (in years) (25)',presentSanctioned:'Sanctioned Strength present post (26)',
+ presentResidency:'Mandatory Residency Period in present Post (in years) (25)',presentSanctioned:'Sanctioned Strength (26)',
  latestCadreReview:'Year of Latest Cadre Review (27)',review2020_25:'During 2020-25 (Yes/No) (28)',
  review2015_20:'During 2015-20 (Yes/No) (29)',review2010_15:'During 2010-15 (Yes/No) (30)',
  review2005_10:'During 2005-10 (Yes/No) (31)',
@@ -56,18 +56,18 @@ const CPC_OFFICIAL_FIELD_LABELS={
  city7_position:'Person in Position in Chennai (15)',city7_hra:'No. of Person drawing HRA in Chennai (16)'
  },
  R:{
- personsInPosition:'Person-in-Position (1)',
- under10:'No. of Employee <10 Years\' Qualifying Service (2)',
- under10RegularPromotion:'No. of Employee <10 Years\' Service with at least 1 Regular Promotion (3)',
- '10to20':'No. of Employee 10-<20 Years\' Qualifying Service (4)',
- '10to20Macp1':'No. of Employee 10-<20 Years\' Service Who Have Received 1st MACP (5)',
- '10to20Macp2':'No. of Employee 10-<20 Years\' Service Who Have Received 2nd MACP (6)',
- '10to20Macp3':'No. of Employee 10-<20 Years\' Service Who Have Received 3rd MACP (7)',
- '20to30':'No. of Employee 20-<30 Years\' Qualifying Service (8)',
- '20to30Macp1':'No. of Employee 20-<30 Years\' Service Who Have Received 1st MACP (9)',
- '20to30Macp2':'No. of Employee 20-<30 Years\' Service Who Have Received 2nd MACP (10)',
- over30:'No. of Employee ≥30 Years\' Qualifying Service (11)',
- over30Macp3:'No. of Employee ≥30 Years\' Service Who Have Received 3rd MACP (12)'
+ personsInPosition:'Person-In-Position (1)',
+ under10:'No. of Employees <10 Years\' Qualifying Service (2)',
+ under10RegularPromotion:'No. of Employees <10 Years\' Service with at least 1 Regular Promotion (3)',
+ '10to20':'No. of Employees 10–<20 Years\' Qualifying Service (4)',
+ '10to20Macp1':'No. of Employees 10–<20 Years\' Service Who Have Received 1st MACP (5)',
+ '10to20Macp2':'No. of Employees 10–<20 Years\' Service Who Have Received 2nd MACP (6)',
+ '10to20Macp3':'No. of Employees 10–<20 Years\' Service Who Have Received 3rd MACP (7)',
+ '20to30':'No. of Employees 20–<30 Years\' Qualifying Service (8)',
+ '20to30Macp1':'No. of Employees 20–<30 Years\' Service Who Have Received 2nd MACP (9)',
+ '20to30Macp2':'No. of Employees 20–<30 Years\' Service Who Have Received 3rd MACP (10)',
+ over30:'No. of Employees ≥30 Years\' Qualifying Service (11)',
+ over30Macp3:'No. of Employees ≥30 Years\' Service Who Have Received 3rd MACP (12)'
  }
 };
 function cpcOfficialLabel(a,f){return (CPC_OFFICIAL_FIELD_LABELS[a]||{})[f.key]||f.label;}
@@ -269,8 +269,9 @@ function renderSharedPPrintTable(rows){
 }
 function printSharedEntryReturn(annexureId){
  const subOffice=$('#subOffice')?.value||'';
- if(!subOffice){say('Select your sub-office before printing.','error');return;}
+ if(!subOffice||subOffice!==sharedOffice){say('Select your sub-office before printing.','error');return;}
  const ids=annexureId?[annexureId]:['L','N','O','P','Q','R'].filter(a=>ctx.schemas?.[a]);
+ if(ids.some(a=>!sharedWorkspace[a]||sharedWorkspace[a].error)){say('Reload all required annexures successfully before printing.','error');return;}
  const sections=ids.map((a,index)=>{
   const schema=ctx.schemas?.[a];if(!schema)return '';
   const rows=collectSharedRecords(a).filter(row=>hasOfficialSharedData(row,a));
@@ -291,8 +292,10 @@ function renderEntry(){
  document.querySelectorAll('[data-entry-tab]').forEach(button=>button.onclick=()=>switchEntryTab(button.dataset.entryTab));
  $('#entryRefreshCompilationBtn').onclick=loadEntryCombinedCompilation;
 }
+function sharedBusy(){return Object.keys(sharedSaveTimers).length>0||Object.values(sharedSaving).some(Boolean)||Object.keys(sharedSaveAgain).length>0;}
+function sharedUnsaved(){return Object.values(sharedDirty).some(Boolean);}
 function switchEntryTab(tab){
- const data=tab==='data';
+ const data=tab==='data';if(!data&&(sharedBusy()||sharedUnsaved())){say('Save all pending changes successfully before opening Compilation.','error');return;}
  $('#entryDataPanel').classList.toggle('hidden',!data);
  $('#entryCompilationPanel').classList.toggle('hidden',data);
  document.querySelectorAll('[data-entry-tab]').forEach(button=>button.classList.toggle('active',button.dataset.entryTab===tab));
@@ -498,25 +501,28 @@ function renderSharedQGrid(rows){
 }
 function renderSharedAnnexure(a){
  const w=sharedWorkspace[a]||{rows:[{}],submission:null,error:''},schema=ctx.schemas[a];let rows=w.rows&&w.rows.length?w.rows:[{}];if(a==='N'){const ng=renderSharedNGrid(rows,false);rows=ng.rows;w.rows=rows;}
- const locked=false;
+ const locked=!!w.error;
  const status=w.submission?String(w.submission.status||'LIVE'):'NOT SAVED';
  const heading=schema.title||('Annexure '+a),officialFieldCount=getOfficialSharedFields(schema.fields||[],a).length+(a==='L'?1:0);
  let html='<section class="panel workspace-entry-panel shared-annexure-card" id="shared-annexure-'+a+'" data-shared-annexure="'+a+'"><div class="workspace-entry-heading"><div><div class="workspace-section-label">ANNEXURE '+a+'</div><h3>'+esc(heading)+'</h3><p class="small muted">'+officialFieldCount+' official fields · '+rows.length+' record(s) · Status: '+esc(status)+(w.submission?.submittedAt?' · Submitted '+esc(date(w.submission.submittedAt)):'')+'</p></div><span class="workspace-secure-pill">'+'Automatic saving'+'</span></div>';
- if(w.error)html+='<div class="notice error">'+esc(w.error)+'</div>';
+ if(w.error)html+='<div class="notice error">Saved data could not be loaded: '+esc(w.error)+'. Entry and printing are blocked for this annexure. Reload the office before editing.</div>';if(a==='R')html+='<div class="notice info">Official columns (9) and (10): 2nd and 3rd MACP for employees with 20–&lt;30 years of service. Review any values saved under earlier labels before certifying.</div>';
  if(w.submission?.reviewRemark)html+='<div class="notice '+(status==='RETURNED'?'error':'')+'"><strong>Previous parent-office review · '+esc(w.submission.status||'')+'</strong><div>'+esc(w.submission.reviewRemark)+'</div><small>Reviewed '+esc(date(w.submission.reviewedAt))+' · '+esc(w.submission.reviewedBy||'Parent office')+'</small></div>';
  html+='<div class="shared-status-stack"><div class="notice shared-autosave-status" data-autosave-status><strong>Auto-save</strong><span>Changes are saved automatically after you pause typing.</span></div>';
  html+='<div class="notice shared-quality-status" data-quality-status role="status" aria-live="polite">Checking required fields…</div></div>';
  html+=a==='N'?renderSharedNGrid(rows,locked).html:(a==='Q'?renderSharedQGrid(rows):(a==='P'?renderSharedPGrid(rows,locked):'<div class="shared-record-list">'+rows.map((r,i)=>renderSharedRecordCard(a,r,i,schema,locked)).join('')+'</div>'));
- html+='<div class="actions no-print shared-annexure-actions"><button type="button" class="btn secondary" data-action="shared-print-annexure" data-annexure="'+a+'">Print this annexure</button><button type="button" class="btn danger" data-action="shared-reset-annexure" data-annexure="'+a+'">Reset form</button>'+(a==='N'||a==='Q'||a==='P'?'':'<button type="button" class="btn secondary" data-action="shared-add-record" data-annexure="'+a+'">+ Add Record</button>')+'<span style="flex:1"></span><span class="small muted" data-version-label>'+(w.submission?'Version '+esc(w.submission.version||'1'):'Waiting for first entry')+'</span><button type="button" class="btn secondary" data-action="shared-save" data-annexure="'+a+'">Save now</button><button type="button" class="btn success" data-action="shared-submit" data-annexure="'+a+'" '+(w.submission&&w.submission.status==='VERIFIED'?'disabled':'')+'>Submit for review</button></div></section>';
+ html+='<div class="actions no-print shared-annexure-actions"><button type="button" class="btn secondary" data-action="shared-print-annexure" data-annexure="'+a+'">Print this annexure</button><button type="button" class="btn danger" data-action="shared-reset-annexure" data-annexure="'+a+'">Reset form</button>'+(a==='N'||a==='Q'||a==='P'?'':'<button type="button" class="btn secondary" data-action="shared-add-record" data-annexure="'+a+'">+ Add Record</button>')+'<span style="flex:1"></span><span class="small muted" data-version-label>'+(w.submission?'Version '+esc(w.submission.version||'1'):'Waiting for first entry')+'</span><button type="button" class="btn secondary" data-action="shared-save" data-annexure="'+a+'">Save now</button></div></section>';
  return html;
 }
 function renderAllSharedAnnexures(){
  const host=$('#allAnnexures');const ids=['L','N','O','P','Q','R'].filter(a=>ctx.schemas&&ctx.schemas[a]);
  host.innerHTML=ids.map(renderSharedAnnexure).join('');
- ids.forEach(a=>{updateSharedFieldStates(a);updateSharedQuality(a);});
+ ids.forEach(a=>{const card=document.querySelector('[data-shared-annexure="'+a+'"]');if(sharedWorkspace[a]?.error){card?.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=true);return;}updateSharedFieldStates(a);updateSharedQuality(a);});
 }
 async function loadOwn(){
- const sub=$('#subOffice').value;
+ const selector=$('#subOffice');if(!selector)return;const sub=selector.value;
+ if(sharedBusy()){selector.value=sharedOffice;say('A save is still in progress. Wait until the saved status appears before switching office.','error');return;}
+ if(sharedUnsaved()&&!confirm('There are unsaved changes. Discard them and reload the office?')){selector.value=sharedOffice;return;}
+ const generation=++sharedLoadGeneration;sharedOffice=sub;sharedWorkspace={};sharedDirty={};
  if(!sub){$('#allAnnexures').innerHTML='<div class="notice">Select your sub-office to open all six annexure forms.</div>';$('#currentStatus').textContent='Select your sub-office to load all six annexures.';return;}
  $('#currentStatus').textContent='Loading saved drafts and submission status for all six annexures…';
  $('#allAnnexures').innerHTML='<div class="notice">Loading all six annexures…</div>';
@@ -526,9 +532,10 @@ async function loadOwn(){
    const r=await post({action:'cpcSharedGetOwnSubmission',token,subOffice:sub,annexure:a});
    if(!r.ok)throw new Error(r.message||'Could not load Annexure '+a);
    const subm=r.submission||null;
-   return [a,{rows:subm&&subm.rows&&subm.rows.length?subm.rows:[{}],submission:subm,error:''}];
-  }catch(e){return [a,{rows:[{}],submission:null,error:e.message}];}
+   return [a,{office:sub,rows:subm&&subm.rows&&subm.rows.length?subm.rows:[{}],submission:subm,error:''}];
+  }catch(e){return [a,{office:sub,rows:[{}],submission:null,error:e.message}];}
  }));
+ if(generation!==sharedLoadGeneration||$('#subOffice')?.value!==sub)return;
  sharedWorkspace=Object.fromEntries(results);
  renderAllSharedAnnexures();
  const errors=results.filter(x=>x[1].error);
@@ -586,16 +593,16 @@ function validateSharedMatrixForSubmit(a){
 }
 
 async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
- const sub=$('#subOffice').value;if(!sub)return;
+ const sub=$('#subOffice')?.value,w=sharedWorkspace[a];if(!sub||!w||w.office!==sub||sub!==sharedOffice||w.error){if(!silent)say('Saved data is not ready. Reload the reporting unit before saving.','error');return;}
  if(submit&&!validateSharedMatrixForSubmit(a))return;
- const w=sharedWorkspace[a]||{rows:[{}]},rows=collectSharedRecords(a);
- if(!allowEmpty&&!rows.some(row=>hasOfficialSharedData(row,a))){
+ const rows=collectSharedRecords(a),revision=w.editRevision||0;w.rows=rows;
+ if(!allowEmpty&&!rows.some(row=>hasOfficialSharedData(row,a))){if(!w.submission)delete sharedDirty[a];
   const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
-  if(note){note.className='notice';note.textContent='Not saved yet · Enter at least one official field before saving this annexure.';}
+  if(note){note.className='notice';note.textContent=w.submission?'Blank change not saved. Use Reset form to clear a previously saved return.':'Not saved yet · Enter at least one official field before saving this annexure.';}
   if(!silent)say('No official data entered in Annexure '+a+'. Nothing was saved.','error');
   return;
  }
- if(submit&&sharedSaveTimers[a]){clearTimeout(sharedSaveTimers[a]);delete sharedSaveTimers[a];}
+ if(sharedSaveTimers[a]){clearTimeout(sharedSaveTimers[a]);delete sharedSaveTimers[a];}
  if(sharedSaving[a]){sharedSaveAgain[a]={silent:silent,submit:submit,allowEmpty:allowEmpty};return;}
  sharedSaving[a]=true;
  const card=document.querySelector('[data-shared-annexure="'+a+'"]'),note=card?.querySelector('[data-autosave-status]');
@@ -603,15 +610,16 @@ async function saveSharedAnnexure(a,submit,silent=false,allowEmpty=false){
  try{
   const r=await post({action:submit?'cpcSharedSubmit':'cpcSharedSaveDraft',token,subOffice:sub,annexure:a,rows});
   if(!r.ok)throw new Error(r.message||'Annexure '+a+' could not be saved.');
-  w.rows=rows;w.submission={...(w.submission||{}),submissionId:r.submissionId,status:r.status||(submit?'SUBMITTED':'LIVE'),version:r.version,updatedAt:new Date().toISOString(),submittedAt:submit?new Date().toISOString():(w.submission?.submittedAt||'')};sharedWorkspace[a]=w;
+  if(sharedWorkspace[a]!==w||sharedOffice!==sub)return;if((w.editRevision||0)===revision)delete sharedDirty[a];w.submission={...(w.submission||{}),submissionId:r.submissionId,status:r.status||(submit?'SUBMITTED':'LIVE'),version:r.version,updatedAt:new Date().toISOString(),submittedAt:submit?new Date().toISOString():(w.submission?.submittedAt||'')};sharedWorkspace[a]=w;
   if(note){note.className='notice'+(submit?' success':'');note.textContent=submit?'✓ Submitted for parent-office review · Version '+r.version+'.':'✓ Saved automatically · Version '+r.version+' · Parent office and ADG(B) compilation updated.';}
   const version=card?.querySelector('[data-version-label]');if(version)version.textContent='Version '+r.version+' · '+(submit?'Submitted':'Live');
   const heading=card?.querySelector('.workspace-entry-heading p');if(heading)heading.textContent=getOfficialSharedFields(ctx.schemas[a].fields||[],a).length+' official fields · '+rows.length+' record(s) · '+(submit?'SUBMITTED · awaiting review':(w.submission?.status||'LIVE')+' · saved');
   if(!silent)say(submit?'Annexure '+a+' submitted for review.':'Annexure '+a+' saved and shared compilation updated.','success');
- }catch(e){if(note){note.className='notice error';note.textContent='Not saved: '+e.message+'. Your entries remain on screen; use Save now to retry.';}if(!silent)say(e.message,'error');}
- finally{sharedSaving[a]=false;if(sharedSaveAgain[a]){const again=sharedSaveAgain[a];delete sharedSaveAgain[a];saveSharedAnnexure(a,!!again.submit,!!again.silent,!!again.allowEmpty);}}
+ }catch(e){sharedDirty[a]=true;if(note){note.className='notice error';note.textContent='Not saved: '+e.message+'. Your entries remain on screen; use Save now to retry.';}if(!silent)say(e.message,'error');}
+ finally{delete sharedSaving[a];if(sharedSaveAgain[a]){const again=sharedSaveAgain[a];delete sharedSaveAgain[a];saveSharedAnnexure(a,!!again.submit,!!again.silent,!!again.allowEmpty);}}
 }
 function scheduleSharedAutosave(a){
+ const w=sharedWorkspace[a];if(!w||w.error||w.office!==sharedOffice)return;w.rows=collectSharedRecords(a);w.editRevision=(w.editRevision||0)+1;sharedDirty[a]=true;
  if(sharedSaveTimers[a])clearTimeout(sharedSaveTimers[a]);
  const note=document.querySelector('[data-shared-annexure="'+a+'"] [data-autosave-status]');
  if(note){note.className='notice';note.textContent='Changes detected · Saving automatically in a moment…';}
@@ -648,7 +656,7 @@ async function loadLivePreview(central){
  }catch(e){host.innerHTML='<div class="notice error">'+esc(e.message)+'</div>';}
 }
 function renderSubmissionTable(){const rows=ctx.submissions||[];$('#submissionTable').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Sub-office</th><th>Annexure</th><th>Records</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${esc(r.subOffice)}</strong></td><td>Annexure ${esc(r.annexure)}</td><td>${r.rowCount||0}</td><td class="status-cell">${statusTag(r.status)}</td><td>${date(r.updatedAt)}</td><td><button class="btn secondary" data-action="view-submission" data-id="${esc(r.submissionId)}">View</button> </td></tr>`).join('')}</tbody></table></div>`:'<div class="notice">No submissions have been received yet.</div>';}
-async function refreshManager(){try{const r=await jsonp('cpcSharedBootstrap',{token});if(!r.ok)throw new Error(r.message);ctx=r;renderManager();say('Submission list refreshed.','success');}catch(e){say(e.message,'error');}}
+async function refreshManager(){if(sharedBusy()||sharedUnsaved()){say('Complete or retry pending saves before refreshing.','error');return;}try{const r=await jsonp('cpcSharedBootstrap',{token});if(!r.ok)throw new Error(r.message);if(sharedBusy()||sharedUnsaved()){say('Refresh skipped because new unsaved changes were detected.','error');return;}ctx=r;renderManager();say('Submission list refreshed.','success');}catch(e){say(e.message,'error');}}
 async function viewAuditHistory(id){
  try{
   const r=await post({action:'cpcSharedAuditHistory',sessionToken:ctx.sessionToken,submissionId:id});
@@ -665,9 +673,10 @@ async function centralReview(id,decision){let remark='';if(decision==='RETURN'){
 async function review(id,decision){let remark='';if(decision==='RETURN'){remark=prompt('Enter reason for returning this submission:','')||'';if(!remark.trim())return;}try{const r=await post({action:'cpcSharedReview',token,submissionId:id,decision,remark});if(!r.ok)throw new Error(r.message);await refreshManager();say(r.message,'success');}catch(e){say(e.message,'error');}}
 async function compile(central){const ann=central?$('#centralAnnexure').value:$('#officeAnnexure').value;say('Loading latest live compilation…');try{const r=central?await post({action:'cpcSharedCentralCompilation',sessionToken:ctx.sessionToken,annexure:ann}):await post({action:'cpcSharedCompilation',token,annexure:ann});if(!r.ok)throw new Error(r.message);showPrintCompilation(r,central);}catch(e){say(e.message,'error');}}
 function showPrintCompilation(r,central){const fields=r.fields||[],rows=r.records||[];const metaHead=central?'<th>Parent Office</th><th>Sub-office</th>':'<th>Sub-office</th>';const head=metaHead+fields.map(f=>`<th>${esc(f.label)}</th>`).join('');const body=rows.map(row=>`<tr>${(central?`<td>${esc(row.parentOffice||'')}</td>`:'')+`<td>${esc(row.subOffice||'')}</td>`+fields.map(f=>`<td>${esc(row[f.key]??'')}</td>`).join('')}</tr>`).join('');const w=window.open('','_blank');if(!w){say('Allow pop-ups to open the print view.','error');return;}w.document.write(`<!doctype html><html><head><title>${esc(r.title)}</title><style>body{font:11px Arial;padding:18px;color:#111}h1{font-size:18px;margin:0 0 4px}p{font-size:10px;margin:3px 0 16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px;text-align:left;vertical-align:top;font-size:8px}th{background:#e9eef2} .sign{margin-top:45px;display:flex;justify-content:space-between}.sign div{width:30%;border-top:1px solid #333;padding-top:6px;text-align:center}@media print{button{display:none}}</style></head><body><h1>${esc(r.title||'8th CPC Compilation')}</h1><p>${esc(r.parentOffice|| (central?'All Offices':'Office'))} · Annexure ${esc(r.annexure)} · Printed ${new Date().toLocaleString('en-IN')} · All saved records</p><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table><div class="sign"><div>Prepared by</div><div>Checked by</div><div>Approved by</div></div><p style="margin-top:28px">Note: This compilation is generated from verified sub-office submissions. Obtain signatures on the printed copy before forwarding by email.</p><script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close();say(`Compilation ready: ${rows.length} verified record(s). Print or save as PDF.`,'success');}
+window.addEventListener('beforeunload',e=>{if(sharedBusy()||sharedUnsaved()){e.preventDefault();e.returnValue='';}});
 document.addEventListener('input',e=>{const card=e.target.closest('[data-shared-annexure]');if(card&&e.target.matches('input,select,textarea')){updateSharedFieldStates(card.dataset.sharedAnnexure);updateSharedQuality(card.dataset.sharedAnnexure);scheduleSharedAutosave(card.dataset.sharedAnnexure);}});
 document.addEventListener('change',e=>{const card=e.target.closest('[data-shared-annexure]');if(card&&e.target.matches('input,select,textarea')){if(e.target.matches('select[data-key="location"]')){const other=e.target.closest('[data-record]')?.querySelector('[data-key="locationOther"]');if(other){other.style.display=e.target.value==='Other (Specify City)'?'':'none';if(e.target.value!=='Other (Specify City)')other.value='';}}updateSharedQuality(card.dataset.sharedAnnexure);scheduleSharedAutosave(card.dataset.sharedAnnexure);}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='create-entry')createLink('ENTRY',b.dataset.office);else if(a==='create-manage')createLink('MANAGE',b.dataset.office);else if(a==='revoke')revokeLink(b.dataset.link);else if(a==='copy-existing'){const t=getStoredLinkToken(b.dataset.link);if(!t){say('This link token is not saved in this browser.','error');return;}const u=new URL('8cpc-shared.html',location.href);u.search='';u.searchParams.set('t',t);navigator.clipboard.writeText(u.href).then(()=>say('Active link copied.','success')).catch(()=>{const x=document.createElement('textarea');x.value=u.href;document.body.append(x);x.select();document.execCommand('copy');x.remove();say('Active link copied.','success');});}else if(a==='refresh')adminMode?initAdmin():refreshManager();else if(a==='central-compile')compile(true);else if(a==='office-compile')compile(false);else if(a==='mark-signed-sent')markSignedCopySent();else if(a==='admin-parent-compile')loadAdminParentCompilation();else if(a==='admin-parent-print')printAdminParentCompilation();else if(a==='central-all-view')loadAllAnnexureCompilation(true,false);else if(a==='central-verified-view')loadAllAnnexureCompilation(true,true);else if(a==='central-all-print')printAllAnnexures(true);else if(a==='admin-parent-all-view')loadAllAnnexureCompilation(false,false);else if(a==='admin-parent-verified-view')loadAllAnnexureCompilation(false,true);else if(a==='admin-parent-all-print')printAllAnnexures(false);else if(a==='shared-add-record'){const a=b.dataset.annexure;const rows=collectSharedRecords(a);rows.push({});sharedWorkspace[a].rows=rows;renderAllSharedAnnexures();}else if(a==='shared-remove-record'){const a=b.dataset.annexure;const rows=collectSharedRecords(a);rows.splice(Number(b.dataset.index),1);if(!rows.length)rows.push({});sharedWorkspace[a].rows=rows;renderAllSharedAnnexures();}else if(a==='shared-save')saveSharedAnnexure(b.dataset.annexure,false,false);else if(a==='shared-submit'){if(confirm('Submit Annexure '+b.dataset.annexure+' for parent-office review? Any later edit will return it to LIVE status.'))saveSharedAnnexure(b.dataset.annexure,true,false);}else if(a==='shared-reset-annexure'){const id=b.dataset.annexure,card=document.querySelector('[data-shared-annexure="'+id+'"]');if(!card)return;if(!confirm('Reset Annexure '+id+'? All entries in this annexure will be cleared and the blank form will be saved. This cannot be undone.'))return;const rows=collectSharedRecords(id);if(id==='N'){rows.forEach(row=>Object.keys(row).forEach(key=>{if(key!=='payLevel')row[key]='';}));}else{rows.forEach(row=>Object.keys(row).forEach(key=>row[key]=''));}sharedWorkspace[id].rows=rows.length?rows:[{}];renderAllSharedAnnexures();const note=document.querySelector('[data-shared-annexure="'+id+'"] [data-autosave-status]');if(note){note.className='notice';note.textContent='Form reset requested · saving cleared draft…';}saveSharedAnnexure(id,false,false,true);}else if(a==='shared-print-annexure')printSharedEntryReturn(b.dataset.annexure);else if(a==='shared-print-all')printSharedEntryReturn();else if(a==='entry-print-consolidated'){if(entryLastCompilation&&$('#entryCompiledResult')?.querySelector('[data-entry-compiled]'))printEntryCombinedCompilation(entryLastCompilation.compilation,entryLastCompilation.generated);else say('Refresh the consolidated figures before printing.','error');}else if(a==='view-submission')viewSubmission(b.dataset.id);else if(a==='view-audit-history')viewAuditHistory(b.dataset.id);else if(a==='close-detail')$('#detailPanel')?.remove();else if(a==='close-audit-history')$('#auditHistoryPanel')?.remove();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='create-entry')createLink('ENTRY',b.dataset.office);else if(a==='create-manage')createLink('MANAGE',b.dataset.office);else if(a==='revoke')revokeLink(b.dataset.link);else if(a==='copy-existing'){const t=getStoredLinkToken(b.dataset.link);if(!t){say('This link token is not saved in this browser.','error');return;}const u=new URL('8cpc-shared.html',location.href);u.search='';u.searchParams.set('t',t);navigator.clipboard.writeText(u.href).then(()=>say('Active link copied.','success')).catch(()=>{const x=document.createElement('textarea');x.value=u.href;document.body.append(x);x.select();document.execCommand('copy');x.remove();say('Active link copied.','success');});}else if(a==='refresh')adminMode?initAdmin():refreshManager();else if(a==='central-compile')compile(true);else if(a==='office-compile')compile(false);else if(a==='mark-signed-sent')markSignedCopySent();else if(a==='admin-parent-compile')loadAdminParentCompilation();else if(a==='admin-parent-print')printAdminParentCompilation();else if(a==='central-all-view')loadAllAnnexureCompilation(true,false);else if(a==='central-verified-view')loadAllAnnexureCompilation(true,true);else if(a==='central-all-print')printAllAnnexures(true);else if(a==='admin-parent-all-view')loadAllAnnexureCompilation(false,false);else if(a==='admin-parent-verified-view')loadAllAnnexureCompilation(false,true);else if(a==='admin-parent-all-print')printAllAnnexures(false);else if(a==='shared-add-record'){const a=b.dataset.annexure;const rows=collectSharedRecords(a);rows.push({});sharedWorkspace[a].rows=rows;renderAllSharedAnnexures();}else if(a==='shared-remove-record'){const a=b.dataset.annexure;const rows=collectSharedRecords(a);rows.splice(Number(b.dataset.index),1);if(!rows.length)rows.push({});sharedWorkspace[a].rows=rows;renderAllSharedAnnexures();scheduleSharedAutosave(a);}else if(a==='shared-save')saveSharedAnnexure(b.dataset.annexure,false,false);else if(a==='shared-submit'){if(confirm('Submit Annexure '+b.dataset.annexure+' for parent-office review? Any later edit will return it to LIVE status.'))saveSharedAnnexure(b.dataset.annexure,true,false);}else if(a==='shared-reset-annexure'){const id=b.dataset.annexure,card=document.querySelector('[data-shared-annexure="'+id+'"]');if(!card)return;if(!confirm('Reset Annexure '+id+'? All entries in this annexure will be cleared and the blank form will be saved. This cannot be undone.'))return;const rows=collectSharedRecords(id);if(id==='N'){rows.forEach(row=>Object.keys(row).forEach(key=>{if(key!=='payLevel')row[key]='';}));}else{rows.forEach(row=>Object.keys(row).forEach(key=>row[key]=''));}sharedWorkspace[id].rows=rows.length?rows:[{}];sharedWorkspace[id].editRevision=(sharedWorkspace[id].editRevision||0)+1;sharedDirty[id]=true;renderAllSharedAnnexures();const note=document.querySelector('[data-shared-annexure="'+id+'"] [data-autosave-status]');if(note){note.className='notice';note.textContent='Form reset requested · saving cleared draft…';}saveSharedAnnexure(id,false,false,true);}else if(a==='shared-print-annexure')printSharedEntryReturn(b.dataset.annexure);else if(a==='shared-print-all')printSharedEntryReturn();else if(a==='entry-print-consolidated'){if(entryLastCompilation&&$('#entryCompiledResult')?.querySelector('[data-entry-compiled]'))printEntryCombinedCompilation(entryLastCompilation.compilation,entryLastCompilation.generated);else say('Refresh the consolidated figures before printing.','error');}else if(a==='view-submission')viewSubmission(b.dataset.id);else if(a==='view-audit-history')viewAuditHistory(b.dataset.id);else if(a==='close-detail')$('#detailPanel')?.remove();else if(a==='close-audit-history')$('#auditHistoryPanel')?.remove();});
 init();
 // No background polling: compilation loads on tab entry or explicit Refresh.
 })();
