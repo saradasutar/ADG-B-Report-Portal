@@ -9,6 +9,7 @@ on:
       - '8cpc.html'
       - '8cpc-shared.html'
       - '8cpc-shared.js'
+      - 'cpc-workflow-ui.js'
       - 'tests/**'
       - '.github/workflows/8cpc-validation.yml'
   pull_request:
@@ -19,6 +20,7 @@ on:
       - '8cpc.html'
       - '8cpc-shared.html'
       - '8cpc-shared.js'
+      - 'cpc-workflow-ui.js'
       - 'tests/**'
       - '.github/workflows/8cpc-validation.yml'
   workflow_dispatch:
@@ -41,6 +43,7 @@ jobs:
         run: |
           node --check adgb-8cpc-consolidated.js
           node --check 8cpc-shared.js
+          node --check cpc-workflow-ui.js
       - name: Check administrator inline JavaScript syntax
         run: |
           node - <<'NODE'

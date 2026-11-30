@@ -311,3 +311,9 @@ async function testSharedOfficeRace(){
  await factory(assert)();
 }
 testSharedOfficeRace().then(()=>console.log('Shared office race simulation passed.')).catch(e=>{console.error(e);process.exitCode=1;});
+
+assert.match(shared,/wfCall\('submitUnit'/,'Shared links must submit six annexures in one action.');
+assert.match(admin,/adminWFCall\('submitUnit'/,'Authenticated entry must submit six annexures in one action.');
+assert.match(sharedHtml,/cpc-workflow-ui\.js/,'Shared page must load the submission interface.');
+assert.match(admin,/cpc-workflow-ui\.js/,'Administrator page must load the submission interface.');
+assert.match(shared,/mode:wfMode==='LIVE_DRAFTS'\?'LIVE_DRAFTS':'OFFICIAL'/,'Shared compilation requests must distinguish drafts and submitted returns.');
