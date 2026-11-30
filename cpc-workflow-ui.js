@@ -47,5 +47,23 @@ function parent(root,p,cfg){
  const b=root.querySelector('[data-wf-parent-submit]'),msg=root.querySelector('.wf-message');
  b.onclick=async()=>{if(!confirm('Confirm that all six consolidated annexures above have been reviewed and are ready for submission to ADG(B).'))return;b.disabled=true;msg.textContent='Submitting…';try{await cfg.submit({parentOfficeId:p.id,confirmed:true,unitEvents:Object.fromEntries(p.units.map(u=>[u.name,u.eventId]))});msg.textContent='Submitted to ADG(B).';}catch(e){msg.textContent=e.message+' Refresh and review the official compilation before retrying.';}};
 }
-global.CPCWorkflowUI={progress,unit,waiting,parent,parentSnapshot,parentReady};
+// The existing backend retains only one-way token hashes. Never manufacture a URL.
+const validLinkToken=t=>/^[a-f0-9]{50,80}$/i.test(String(t||''));
+function extractLinkToken(value){
+ try{const url=new URL(String(value||'').trim());if(url.protocol!=='https:'||url.hostname!=='saradasutar.github.io'||!url.pathname.endsWith('/8cpc-shared.html'))return '';const token=url.searchParams.get('t');return validLinkToken(token)?token:'';}catch(e){return '';}
+}
+function readLinkToken(id){try{const t=localStorage.getItem('adgb8cpcLink_'+id);return validLinkToken(t)?t:'';}catch(e){return '';}}
+function rememberLinkToken(id,token){if(!id||!validLinkToken(token))throw Error('Invalid link token.');try{localStorage.setItem('adgb8cpcLink_'+id,token);}catch(e){throw Error('This browser blocked local storage. Keep a secure copy of the original link.');}}
+function forgetLinkToken(id){try{localStorage.removeItem('adgb8cpcLink_'+id);}catch(e){}}
+function linkUrl(token){if(!validLinkToken(token))throw Error('The original link token is not available.');return 'https://saradasutar.github.io/reports/cpwd/adgb/8cpc-shared.html?t='+encodeURIComponent(token);}
+function linkMatches(row,reply){const expected=new Date(row?.expiresAt).getTime(),actual=new Date(reply?.linkExpiresAt).getTime();return row?.status==='ACTIVE'&&reply?.ok===true&&row.parentOfficeId===reply.parentOffice?.id&&row.type===reply.kind&&Number.isFinite(expected)&&expected>Date.now()&&expected===actual;}
+async function restoreLinkToken(row,verify){
+ if(row?.status!=='ACTIVE')throw Error('Only an active link can be restored.');
+ const value=prompt('Paste the original previously issued shared link. This does not generate or revoke any link.');if(value===null)return false;
+ const token=extractLinkToken(value);if(!token)throw Error('Paste the complete original ADG(B) shared link.');
+ const reply=await verify(token);
+ if(!linkMatches(row,reply))throw Error('This URL does not match the active office, link type and expiry in the register. No change was made.');
+ rememberLinkToken(row.linkId,token);return true;
+}
+global.CPCWorkflowUI={progress,unit,waiting,parent,parentSnapshot,parentReady,extractLinkToken,readLinkToken,rememberLinkToken,forgetLinkToken,linkUrl,linkMatches,restoreLinkToken};
 })(window);

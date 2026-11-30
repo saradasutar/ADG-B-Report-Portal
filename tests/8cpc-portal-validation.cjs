@@ -339,3 +339,14 @@ assert(!workflowUI.parentReady({...readyOffice,submitted:1}),'Pending reporting 
 assert(!workflowUI.parentReady({...readyOffice,locked:true}),'Already submitted office cannot be submitted again.');
 assert(!workflowUI.parentReady({...readyOffice,orphans:[{unit:'old'}]}),'Directory conflicts block submission.');
 assert.notEqual(workflowUI.parentSnapshot(readyOffice),workflowUI.parentSnapshot({...readyOffice,units:[readyOffice.units[0],{...readyOffice.units[1],eventId:'new-event'}]}),'Changed submission events require a fresh consolidated review.');
+
+assert.match(admin,/id="existingLinksTable"/,'Access Control must display the existing backend link register directly.');
+assert.match(admin,/if\(tab==='access'\)\{renderAccessList\(\);loadExistingLinks\(\);\}/,'Entering Access Control reloads issued links.');
+assert.match(admin,/post\('cpcAdminSharedLinksList'/,'Existing link list uses the read-only administrator register.');
+assert.match(shared,/data-action="restore-existing"/,'Dedicated link control supports restoring an original token without rotating it.');
+assert.equal(workflowUI.extractLinkToken('https://saradasutar.github.io/ADG-B-Report-Portal/8cpc-shared.html?t='+'a'.repeat(64)),'a'.repeat(64));
+assert.equal(workflowUI.extractLinkToken('https://example.com/8cpc-shared.html?t='+'a'.repeat(64)),'');
+const expiry=new Date(Date.now()+86400000).toISOString(),linkRow={status:'ACTIVE',type:'ENTRY',parentOfficeId:'CEB',expiresAt:expiry};
+assert(workflowUI.linkMatches(linkRow,{ok:true,kind:'ENTRY',parentOffice:{id:'CEB'},linkExpiresAt:new Date(expiry).getTime()}),'Restoration checks parent, kind and exact active expiry.');
+assert(!workflowUI.linkMatches(linkRow,{ok:true,kind:'MANAGE',parentOffice:{id:'CEB'},linkExpiresAt:new Date(expiry).getTime()}),'Management token cannot restore an entry link.');
+assert(!workflowUI.linkMatches({...linkRow,status:'REVOKED'},{ok:true,kind:'ENTRY',parentOffice:{id:'CEB'},linkExpiresAt:new Date(expiry).getTime()}),'Revoked links are never restored.');
