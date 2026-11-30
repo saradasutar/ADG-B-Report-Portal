@@ -237,3 +237,11 @@ assert.match(admin, /if\(projectSaving\|\|projectLoading\)return/,'Duplicate pro
 assert.match(admin, /request!==projectRecordRequest\|\|\$\('pfProjectSelect'\)\.value!==p/,'Project records must not cross project selections.');
 assert.match(admin, /projectId:\$\('pfProjectSelect'\)\.value,recordId:id/,'Project-specific review must use the dedicated storage identity.');
 assert.match(admin, /if\(allSaved&&!projectFeatures\.allSavedExport\)return/,'Expanded export must not run against unsupported backend.');
+
+const lStart=shared.indexOf('function consolidateEntryL('),lEnd=shared.indexOf('function entryConsolidatedTable(',lStart);
+const lConsolidate=new Function(shared.slice(lStart,lEnd)+';return consolidateEntryL;')();
+const lFields=['cadreName','postName','payLevel','rrYear','sanctionedStrength','inPosition','vacantOver5Years'].map(key=>({key}));
+const lRows=[{cadreName:'Engineering',postName:'AE',payLevel:'Level 7',rrYear:'2020',sanctionedStrength:3,inPosition:0},{cadreName:'Engineering',postName:'AE',payLevel:'Level 7',rrYear:'2020',sanctionedStrength:4,inPosition:2},{cadreName:'Engineering',postName:'AE',payLevel:'Level 7',rrYear:'2021',sanctionedStrength:5}];
+const lMerged=lConsolidate(lRows,lFields);assert.equal(lMerged.length,2);assert.equal(lMerged[0].sanctionedStrength,7);assert.equal(lMerged[0].inPosition,2);assert.equal(lMerged[0].vacantOver5Years,undefined);assert.equal(lMerged[1].sanctionedStrength,5);
+assert(shared.includes("print.dataset.action=data?'shared-print-all':'entry-print-consolidated'"),'Toolbar must print the visible workspace.');
+assert(shared.includes('const records=entryConsolidatedTable(a.id,rows,fields)'),'Main office print and view must share the same consolidation.');
