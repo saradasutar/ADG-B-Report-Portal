@@ -317,3 +317,7 @@ assert.match(admin,/adminWFCall\('submitUnit'/,'Authenticated entry must submit 
 assert.match(sharedHtml,/cpc-workflow-ui\.js/,'Shared page must load the submission interface.');
 assert.match(admin,/cpc-workflow-ui\.js/,'Administrator page must load the submission interface.');
 assert.match(shared,/mode:wfMode==='LIVE_DRAFTS'\?'LIVE_DRAFTS':'OFFICIAL'/,'Shared compilation requests must distinguish drafts and submitted returns.');
+
+assert.match(shared,/if\(ctx\.workflowEnabled!==true\)\{CPCWorkflowUI\.waiting/,'Missing or inactive backend must show a disabled submission control, not silently hide it.');
+assert.match(admin,/if\(state\.boot\?\.workflowEnabled!==true\)\{CPCWorkflowUI\.waiting/,'Administrator entry must explain inactive or missing backend workflow capability.');
+assert.match(shared,/if\(ctx\.workflowEnabled===true\)\{wfShowProgress\(\);\}/,'Management links must open the office progress register when active.');

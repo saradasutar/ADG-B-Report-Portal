@@ -29,5 +29,10 @@ function unit(root,info,cfg){
  const locked=!!info.locked;root.innerHTML=css+'<h3>Formal submission — '+esc(info.name)+'</h3><p>'+ (locked?'Return locked: '+esc(info.status)+'. Contact the authorised main office for reopening.':'Save all entries, declare any wholly empty annexure as Nil, and submit the complete six-annexure return. P and Q must be fully completed (including zero cells) unless the whole annexure is Nil.')+'</p>'+(info.reason?'<p>Reopening reason: '+esc(info.reason)+'</p>':'')+'<div class="wf-nil">'+ids.map(a=>'<label><input type="checkbox" data-wf-nil="'+a+'" '+(info.annexures.find(x=>x.id===a)?.status==='NIL'?'checked ':'')+(locked?'disabled':'')+'> Annexure '+a+' Nil</label>').join('')+'</div><div class="wf-tools"><button class="wf-primary" data-wf-unit-submit '+(locked?'disabled':'')+'>Submit all six annexures to Main Office</button><span class="wf-message" role="status"></span></div>';
  const b=root.querySelector('[data-wf-unit-submit]');b.onclick=async()=>{const msg=root.querySelector('.wf-message');msg.textContent='';if(!confirm('Confirm you have reviewed all six annexures, including Nil declarations. Submitted figures will be locked and included in the main-office official compilation.'))return;b.disabled=true;try{const nil=[...root.querySelectorAll('[data-wf-nil]:checked')].map(x=>x.dataset.wfNil);await cfg.submit(nil);}catch(e){msg.textContent=e.message;}finally{if(b.isConnected)b.disabled=locked;}};
 }
-global.CPCWorkflowUI={progress,unit};
+function waiting(root,message,kind='unit',retry){
+ if(!root)return;root.classList.add('cpc-wf');
+ root.innerHTML=css+'<h3>Formal submission</h3><p role="status">'+esc(message)+'</p><div class="wf-tools"><button type="button" class="wf-primary" disabled>'+ (kind==='parent'?'Submit consolidated return to ADG(B)':'Submit all six annexures to Main Office')+'</button>'+(retry?'<button type="button" class="btn secondary" data-wf-retry>↻ Reload submission status</button>':'')+'</div>';
+ if(retry)root.querySelector('[data-wf-retry]').onclick=retry;
+}
+global.CPCWorkflowUI={progress,unit,waiting};
 })(window);

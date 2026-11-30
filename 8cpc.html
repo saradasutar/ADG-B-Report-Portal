@@ -348,7 +348,7 @@ main{max-width:1600px;margin:22px auto;padding:0 clamp(12px,2vw,28px)}.hero{back
   </div>
   <div class="footer">ADG(B) Report Submission Portal · 8th CPC module · All times in Indian Standard Time</div>
 </main>
-<script src="cpc-workflow-ui.js?v=17.17.1"></script>
+<script src="cpc-workflow-ui.js?v=17.17.2"></script>
 <script>
 const OFFICIAL_FIELD_LABELS={
  L:{
@@ -464,8 +464,10 @@ function progressSnapshot(){
 let adminWFUnit=null,adminWFBusy=false,adminWFSeq=0;
 const adminWFCall=(operation,extra={})=>post('cpcWorkflow',{sessionToken:state.token,operation,...extra});
 function adminWFUnitPanel(){
- const host=$('adminWFUnit');if(!host)return;if(!state.boot?.workflowEnabled){host.innerHTML='';return;}
- if(!adminWFUnit){host.innerHTML='<div class="notice error">Submission status unavailable. Reload the unit before editing.</div>';return;}
+ const host=$('adminWFUnit');if(!host)return;
+ if(!globalThis.CPCWorkflowUI){host.innerHTML='<div class="notice error">Submission interface failed to load. Reload this page.</div><button class="btn" disabled>Submit all six annexures to Main Office</button>';return;}
+ if(state.boot?.workflowEnabled!==true){CPCWorkflowUI.waiting(host,state.boot?.workflowEnabled===false?'Submission workflow is inactive. Run activate8CpcSubmissionWorkflow in Apps Script.':"The connected web app has not reported an active submission workflow. The administrator must deploy the updated Code.gs to the existing web app, then reload this page.",'unit',()=>refresh().catch(e=>showMessage(e.message,'error')));return;}
+ if(!adminWFUnit){CPCWorkflowUI.waiting(host,officeReady()?'Loading or unable to retrieve submission status. Reload this reporting unit.':'Select the parent office and reporting unit above to enable submission.','unit',()=>loadAllAnnexures());return;}
  CPCWorkflowUI.unit(host,adminWFUnit,{submit:async(nil)=>{
   if(entryBusy())throw Error('Wait for all draft saves.');const parent=$('entryParent').value,unit=$('entrySub').value,versions={};
   for(const id of annexureIds()){const w=annexureWorkspace[id];if(!w||w.parent!==parent||w.unit!==unit||w.error||w.saveFailed||w.dirty)throw Error('Save all edits and resolve errors in Annexure '+id+'.');versions[id]=Number(w.submission?.version||0);}
@@ -485,7 +487,7 @@ async function adminWFProgress(){
 function adminWFCompile(parent,mode){state.compileMode=mode;setTab('compile');const sel=$('compileOffice');if(state.boot.user.role==='ADMIN'&&sel)sel.value=parent||'ALL';loadCompilation();}
 
 function renderProgress(){
- const active=!!state.boot?.workflowEnabled;$('legacyProgressPanel').classList.toggle('hidden',active);$('adminWFProgress').classList.toggle('hidden',!active);if(active)return;
+ const active=state.boot?.workflowEnabled===true;$('legacyProgressPanel').classList.toggle('hidden',active);$('adminWFProgress').classList.remove('hidden');if(active)return;if(globalThis.CPCWorkflowUI)CPCWorkflowUI.waiting($('adminWFProgress'),state.boot?.workflowEnabled===false?'Submission workflow is inactive. Activate the workflow in Apps Script.':"The connected web app has not reported an active submission workflow. The administrator must deploy the updated Code.gs to the existing web app, then reload this page.",'parent',()=>refresh().catch(e=>showMessage(e.message,'error')));
  const m=progressSnapshot();if(!m)return;
  const saved=m.scoped.reduce((n,r)=>n+r.saved,0),expected=m.scoped.length*6,all=m.scoped.filter(r=>r.saved===6).length,pct=expected?Math.round(saved*100/expected):0;
  $('progressMetrics').innerHTML=[['Reporting units',m.scoped.length],['Saved with records',saved+' / '+expected],['All six saved',all],['Outstanding annexures',expected-saved]].map(([name,value])=>'<div class="progress-metric"><b>'+esc(value)+'</b><small>'+esc(name)+'</small></div>').join('');
@@ -522,7 +524,7 @@ function officeReady(){return !!(state.boot?.user&&$('entryParent').value&&$('en
 async function loadAllAnnexures(){
  const host=$('entryAnnexures'),generation=state.entryGeneration=(state.entryGeneration||0)+1;
  const parent=$('entryParent').value,unit=$('entrySub').value;state.selectedEntryParent=parent;state.selectedEntryUnit=unit;
- host.innerHTML='';adminWFUnit=null;$('adminWFUnit').innerHTML='';Object.keys(annexureWorkspace).forEach(a=>delete annexureWorkspace[a]);$('saveAllDraftsBtn').disabled=true;
+ host.innerHTML='';adminWFUnit=null;adminWFUnitPanel();Object.keys(annexureWorkspace).forEach(a=>delete annexureWorkspace[a]);$('saveAllDraftsBtn').disabled=true;
  if(!officeReady()){$('entryState').textContent='Select the parent office and sub-office. All six annexures will then appear below.';return;}
  $('entryState').textContent='Loading saved drafts and submission status for all six annexures…';
  const results=await Promise.all(annexureIds().map(async a=>{const meta=(state.boot.submissions||[]).find(x=>x.parentOfficeId===parent&&x.subOffice===unit&&x.annexure===a);let rows=[],submission=null,error='';if(meta){try{const r=await post('cpcGetSubmission',{sessionToken:state.token,submissionId:meta.submissionId});submission=r.submission;if(!submission||!Array.isArray(submission.rows))throw Error('Saved records could not be read.');rows=submission.rows;}catch(e){error=e.message;}}return [a,{rows:rows.length?rows:[{}],submission,error,parent,unit}];}));
