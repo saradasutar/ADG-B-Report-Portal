@@ -210,3 +210,21 @@ assert(!qReport.includes('Gomti'),'Obsolete city headers must not reappear.');
 const emptyQ=renderPrint({annexure:'Q',fields:[{key:'location'}],records:[]},'ADG(B) consolidated',true).pages;
 assert(emptyQ.includes('Level 18')&&emptyQ.includes('(50)'),'Blank Q report must retain full matrix.');
 assert(!emptyQ.includes('<td>0</td>'),'Blank Q report must not invent zero values.');
+
+// Progress tracker: authorisation, missing units, explicit empty returns and duplicate headers.
+const progressStart=admin.indexOf('function buildOfficeProgress(');
+const progressEnd=admin.indexOf('function progressSnapshot(',progressStart);
+const progressModel=new Function(admin.slice(progressStart,progressEnd)+';return buildOfficeProgress;')();
+const progressBoot={user:{role:'ADMIN'},offices:[{id:'A',name:'Office A',subOffices:['Unit 1','Unit 2']},{id:'B',name:'Office B',subOffices:['Unit 1']}],access:[],submissions:[{parentOfficeId:'A',subOffice:'Unit 1',annexure:'L',rowCount:1},{parentOfficeId:'A',subOffice:'Unit 1',annexure:'N',rowCount:0},{parentOfficeId:'A',subOffice:'Unit 1',annexure:'Q',rowCount:2},{parentOfficeId:'A',subOffice:'Unit 1',annexure:'Q',rowCount:3},{parentOfficeId:'B',subOffice:'Unit 1',annexure:'O',rowCount:4},{parentOfficeId:'A',subOffice:'Historical unit',annexure:'R',rowCount:2}]};
+const progressAll=progressModel(progressBoot);
+assert.equal(progressAll.expected,18);
+assert.equal(progressAll.saved,2);
+assert.equal(progressAll.unmatched,1);
+assert.deepEqual(progressAll.rows[0].cells.map(c=>c.status),['SAVED','EMPTY','PENDING','PENDING','CONFLICT','PENDING']);
+const progressRestricted=progressModel({...progressBoot,user:{role:'OFFICE'},access:[{parentOfficeId:'A',subOffice:'Unit 2',accessRole:'ENTRY'}]});
+assert.equal(progressRestricted.expected,6);
+assert.equal(progressRestricted.saved,0);
+const progressReviewer=progressModel({...progressBoot,user:{role:'OFFICE'},access:[{parentOfficeId:'B',accessRole:'REVIEWER'}]});
+assert.equal(progressReviewer.expected,6);
+assert.equal(progressReviewer.saved,1);
+assert.equal(progressReviewer.unmatched,0);
