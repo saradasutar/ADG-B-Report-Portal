@@ -54,4 +54,10 @@ jobs:
           console.log('Administrator inline scripts: syntax OK');
           NODE
       - name: Validate portal integration
+        env:
+          CPC_XLSX_TEST_FILE: /tmp/cpc-export-test.xlsx
         run: node tests/8cpc-portal-validation.cjs
+      - name: Open generated workbook and validate Open XML
+        run: |
+          python -m pip install --disable-pip-version-check openpyxl==3.1.5
+          python tests/validate-cpc-xlsx.py /tmp/cpc-export-test.xlsx

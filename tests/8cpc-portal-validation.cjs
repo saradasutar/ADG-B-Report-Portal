@@ -86,19 +86,18 @@ assert(admin.includes("pages.push(makePage(table(th,tr,'matrix'),'Annexure Q —
 
 // Execute the XLSX package builder with six synthetic annexures and inspect the ZIP entries.
 const vm = require('node:vm');
-const builderStart = admin.indexOf('function xlsxColumnName(');
+const builderStart = admin.indexOf('function xmlEscape(');
 const builderEnd = admin.indexOf('async function exportAllAnnexuresExcel()', builderStart);
 assert(builderStart >= 0 && builderEnd > builderStart, 'XLSX builder source must be available for a runtime package test.');
 const builderContext = {
   TextEncoder, DataView, Uint8Array,
-  xmlEscape: value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'),
   buildCompilationTotals: () => [{ payLevel: 'Level 1', amount: 12 }]
 };
 vm.runInNewContext(admin.slice(builderStart, builderEnd), builderContext);
 const sampleResults = ['L','N','O','P','Q','R'].map(annexure => ({
   annexure,
-  fields: [{ key: 'amount', label: 'Amount', type: 'number' }],
-  records: [{ parentOffice: 'ADG(B)', subOffice: 'Bengaluru', amount: 12 }]
+  fields: [{ key: 'amount', label: 'Amount', type: 'number' },{key:'label',label:'Description',type:'text'}],
+  records: [{ parentOffice: 'ADG(B)', subOffice: 'Bengaluru', amount: 12,label:'Pay Level 12 & <office> – Karnataka'}, {parentOffice:'CE(B)',subOffice:'Unit 2',amount:0,label:'=1+1'}, {parentOffice:'CE(B)',subOffice:'Unit 3',amount:'',label:'blank'}]
 }));
 const xlsxBytes = builderContext.buildAllAnnexuresExcelWorkbook(sampleResults);
 assert.equal(xlsxBytes[0], 0x50, 'XLSX archive must start with ZIP signature P.');
@@ -121,6 +120,20 @@ assert(zipEntries.has('xl/styles.xml'), 'XLSX must contain workbook styles.');
 for (let i = 1; i <= 6; i++) assert(zipEntries.has('xl/worksheets/sheet' + i + '.xml'), 'XLSX must contain worksheet ' + i + '.');
 assert.match(zipEntries.get('xl/workbook.xml'), /Annexure L[\s\S]*Annexure R/, 'XLSX workbook must contain all six annexure tabs in order.');
 assert.match(zipEntries.get('xl/worksheets/sheet1.xml'), /Parent Office/, 'XLSX worksheets must preserve office grouping columns.');
+assert.equal(builderContext.xmlEscape('ADG(B) 2026 & <Office>'), 'ADG(B) 2026 &amp; &lt;Office&gt;', 'Production XML escaping must preserve valid letters and digits.');
+assert.equal(builderContext.xmlEscape('A\u0000B\u000BC\uFFFE'), 'ABC', 'Invalid XML characters must be removed.');
+assert.match(zipEntries.get('xl/workbook.xml'), /<bookViews><workbookView activeTab="0"\/><\/bookViews><sheets>/, 'Frozen worksheet panes require a workbook view.');
+for(let i=1;i<=6;i++){
+ const xml=zipEntries.get('xl/worksheets/sheet'+i+'.xml');
+ assert(xml.indexOf('</sheetData>')<xml.indexOf('<autoFilter')&&xml.indexOf('<autoFilter')<xml.indexOf('<mergeCells'), 'Worksheet child element sequence must follow Open XML schema.');
+ assert.match(xml, /Pay Level 12 &amp; &lt;office&gt; – Karnataka/, 'Valid Unicode and labels must be preserved.');
+ assert.match(xml, /<c r="D6" t="n"><v>12<\/v><\/c>/);
+ assert.match(xml, /<c r="D7" t="n"><v>0<\/v><\/c>/);
+ assert.match(xml, /<c r="D8"\/>/);
+ assert.match(xml, /<c r="E7" t="inlineStr"><is><t xml:space="preserve">=1\+1<\/t>/,'Formula-like text must remain literal text.');
+}
+if(process.env.CPC_XLSX_TEST_FILE)fs.writeFileSync(process.env.CPC_XLSX_TEST_FILE,xlsxBytes);
+
 
 console.log('8th CPC portal validation passed: placement, six-annexure integration, session handling, form-style compilation, quality checks, exports, print layout and shared-entry validation.');
 
