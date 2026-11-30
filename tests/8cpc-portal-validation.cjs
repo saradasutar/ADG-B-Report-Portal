@@ -217,7 +217,7 @@ assert.match(shared, /official-annexure-table\.annexure-Q th:not\(:first-child\)
 assert.match(shared, /official-annexure-table\.annexure-P th:not\(:first-child\).*width:31%/, 'Annexure P print must allocate readable widths to the two Bengaluru HRA columns.');
 
 const printStart=admin.indexOf('function printOfficialCpc(');
-const printEnd=admin.indexOf('async function viewAllSixAnnexures()',printStart);
+const printEnd=admin.indexOf('async function viewAllSixAnnexures(',printStart);
 const renderPrint=new Function('esc','OFFICIAL_COLUMN_NUMBERS','OFFICIAL_FIELD_LABELS',admin.slice(printStart,printEnd)+';return printOfficialCpc;')(v=>String(v??''),{},{});
 const qRows=[{payLevel:'Level 5',location:'Mysore',employeesDrawingHra:2},{payLevel:'Level 5',location:'Belagavi',employeesDrawingHra:0},{payLevel:'Level 5',location:'Other than these cities',employeesDrawingHra:3}];
 const qReport=renderPrint({annexure:'Q',fields:[],records:qRows},'ADG(B) consolidated',true).pages;
@@ -324,3 +324,18 @@ assert.match(shared,/if\(ctx\.workflowEnabled===true\)\{wfShowProgress\(\);\}/,'
 
 assert.match(admin,/<div id="entryAnnexures"><\/div><div id="adminWFUnit"><\/div>/,'Authenticated formal submission follows all annexures.');
 assert.equal((shared.match(/<div id="allAnnexures"><div class="notice">[^<]*<\/div><\/div><div id="wfUnit"><\/div>/g)||[]).length,2,'Both shared entry and headquarters entry place formal submission after all annexures.');
+
+assert.match(shared,/<div id="entryCompiledResult"><\/div><div id="wfParentFinal"><\/div>/,'Management formal submission follows the complete consolidated report.');
+assert.match(shared,/submitAfterCompilation:true/,'Progress directs management users to compilation instead of immediately submitting.');
+assert.match(admin,/submitAfterCompilation:true/,'Signed-in progress directs reviewers to the full official compilation.');
+assert.match(admin,/parts\.join\(''\)\+\(canSubmit\?/,'Signed-in main-office submission appears after all six annexures.');
+
+const workflowWindow={};
+new Function('window',fs.readFileSync('cpc-workflow-ui.js','utf8'))(workflowWindow);
+const workflowUI=workflowWindow.CPCWorkflowUI;
+const readyOffice={id:'CEB',status:'PENDING',total:2,submitted:2,locked:false,orphans:[],units:[{name:'HQ',status:'SUBMITTED',eventId:'event-1'},{name:'D1',status:'SUBMITTED',eventId:'event-2'}]};
+assert(workflowUI.parentReady(readyOffice),'Every unit with a valid submission event enables formal submission after review.');
+assert(!workflowUI.parentReady({...readyOffice,submitted:1}),'Pending reporting units block submission.');
+assert(!workflowUI.parentReady({...readyOffice,locked:true}),'Already submitted office cannot be submitted again.');
+assert(!workflowUI.parentReady({...readyOffice,orphans:[{unit:'old'}]}),'Directory conflicts block submission.');
+assert.notEqual(workflowUI.parentSnapshot(readyOffice),workflowUI.parentSnapshot({...readyOffice,units:[readyOffice.units[0],{...readyOffice.units[1],eventId:'new-event'}]}),'Changed submission events require a fresh consolidated review.');

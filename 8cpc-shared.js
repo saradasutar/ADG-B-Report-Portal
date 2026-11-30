@@ -306,13 +306,13 @@ function wfUnitPanel(){
 async function wfShowProgress(){
  const host=$('#wfProgress');if(!host)return;const seq=++wfSeq;host.innerHTML='<div class="notice">Loading progress…</div>';
  try{const data=await wfCall('progress');if(seq!==wfSeq)return;const manage=ctx.kind==='MANAGE',can=manage||adminMode;
- CPCWorkflowUI.progress(host,data,{refresh:wfShowProgress,canSubmitParent:manage,canReopenUnit:can,canReopenParent:adminMode,
- mutate:can?async(op,extra)=>{if(sharedBusy()||sharedUnsaved())throw Error('Complete pending saves first.');wfBusy=true;try{await wfCall(op,extra);entryLastCompilation=null;say(op==='submitParent'?'Main-office return submitted to ADG(B).':'Return reopened for correction.','success');}finally{wfBusy=false;}if(sharedOffice&&$('#subOffice'))await loadOwn();await wfShowProgress();}:null,
+ CPCWorkflowUI.progress(host,data,{refresh:wfShowProgress,canSubmitParent:manage,submitAfterCompilation:true,canReopenUnit:can,canReopenParent:adminMode,
+ mutate:can?async(op,extra)=>{if(sharedBusy()||sharedUnsaved())throw Error('Complete pending saves first.');wfBusy=true;try{await wfCall(op,extra);entryLastCompilation=null;const final=$('#wfParentFinal');if(final)final.innerHTML='';say(op==='submitParent'?'Main-office return submitted to ADG(B).':'Return reopened for correction.','success');}finally{wfBusy=false;}if(sharedOffice&&$('#subOffice'))await loadOwn();await wfShowProgress();}:null,
  viewOfficial:!adminMode?()=>wfOpenCompile('OFFICIAL'):null,viewLive:!adminMode?()=>wfOpenCompile('LIVE_DRAFTS'):null});
  }catch(e){if(seq!==wfSeq)return;host.innerHTML='<div class="notice error">'+esc(e.message)+'</div><button class="btn secondary" id="wfRetry">Retry</button>';$('#wfRetry').onclick=wfShowProgress;}
 }
-function wfOpenCompile(mode){wfMode=mode;if(ctx.kind==='ENTRY'){switchEntryTab('compilation');return;}$('#entryCompilationPanel')?.classList.remove('hidden');$('#entryCompilationPanel')?.scrollIntoView({block:'start'});loadEntryCombinedCompilation();}
-function wfAttachManager(){const el=document.createElement('section');el.innerHTML='<div class="toolbar"><button class="btn teal" id="wfManagerProgress">Office Progress &amp; Submission</button><button class="btn secondary" id="wfManagerOfficial">Official compilation — all six</button><button class="btn secondary" id="wfManagerLive">Live drafts — monitoring only</button></div><div id="wfProgress"></div><section id="entryCompilationPanel" class="hidden panel"><div class="toolbar"><h3>Office-wide compilation</h3><button class="btn secondary" id="entryRefreshCompilationBtn">↻ Refresh</button><button class="btn teal" id="entryToolbarPrint" data-action="entry-print-consolidated" disabled>Main Office consolidated</button></div><div id="entryCompiledResult"></div></section>';app.insertBefore(el,app.children[1]||null);$('#wfManagerProgress').onclick=wfShowProgress;$('#wfManagerOfficial').onclick=()=>wfOpenCompile('OFFICIAL');$('#wfManagerLive').onclick=()=>wfOpenCompile('LIVE_DRAFTS');$('#entryRefreshCompilationBtn').onclick=()=>loadEntryCombinedCompilation();
+function wfOpenCompile(mode){wfMode=mode;const final=$('#wfParentFinal');if(final)final.innerHTML='';if(ctx.kind==='ENTRY'){switchEntryTab('compilation');return;}$('#entryCompilationPanel')?.classList.remove('hidden');$('#entryCompilationPanel')?.scrollIntoView({block:'start'});loadEntryCombinedCompilation();}
+function wfAttachManager(){const el=document.createElement('section');el.innerHTML='<div class="toolbar"><button class="btn teal" id="wfManagerProgress">Office Progress &amp; Submission</button><button class="btn secondary" id="wfManagerOfficial">Official compilation — all six</button><button class="btn secondary" id="wfManagerLive">Live drafts — monitoring only</button></div><div id="wfProgress"></div><section id="entryCompilationPanel" class="hidden panel"><div class="toolbar"><h3>Office-wide compilation</h3><button class="btn secondary" id="entryRefreshCompilationBtn">↻ Refresh</button><button class="btn teal" id="entryToolbarPrint" data-action="entry-print-consolidated" disabled>Main Office consolidated</button></div><div id="entryCompiledResult"></div><div id="wfParentFinal"></div></section>';app.insertBefore(el,app.children[1]||null);const compilationPanel=$('#entryCompilationPanel'),dispatchPanel=app.querySelector('[data-action="mark-signed-sent"]')?.closest('section');if(compilationPanel&&dispatchPanel)app.insertBefore(compilationPanel,dispatchPanel);$('#wfManagerProgress').onclick=wfShowProgress;$('#wfManagerOfficial').onclick=()=>wfOpenCompile('OFFICIAL');$('#wfManagerLive').onclick=()=>wfOpenCompile('LIVE_DRAFTS');$('#entryRefreshCompilationBtn').onclick=()=>loadEntryCombinedCompilation();
  if(ctx.workflowEnabled===true){wfShowProgress();}
  else{const root=$('#wfProgress');if(globalThis.CPCWorkflowUI)CPCWorkflowUI.waiting(root,ctx.workflowEnabled===false?'Submission workflow is inactive. Contact ADG(B) Administrator.':"The connected web app has not reported an active submission workflow. The administrator must deploy the updated Code.gs to the existing web app, then reload this page.",'parent',()=>location.reload());else root.innerHTML='<div class="notice error">Submission interface failed to load. Reload this page.</div><button class="btn" disabled>Submit consolidated return to ADG(B)</button>';$('#wfManagerOfficial').disabled=true;$('#wfManagerLive').disabled=true;}
 }
@@ -416,16 +416,31 @@ async function loadEntryCombinedCompilation(options={}){
  const silent=!!options.silent;
  const hasRendered=!!host.querySelector('[data-entry-compiled]');
  const selectedOffice=$('#entryPrintOfficeSelect')?.value||'__ALL__';
- entryCompilationRequestInFlight=true;const startedMode=wfMode;
+ entryCompilationRequestInFlight=true;const startedMode=wfMode;const final=$('#wfParentFinal');if(final){final.innerHTML='';}
  if(button){button.disabled=true;button.textContent='Loading…';}
  // Keep the last successful report and its print controls visible during background refresh.
  if(!silent||!hasRendered)host.innerHTML='<div class="notice">Loading latest saved office-wide compilation…</div>';const print=$('#entryToolbarPrint');if(print&&print.dataset.action==='entry-print-consolidated')print.disabled=true;
  try{
-  const requestedMode=wfMode;const r=await post({action:'cpcSharedParentWorkspaceCompilation',token,mode:wfMode==='LIVE_DRAFTS'?'LIVE_DRAFTS':'OFFICIAL'});if(requestedMode!==wfMode)return;
+  const requestedMode=wfMode;
+  const stagedParent=ctx.kind==='MANAGE'&&ctx.workflowEnabled===true&&requestedMode==='OFFICIAL';
+  const before=stagedParent?(await wfCall('progress')).offices?.find(p=>p.id===ctx.parentOffice.id):null;
+  const r=await post({action:'cpcSharedParentWorkspaceCompilation',token,mode:wfMode==='LIVE_DRAFTS'?'LIVE_DRAFTS':'OFFICIAL'});if(requestedMode!==wfMode)return;
   if(!r?.ok)throw new Error(r?.message||'Could not load the parent-office compilation.');
   if(!(r.offices||[]).length)throw new Error('No reporting units are configured for this parent office.');
   renderEntryCompilationResult(r,new Date().toLocaleString('en-IN'),selectedOffice);
+  if(stagedParent&&final&&requestedMode===wfMode){
+   const after=(await wfCall('progress')).offices?.find(p=>p.id===ctx.parentOffice.id);
+   if(requestedMode!==wfMode)return;
+   const complete=r.workflowEnabled===true&&r.mode==='MAIN_OFFICE_SUBMITTED'&&selectedOffice==='__ALL__'&&['L','N','O','P','Q','R'].every(id=>r.annexures?.some(a=>a.id===id));
+   const same=CPCWorkflowUI.parentSnapshot(before)===CPCWorkflowUI.parentSnapshot(after);
+   CPCWorkflowUI.parent(final,after,{reviewed:complete&&same,submit:async extra=>{
+    if(sharedBusy()||sharedUnsaved()||entryCompilationRequestInFlight||wfMode!=='OFFICIAL')throw Error('Complete pending saves and reload the official compilation.');
+    wfBusy=true;try{await wfCall('submitParent',extra);say('Main-office return submitted to ADG(B).','success');}finally{wfBusy=false;}
+    entryLastCompilation=null;await wfShowProgress();await loadEntryCombinedCompilation();
+   }});
+  }
  }catch(e){
+  if(final)final.innerHTML='';
   if(!silent||!hasRendered)host.innerHTML='<div class="notice error">Compilation could not be completed. '+esc(e.message)+'</div>';
   else {
    let warning=host.querySelector('[data-compile-refresh-warning]');

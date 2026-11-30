@@ -348,7 +348,7 @@ main{max-width:1600px;margin:22px auto;padding:0 clamp(12px,2vw,28px)}.hero{back
   </div>
   <div class="footer">ADG(B) Report Submission Portal · 8th CPC module · All times in Indian Standard Time</div>
 </main>
-<script src="cpc-workflow-ui.js?v=17.17.2"></script>
+<script src="cpc-workflow-ui.js?v=17.17.4"></script>
 <script>
 const OFFICIAL_FIELD_LABELS={
  L:{
@@ -480,8 +480,8 @@ function adminWFUnitPanel(){
 async function adminWFProgress(){
  const host=$('adminWFProgress');if(!host||!state.boot?.workflowEnabled)return;const seq=++adminWFSeq;host.innerHTML='<div class="notice">Loading formal submission register…</div>';
  try{const data=await adminWFCall('progress');if(seq!==adminWFSeq)return;const isAdmin=state.boot.user.role==='ADMIN',review=reviewerAccess();
- CPCWorkflowUI.progress(host,data,{refresh:adminWFProgress,canSubmitParent:review,canReopenUnit:review,canReopenParent:isAdmin,mutate:review?async(op,extra)=>{if(entryBusy())throw Error('Complete pending saves first.');await adminWFCall(op,extra);state.compile=null;showMessage(op==='submitParent'?'Main-office return submitted to ADG(B).':'Return reopened for correction.','ok');await adminWFProgress();}:null,
- viewOfficial:review?p=>adminWFCompile(p.id,'OFFICIAL'):null,viewLive:review?p=>adminWFCompile(p.id,'LIVE_DRAFTS'):null});
+ CPCWorkflowUI.progress(host,data,{refresh:adminWFProgress,canSubmitParent:review,submitAfterCompilation:true,canReopenUnit:review,canReopenParent:isAdmin,mutate:review?async(op,extra)=>{if(entryBusy())throw Error('Complete pending saves first.');await adminWFCall(op,extra);state.compile=null;showMessage(op==='submitParent'?'Main-office return submitted to ADG(B).':'Return reopened for correction.','ok');await adminWFProgress();}:null,
+ viewOfficial:review?p=>{adminWFCompile(p.id,'OFFICIAL');viewAllSixAnnexures(p.id);}:null,viewLive:review?p=>adminWFCompile(p.id,'LIVE_DRAFTS'):null});
  }catch(e){if(seq!==adminWFSeq)return;host.innerHTML='<div class="notice error">'+esc(e.message)+'</div><button class="btn secondary" id="adminWFRetry">Retry</button>';$('adminWFRetry').onclick=adminWFProgress;}
 }
 function adminWFCompile(parent,mode){state.compileMode=mode;setTab('compile');const sel=$('compileOffice');if(state.boot.user.role==='ADMIN'&&sel)sel.value=parent||'ALL';loadCompilation();}
@@ -871,26 +871,32 @@ function printOfficialCpc(data,scopeTitle,fragmentOnly){
  const w=window.open('','_blank');if(!w){showMessage('Allow pop-ups to open the print preview.','error');return;}
  w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>8th CPC Annexure '+escv(a)+'</title><style>'+css+'</style></head><body><div class="toolbar"><b>8th CPC · Official proforma · Annexure '+escv(a)+'</b><span><button onclick="window.close()">Close</button><button onclick="window.print()">Print / Save PDF</button></span></div>'+pages.join('')+'</body></html>');w.document.close();
 }
-async function viewAllSixAnnexures(){
+async function viewAllSixAnnexures(explicitParent){
  if(!state.boot?.user||!reviewerAccess()){showMessage('Sign in and wait for the reporting workspace to load.','error');return;}
  if(state.compileMode==='LIVE_DRAFTS'){showMessage('Select official compilation before printing all six annexures.','error');return;}
- const role=state.boot.user.role,selected=state.compileScopeOffice||'ALL';
+ const role=state.boot.user.role,selected=typeof explicitParent==='string'?explicitParent:state.compileScopeOffice||'ALL';
  const officeInfo=role==='ADMIN'?(state.boot.offices||[]).find(o=>o.id===selected):(state.boot.offices||[]).find(o=>o.id===state.boot.user.officeId);
  const scope=role==='ADMIN'?(selected==='ALL'?'ADG(B) — consolidated return covering all six parent-office groups':'Parent-office consolidated return — '+(officeInfo?.name||'Selected main office')):'Parent-office consolidated return';
  const w=window.open('','_blank');if(!w){showMessage('Allow pop-ups to view the six annexures.','error');return;}
  w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>8th CPC — All six annexures</title></head><body style="font:16px Arial;padding:28px;color:#17365d">Preparing all six official annexures…</body></html>');w.document.close();
  const ids=['L','N','O','P','Q','R'],parts=[];const cssRef='@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{font:10px Arial;color:#18364d;margin:0}h1{font-size:19px}h2{font-size:15px;border-bottom:2px solid #234;padding-bottom:6px}.office-caption{margin:8px 0 14px;color:#456}.page{break-after:page;page-break-after:always;padding:0}.page:last-child{break-after:auto;page-break-after:auto}header{text-align:center;margin-bottom:7px;border-bottom:1px solid #333;padding-bottom:5px}header h1{font-size:12px;margin:3px}header h2{font-size:10px;margin:3px}.part{font-weight:bold;text-align:right;margin:3px}.matrix,.lmatrix{width:100%;border-collapse:collapse;table-layout:fixed}.matrix{font-size:6.5px}.lmatrix{font-size:7px}.matrix th,.matrix td,.lmatrix th,.lmatrix td{border:1px solid #8fa3b4;padding:4px 3px;text-align:center;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}.matrix thead th,.lmatrix th{background:#eaf1f6;font-weight:700}.sign{width:28%;margin:18px 0 0 auto;border-top:1px solid #111;text-align:center;padding-top:5px;font-size:8px}@media screen{body{background:#eaf0f5;padding:10px}.page{background:white;margin:14px auto;padding:8mm;max-width:1100px;box-shadow:0 2px 10px #0002}}@media print{body{padding:0}.page{margin:0;padding:0;box-shadow:none;break-after:page;page-break-after:always}.page:last-child{break-after:auto;page-break-after:auto}}';
  try{
+  const parentId=role==='ADMIN'?(selected==='ALL'?'':selected):(typeof explicitParent==='string'?explicitParent:state.boot.user.officeId);
+  const printUnit=typeof explicitParent==='string'?'ALL':($('compilePrintSubOffice')?.value||'ALL');const wholeUnit=printUnit==='ALL';
+  const canSubmit=state.boot.workflowEnabled===true&&!!parentId&&wholeUnit;
+  const before=canSubmit?(await adminWFCall('progress',{parentOfficeId:parentId})).offices?.find(p=>p.id===parentId):null;
   const all=await fetchAllCpcCompilation(selected==='ALL'?'':selected,message=>{if(!w.closed)w.document.body.textContent=message;});
+  const after=canSubmit?(await adminWFCall('progress',{parentOfficeId:parentId})).offices?.find(p=>p.id===parentId):null;
   if(w.closed)return;
   for(const d of all){
    const a=d.annexure;
-   const unit=$('compilePrintSubOffice')?.value||'ALL';if(unit!=='ALL')d.records=(d.records||[]).filter(row=>String(row.subOffice||'')===unit);
+   const unit=printUnit;if(unit!=='ALL')d.records=(d.records||[]).filter(row=>String(row.subOffice||'')===unit);
    const fragment=printOfficialCpc({...d,annexure:a,parentOffice:officeInfo?.name||d.parentOffice||''},scope,true);
    if(fragment)parts.push(fragment.pages);
   }
   if(parts.length!==ids.length)throw new Error('Only '+parts.length+' of '+ids.length+' annexures could be prepared. No partial complete report will be presented as final.');
-  w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>8th CPC — All six annexures</title><style>'+cssRef+'</style></head><body><div class="toolbar"><b>8th CPC · Complete compilation · '+esc(scope)+'</b><span><button onclick="window.close()">Close</button><button onclick="window.print()">Print / Save complete PDF</button></span></div>'+parts.join('')+'</body></html>');w.document.close();
+  w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>8th CPC — All six annexures</title><style>'+cssRef+'</style></head><body><div class="toolbar"><b>8th CPC · Complete compilation · '+esc(scope)+'</b><span><button onclick="window.close()">Close</button><button onclick="window.print()">Print / Save complete PDF</button></span></div>'+parts.join('')+(canSubmit?'<div id="wfParentFinal" style="max-width:1100px;margin:14px auto"></div><style>@media print{#wfParentFinal{display:none!important}}</style>':'')+'</body></html>');w.document.close();
+  if(canSubmit&&!w.closed){CPCWorkflowUI.parent(w.document.getElementById('wfParentFinal'),after,{reviewed:all.length===6&&all.every(d=>d.compilationMode==='MAIN_OFFICE_SUBMITTED')&&CPCWorkflowUI.parentSnapshot(before)===CPCWorkflowUI.parentSnapshot(after),submit:async extra=>{if(entryBusy())throw Error('Complete pending saves first.');await adminWFCall('submitParent',extra);showMessage('Main-office return submitted to ADG(B).','ok');if(!w.closed){const fresh=(await adminWFCall('progress',{parentOfficeId:parentId})).offices?.find(p=>p.id===parentId);CPCWorkflowUI.parent(w.document.getElementById('wfParentFinal'),fresh,{reviewed:false});}if(state.tab==='progress')await adminWFProgress();}});}
  }catch(e){w.document.body.innerHTML='<h3>Unable to prepare all six annexures</h3><p>'+esc(e.message)+'</p><p>Check backend deployment and compilation access, then retry.</p>';showMessage(e.message,'error');}
 }
 function csvCell(v){let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
