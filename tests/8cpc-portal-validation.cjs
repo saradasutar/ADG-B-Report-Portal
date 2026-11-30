@@ -321,3 +321,6 @@ assert.match(shared,/mode:wfMode==='LIVE_DRAFTS'\?'LIVE_DRAFTS':'OFFICIAL'/,'Sha
 assert.match(shared,/if\(ctx\.workflowEnabled!==true\)\{CPCWorkflowUI\.waiting/,'Missing or inactive backend must show a disabled submission control, not silently hide it.');
 assert.match(admin,/if\(state\.boot\?\.workflowEnabled!==true\)\{CPCWorkflowUI\.waiting/,'Administrator entry must explain inactive or missing backend workflow capability.');
 assert.match(shared,/if\(ctx\.workflowEnabled===true\)\{wfShowProgress\(\);\}/,'Management links must open the office progress register when active.');
+
+assert.match(admin,/<div id="entryAnnexures"><\/div><div id="adminWFUnit"><\/div>/,'Authenticated formal submission follows all annexures.');
+assert.equal((shared.match(/<div id="allAnnexures"><div class="notice">[^<]*<\/div><\/div><div id="wfUnit"><\/div>/g)||[]).length,2,'Both shared entry and headquarters entry place formal submission after all annexures.');
