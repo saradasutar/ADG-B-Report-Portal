@@ -3,6 +3,16 @@
 <html lang="en">
 
 <head>
+  <!-- ADGB legacy portal migration: retain old bookmarks while using the maintained workspace. -->
+  <script>
+    (function(){
+      var target = new URL('/reports/cpwd/adgb/', window.location.origin);
+      target.search = window.location.search;
+      target.hash = window.location.hash;
+      window.location.replace(target.href);
+    })();
+  </script>
+
 
   <meta charset="UTF-8">
 
